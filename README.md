@@ -1,8 +1,8 @@
-# open-ageofempires
+# open-aoe
 
 **Crownvale II: Grand War** is a free real-time strategy game that runs in your browser. Nothing to install.
 
-### [Play now](https://karmiphuc.github.io/open-ageofempires/)
+### [Play now](https://karmiphuc.github.io/open-aoe/)
 
 ![Title screen](preview.jpg)
 
