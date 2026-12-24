@@ -1,0 +1,311 @@
+three
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+lucide
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+@fontsource-variable/inter
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+@fontsource-variable/cinzel
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Crownvale II · Sampled combat pilot
+AHTu20 — Fantasy SFX Free Sampler. https://ahtu20.itch.io/fantasy-sfx-free-sampler
+Stable Audio 3 Small SFX, curated by AHTu20. Free personal and commercial project use. No resale or redistribution as sounds or asset packs.
+sword_swing_03.wav, punch_02.wav, sword_hit_shield_01.wav, sword_hit_shield_03.wav, arrow_shot_01.wav, arrow_shot_03.wav, explosion_big_03.wav, punch_03.wav, sword_swing_02.wav, sword_hit_shield_02.wav, arrow_shot_02.wav, explosion_big_02.wav, explosion_big_01.wav, door_wood_open_01.wav, steps_stone_01.wav, steps_grass_03.wav, steps_stone_03.wav
+Jan Schupke / Vehicle — Tinysized SFX. https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+sword-clash-05.wav, metal-hammer-hit-01.wav, sword-clash-04.wav, floor-creak-01.wav, arrow-feathers-01.wav, sword-clash-02.wav, metal-hammer-hit-02.wav, sword-clash-03.wav, wood-bowl-spoon-04.wav, apple-cut-01.wav, apple-cut-03.wav, tin-whistle-whoosh-01.wav, quiver-leather-squeeze-01.wav, handcuffs-metal-lock-01.wav, tube-plastic-whoosh-02.wav, boots-leather-jump-01.wav, apple-cut-02.wav, tube-plastic-whoosh-01.wav, soil-steps-01.wav, wood-twigs-break-01.wav, wood-twigs-break-02.wav, mud-steps-01.wav, mud-steps-03.wav
+Clips edited for game use. Mono downmix, trims, pitch, filtering, layered dynamics, fades, 24 kHz resampling.
+Ogg Opus, mono, 52 kb/s (battle 32 kb/s) VBR.
+SFXMint · CC0 1.0 · AI-generated audio. Free commercial and personal use.
+sfxmint-battlefield-ambience-02.wav · https://sfxmint.com/sounds/battlefield-ambience-02
+sfxmint-shield-block-01.wav · https://sfxmint.com/sounds/shield-block-01
+sfxmint-sword-clash-01.wav · https://sfxmint.com/sounds/sword-clash-01
+Siege audio · CC0 1.0 · layered, downmixed, filtered, retimed and faded. Fire at 32 kb/s.
+rubberduck — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+rubberduck — https://opengameart.org/content/25-cc0-bang-firework-sfx
+Thimras — https://opengameart.org/content/cannon-hit
+AntumDeluge — https://opengameart.org/content/fire-crackling
+bfh1_wood_hit_02.ogg, bfh1_rock_breaking_01.ogg, bfh1_rock_falling_02.ogg, cannon_01.ogg, cannon_02.ogg, cannon_03.ogg, bfh1_wood_hit_03.ogg, bfh1_rock_breaking_03.ogg, bfh1_rock_falling_09.ogg, bfh1_wood_breaking_03.ogg, cannon_hit.ogg, bfh1_wood_falling_01.ogg, bfh1_wood_falling_02.ogg, bfh1_wood_breaking_01.ogg, bfh1_metal_falling_01.ogg, bfh1_rock_hit_01.ogg, bfh1_rock_falling_01.ogg, cannon_04.ogg, bfh1_wood_breaking_04.ogg, shot_01.ogg, shot_02.ogg, shot_03.ogg, cannon_05.ogg, bfh1_rock_falling_04.ogg, bfh1_wood_hit_01.ogg, bfh1_rock_falling_08.ogg, bfh1_wood_breaking_02.ogg, bfh1_rock_breaking_02.ogg, fire-1.wav
+
+Cavalry and projectile pass · selected sounds CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Trimmed, speed adjusted, filtered, layered, downmixed, faded and encoded as mono Ogg Opus.
+DenisChardonnet — ANMLHors_Neighing of a horse 1 (ID 0284)_BigSoundBank.com.wav · https://bigsoundbank.com/neighing-of-a-horse-1-s0284.html
+DenisChardonnet — ANMLHors_Breath of a horse 2 (ID 0286)_BigSoundBank.com.wav · https://bigsoundbank.com/breath-of-a-horse-2-s0286.html
+Joseph SARDIN — ANMLHors_Neighing of a horse (ID 0460)_BigSoundBank.com.wav · https://bigsoundbank.com/neighing-of-a-horse-s0460.html
+EZduzziteh — Trot.ogg · https://opengameart.org/content/horse-trotting
+Brian MacIntosh (BMacZero) — clink1_0.wav, clink2.wav, bong1.wav · https://opengameart.org/content/metal-impact-sounds
+Brian MacIntosh (BMacZero) — rattle1.wav · https://opengameart.org/content/mechanical-sounds
+congusbongus — https://opengameart.org/content/horse-gallop-on-different-surfaces · archive_2.zip, only the following CC0 files per credits.txt
+ground.mp3 — D4XX, Single Horse Galopp · https://freesound.org/people/D4XX/sounds/564628/
+grass.mp3 — StephenSaldanha, SRS_Foley_Horse_Galloping.wav · https://freesound.org/people/StephenSaldanha/sounds/165532/
+muffled.mp3 — MrFizzywig, SFX - Horse - Trot.wav · https://freesound.org/people/MrFizzywig/sounds/581834/
+
+
+Freesound combat textures (edited from public HQ previews; these are not the original downloads).
+All clips downmixed, filtered, trimmed, faded, peak-scaled and re-encoded. See manifest for exact cuts.
+arrow-air — smcameron, arrow_whoosh — https://freesound.org/people/smcameron/sounds/50773/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+bowstring — Erdie, bow02 — https://freesound.org/people/Erdie/sounds/65734/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+crossbow-latch — qubodup, steampunk_crossbow — https://freesound.org/people/qubodup/sounds/219455/ — CC BY 4.0 on page; creator notes CC BY 3.0 — https://creativecommons.org/licenses/by/4.0/ ; https://creativecommons.org/licenses/by/3.0/
+crossbow-snap — DUDE_X-SoundLab, crossbow_xi — https://freesound.org/people/DUDE_X-SoundLab/sounds/752211/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+crossbow-wood — Ali_6868, crossbow_target — https://freesound.org/people/Ali_6868/sounds/384919/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+stab-low — Aris621, knife_stab — https://freesound.org/people/Aris621/sounds/478145/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+stab-fibres — InspectorJ, lettuce_stab — https://freesound.org/people/InspectorJ/sounds/413497/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+stab-deep — SypherZent, deep_cut — https://freesound.org/people/SypherZent/sounds/420674/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+slash-air — Wenpire, slash2 — https://freesound.org/people/Wenpire/sounds/574820/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+slash-2 — beerbelly38, knife_slash_2 — https://freesound.org/people/beerbelly38/sounds/362349/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+slash-1 — beerbelly38, knife_slash_1 — https://freesound.org/people/beerbelly38/sounds/362350/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+slash-3 — beerbelly38, knife_slash_3 — https://freesound.org/people/beerbelly38/sounds/362348/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+axe-body — smokebomb99, axe_slash — https://freesound.org/people/smokebomb99/sounds/147290/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
