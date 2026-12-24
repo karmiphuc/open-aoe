@@ -5738,8 +5738,8 @@ function sbValidate(t,objects){
       }
       if (t >= 0.095 && t <= 0.53 && (i.action === "walk" || i.action === "carry")) {
         let s = Math.atan2(i.vx, i.vz);
-        (!i.momentum || Math.cos(s - i.runAngle) < 0.7) && (i.runAngle = s, i.momentum = 0), i.momentum = Math.min(XA, i.momentum + t), i.running = e;
-      } else e - i.running > 0.35 && (i.momentum = 0);
+        (!i.momentum || Math.cos(s - i.runAngle) < 0.7) && (i.runAngle = s, i.momentum = 0), i.momentum = Math.min(XA, i.momentum + t), i.ways.running = e;
+      } else e - i.ways.running > 0.35 && (i.momentum = 0);
     }
   }
   function QA(i, e, t, n = true) {
@@ -12396,7 +12396,7 @@ function rxValidate(state){
 
   function Ey(i, e, t) {
     let n = te[t.kind];
-    if (t.hp <= 0 || t.post || t.climb || t.evade || t.restStep > i.time || t.order === "hold" || t.order === "post" || t.atSlot && t.deploy || n.role === "Siege" || n.large || n.role === "Worker" || ps(t,i) || t.order === "move" || t.regroup || i.time - t.lastSwing < 0.45 && n.range < 2 || t.manual && t.order !== "idle" && t.order !== "march" || e.duration < 0.3 || t.rxUntil>i.time || t.forming || t.band && !e.splash && n.role!=="Ranged" && !n.mounted) return;
+    if (t.hp <= 0 || t.post || t.climb || t.evade || t.ways.restStep > i.time || t.order === "hold" || t.order === "post" || t.atSlot && t.deploy || n.role === "Siege" || n.large || n.role === "Worker" || ps(t,i) || t.order === "move" || t.regroup || i.time - t.lastSwing < 0.45 && n.range < 2 || t.manual && t.order !== "idle" && t.order !== "march" || e.duration < 0.3 || t.rxUntil>i.time || t.forming || t.band && !e.splash && n.role!=="Ranged" && !n.mounted) return;
     let s = e.duration * 10, r = ht[t.kind] + e.padding + 0.09;
     if (Math.hypot(t.x + (t.vx || 0) * s - e.tx, t.z + (t.vz || 0) * s - e.tz) > Math.max(r, e.splash * 0.78)) return;
     let a = n.vision || n.mounted || t.kind === "skirmisher";
@@ -12414,13 +12414,13 @@ function rxValidate(state){
         b !== t && $(b, m) < (ht[b.kind] + ht[t.kind] + 0.08) ** 2 && (x -= 3);
       }), x > h && (h = x, p = m));
     }
-    p && (t.evade = { ...p, start: i.time + 0.1, until: i.time + e.duration, shot: e.id }, t.restStep = i.time + (a ? 2.75 : 4.5));
+    p && (t.evade = { ...p, start: i.time + 0.1, until: i.time + e.duration, shot: e.id }, t.ways.restStep = i.time + (a ? 2.75 : 4.5));
   }
   function Xg(i, e, t) {
     let n = e.evade;
     if (!n || i.time < n.start) return false;
     let s = n.x - e.x, r = n.z - e.z, o = Math.hypot(s, r);
-    return n.until < i.time - 1e-3 || o < 0.045 || e.order === "hold" || e.post || ps(e,i) || !i.nav.wide(e, n, e.team, Nt(e.kind)) ? (e.evade = null, false) : (e.route = null, e.detour = null, e.action = "walk", e.evadingShot = n.shot, i.crowd.steer(e, s / o, r / o, Math.min(o, t * i.stats(e).speed), o, n), true);
+    return n.until < i.time - 1e-3 || o < 0.045 || e.order === "hold" || e.post || ps(e,i) || !i.nav.wide(e, n, e.team, Nt(e.kind)) ? (e.evade = null, false) : (e.route = null, e.detour = null, e.action = "walk", e.ways.evadingShot = n.shot, i.crowd.steer(e, s / o, r / o, Math.min(o, t * i.stats(e).speed), o, n), true);
   }
   function Zu(i, e, t, n) {
     let s = i.get(e.from)?.kind;
@@ -12456,7 +12456,7 @@ function rxValidate(state){
       i.hurt(n, a, e.team, e);
     } else if (e.field) {
       let o = i.teams[e.team].totals;
-      if (o.misses = (o.misses || 0) + 1, s && n.evadingShot === e.id) {
+      if (o.misses = (o.misses || 0) + 1, s && n.ways?.evadingShot === e.id) {
         let a = i.teams[n.team].totals;
         a.dodges = (a.dodges || 0) + 1, i.event("dodge", n, "", n.team);
       }
@@ -14220,7 +14220,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
         else e.ways.retryDetour = this.time + (work ? 2.5 : g ? 2.4 : 3), e.detour = g && this.crowd.opening(this, e, t) || !g && (e.jam || e.delay > 7) && this.crowd.bypass(this, e, t, n) || this.crowd.detour(this, e, a[0]), work || (e.detour = ptWorth(this, e, a, e.detour)) || (e.ways.retryDetour += 4), e.ways.untilDetour = this.time + (e.detour?.[0]?.fight ? 11 : Math.max(5, (e.detour?.length || 0) * 1.55));
       }
       e.detour?.length > 1 && ptCut(this, e);
-      let f = e.detour?.[0] || a[0], c = f.x - e.x, d = f.z - e.z, u = Math.hypot(c, d), l = (this.paced === e.id && this.pacedAt === this.ticks ? this.pacedBy : this.stats(e).speed) * (t.haste || 1), h = c / (u || 1), p = d / (u || 1), A = (e.pace && !(t.haste > 1) && (!e.manual || e.tactic === "flank") && !e.focus ? Math.min(l, e.pace) : l) * Wt, m = te[e.kind], x = m.role === "Siege" ? 0.32 : m.mounted ? 0.38 : 0.58, b = Math.max(0, (e.vx || 0) * h + (e.vz || 0) * p), w = !e.band && !r && !e.detour && a.length === 1 && !t.type && u < A * 1.65, y = Math.min(u, A, e.band ? A : b + l * Wt * x, w ? Math.max(A * 0.4, u * 0.65) : A);
+      let f = e.detour?.[0] || a[0], c = f.x - e.x, d = f.z - e.z, u = Math.hypot(c, d), l = (this.paced === e.id && this.pacedAt === this.ticks ? this.pacedBy : this.stats(e).speed) * (t.haste || 1) * (e.ways.rush ? rhT.run : 1), h = c / (u || 1), p = d / (u || 1), A = (e.pace && !(t.haste > 1) && (!e.manual || e.tactic === "flank") && !e.focus ? Math.min(l, e.pace) : l) * Wt, m = te[e.kind], x = m.role === "Siege" ? 0.32 : m.mounted ? 0.38 : 0.58, b = Math.max(0, (e.vx || 0) * h + (e.vz || 0) * p), w = !e.band && !r && !e.detour && a.length === 1 && !t.type && u < A * 1.65, y = Math.min(u, A, e.band ? A : b + l * Wt * x, w ? Math.max(A * 0.4, u * 0.65) : A);
       return y > 1e-4 && (work || !ptLooks(this, e, h, p, t)) && (this.crowd.steer(e, h, p, y, u, t), work ? e.angle = Math.atan2(c, d) : e.ways.heldAt !== this.ticks && ptTurn(e, c, d, u > 0.2 && yn(e.vx || 0, e.vz || 0) > 0.2 * A * A), e.action = e.load > 0 ? "carry" : "walk", e.delay = (e.vx || 0) * h + (e.vz || 0) * p < y * 0.27 ? (e.delay || 0) + 1 : 0, e.delay > 40 && (e.ways.slimAt = this.ticks)), e.detour ? yn(f.x - e.x, f.z - e.z) < (f.fight ? 0.245 : 0.07) ** 2 && (f.yield && (e.again = this.time + 1.25), e.detour.shift(), e.detour.length || (e.detour = null, e.route = null)) : yn(f.x - e.x, f.z - e.z) < 0.016 ** 2 && a.shift(), (e.delay > 0 && e.delay % (work ? 7 : 21) === 0 || !this.nav.pass(f.x, f.z, e.team)) && (e.route = null), e.stuck = 0, Vt(e, t) <= n + 1e-3;
     }
     validResource(e, t) {
@@ -14333,7 +14333,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     }
     beginStrike(e, t, n = false) {
       let s = Ko(e) ? 0.2 : po(this, e) ? 0.4 : ja(e.kind);
-      e.swing = { at: this.time, delay: s, to: t?.id || 0, mobile: n, spent: false };
+      e.swing = { at: this.time, delay: s, to: t?.id || 0, mobile: n, spent: false }, e.ways.rush && rhBlow(e);
     }
     resolveSwing(e) {
       let t = e.swing, n = this.time - t.at;
@@ -14345,17 +14345,17 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       let r = this.stats(e);
       if (t.to) {
         let o = Dn(e, s, r.range) + (r.range > 2 ? 0.55 : 0.16);
-        Vt(e, s) <= o ? (t.mobile && (r.damage *= rsUnit(rsOf(this.teams[e.team]), e.kind).ride || 0.6), this.strike(e, s, r)) : (e.momentum = 0, e.cd = r.interval * 0.68, this.event("miss", s, "", e.team));
+        Vt(e, s) <= o ? (t.mobile && (r.damage *= rsUnit(rsOf(this.teams[e.team]), e.kind).ride || 0.6), t.clash && (r.damage *= rhClash(this, e, s)), this.strike(e, s, r)) : (e.momentum = 0, e.cd = r.interval * 0.68, this.event("miss", s, "", e.team));
       } else {
         let o = te[e.kind], a = { id: ++this.shotId, team: e.team, from: e.id, to: 0, damage: 0, splash: o.splash, x: e.x, z: e.z, tx: s.x, tz: s.z, high: e.post ? mxDeck(this.get(e.post)) + 0.65 : 0.65, ty: 0.05, big: true, power: r.damage * 0.8, volley: !!o.volley };
         Zu(this, a, s, Wt), e.cd = r.interval, this.event("siege", e, "", e.team);
       }
-      return e.cd = Math.max(0.1, e.cd - t.delay), !t.mobile;
+      return e.cd = Math.max(0.1, e.cd - t.delay) + (t.clash ? rhT.breath : 0), !t.mobile;
     }
     runUnit(e) {
       const carrier=sbHost(this,e);if(carrier)return sbRide(this,e,carrier);
       if(e.kind==="guildCart")return opDrive(this,e);if(e.post&&e.kind==="villager"){e.action="gather";return}if(e.kind==="villager"&&e.rd&&e.order!=="post")void(e.rd=undefined); if(e.sentry!=null&&$(e,this.camps[e.sentry])>81&&e.order!=="move")this.command(e,"move",this.camps[e.sentry],true);if(e.sentry!=null&&e.order==="idle")this.command(e,"guard",this.camps[e.sentry],true);
-      jA(e, this.time), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e))return;
+      jA(e, this.time), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(e.rushAt||e.braceAt||e.clashAt||e.shockAt)rhTend(this,e);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e))return;
       let t = this.teams[e.team];
       if(e.kind==="trebuchet"&&huntShots.has(e)&&(e.setup!==1||!huntVisible(this,e)||huntShots.get(e).until<=this.time))huntShots.delete(e)
       if (e.kind === "trebuchet" && (e.setting = 0, e.battery && !bo(e, e.battery > 0, rsPace(this, e)) || e.battery === -1)) return;
@@ -14477,8 +14477,8 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       }
       let rider=havenFocus(this,e),counter=rider||e.beaconFoe&&beaconCounter(this,e);let l = this.get(e.focus), h = c.role === "Siege" && f.range > 2 && e.order !== "attack" && !(e.post && e.manual && e.tactic === "focus"), p = e.order === "march", A = p && e.tactic === "flank", m = e.guard && !e.raidUntil && !e.aidUntil, x = m && !e.manual && t.danger && $(e, t.home) < 16 ** 2 && this.time - this.get(t.hall)?.hit < 5, b = r ? c.mounted ? 6.5 : f.range > 2 ? 1.3 : 4.3 : a ? 7.5 : m ? e.shape === "turtle" ? 0.8 : c.mounted ? 7 : 4 : 10, w = !counter && m && (e.onWatch || r) && !x && $(e, e.guard) > b * b, y = u && c.role !== "Siege", g = a || p || y || m && !e.onWatch && !e.manual && !c.vision, T = d ? f.range : r ? Math.max(f.range, c.mounted ? 7.8 : 5.8) : a || A ? Math.max(f.range, 8.5) : g ? Math.max(f.range, c.mounted && f.range < 2 ? 8 : 6.3) : m ? f.range + (f.range > 2 ? 0.15 : c.mounted ? 4.1 : 2.9) : Math.max(f.range + 0.1, e.order === "guard" ? 7.5 : 4.3), v = a ? this.ticks % 2 === e.id % 2 : this.ticks % 4 === e.id % 4;
       if(l&&!e.team&&!cgPass(this,e,l,f)){l=null;e.focus=0;e.route=e.detour=null}
-      if(!l&&f.range>2&&c.role!=="Siege"&&e.cd<1e-4&&!e.band&&(p||e.order==="idle")&&!e.soScanned){
-        v=true;e.soScanned=true
+      if(!l&&f.range>2&&c.role!=="Siege"&&e.cd<1e-4&&!e.band&&(p||e.order==="idle")&&!e.ways.soScanned){
+        v=true;e.ways.soScanned=1
       }
       a && e.pursuit && ($(e, e.pursuit) > 7.5 ** 2 || l && $(l, e.pursuit) > 10 ** 2) && (e.pursuit = null, e.resumeUntil = this.time + 2, e.focus = 0, l = null, e.detour = e.route = null);
       let S = e.detour?.[0]?.fight && e.ways.untilDetour > this.time;
@@ -14516,6 +14516,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
         e.ways.foughtAt = this.ticks;
         if(!d && ou(e.kind) && soWheel(this,e,l,f))return;
         if(!d && rxBrace(this,e,l) && Vt(e,l)>Dn(e,l,f.range))return;
+        if (!d && l.type === "unit" && rhArm(e.kind) && Vt(e, l) > Dn(e, l, f.range) + 1e-3) { if (rhStands(this, e, l)) return; rhStart(this, e, l); }
         let k = Dn(e, l, f.range), L = e.order === "attack" && fg(this, e, l, k);
         if (L && l.type === "building" && f.range < 2 && $(L, e) > 0.065) this.move(e, L, 0.05, true);
         else if (Vt(e, l) <= k + 1e-3) {
@@ -14661,7 +14662,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       this.refresh(), this.dirty = false;
     }
   };
-function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x,z:e.z,px:e.px,pz:e.pz,angle:e.angle,variant:e.variant,walk:e.walk,order:e.order,target:e.target,manual:e.manual,post:e.post,action:e.action,cd:e.cd,hit:e.hit,load:e.load,resource:e.resource,guard:e.guard,route:e.route,destination:e.destination,focus:e.focus,work:e.work,stuck:e.stuck,again:e.again,list:e.list,max:e.max,hp:e.hp,steady:e.steady,front:e.front,breach:e.breach,delay:e.delay,vx:e.vx,vz:e.vz,door:e.door,freeSince:e.freeSince,parked:e.parked,barrage:e.barrage,tactic:e.tactic,approach:e.approach,evade:e.evade,ways:ptWays(e.ways||e),detour:e.detour,lastStep:e.lastStep,jam:e.jam,band:e.band,rank:e.rank,shape:e.shape,atSlot:e.atSlot,forming:e.forming,deploy:e.deploy,facing:e.facing,homeGuard:e.homeGuard,onWatch:e.onWatch,mission:e.mission,regroup:e.regroup,breakthrough:e.breakthrough,raidUntil:e.raidUntil,aidUntil:e.aidUntil,pace:e.pace,goalX:e.goalX,goalZ:e.goalZ,squad:e.squad,returning:e.returning,cargo:e.cargo,swing:e.swing,momentum:e.momentum,runAngle:e.runAngle,running:e.running,recover:e.recover,recoil:e.recoil,lastSwing:e.lastSwing,vrk:e.vrk,xp:e.xp,lcAcademy:e.lcAcademy,healedTick:e.healedTick,healer:e.healer,patient:e.patient,escort:e.escort,pursuit:e.pursuit,resumeUntil:e.resumeUntil,soScanned:e.soScanned,soTurn:e.soTurn,soNext:e.soNext,safeUntil:e.safeUntil,rxRest:e.rxRest,rxStep:e.rxStep,rxBurst:e.rxBurst,rxUntil:e.rxUntil,rxRider:e.rxRider,rxRelief:e.rxRelief,rxReady:e.rxReady,blocked:e.blocked,evadingShot:e.evadingShot,restStep:e.restStep,survey:e.survey,attackPlan:e.attackPlan,setup:e.setup,setting:e.setting,battery:e.battery,depart:e.depart,preferred:e.preferred,checkFort:e.checkFort,seats:e.seats,climb:e.climb,gallery:e.gallery,sentry:e.sentry,rd:e.rd,forward:e.forward,mxAt:e.mxAt,cvFlag:e.cvFlag,beaconFoe:e.beaconFoe,blessedUntil:e.blessedUntil,blessReady:e.blessReady,companyHire:e.companyHire,morale:e.morale,rout:e.rout,hungry:e.hungry,army:e.army,star:e.star,expedition:e.expedition,wagon:e.wagon,errand:e.errand,lg:e.lg};for(const k in e)if(!(k in o)&&!(k in o.ways))o[k]=e[k];return o}
+function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x,z:e.z,px:e.px,pz:e.pz,angle:e.angle,variant:e.variant,walk:e.walk,order:e.order,target:e.target,manual:e.manual,post:e.post,action:e.action,cd:e.cd,hit:e.hit,load:e.load,resource:e.resource,guard:e.guard,route:e.route,destination:e.destination,focus:e.focus,work:e.work,stuck:e.stuck,again:e.again,list:e.list,max:e.max,hp:e.hp,steady:e.steady,front:e.front,breach:e.breach,delay:e.delay,vx:e.vx,vz:e.vz,door:e.door,freeSince:e.freeSince,parked:e.parked,barrage:e.barrage,tactic:e.tactic,approach:e.approach,evade:e.evade,ways:ptWays(e.ways||e),detour:e.detour,lastStep:e.lastStep,jam:e.jam,band:e.band,rank:e.rank,shape:e.shape,atSlot:e.atSlot,forming:e.forming,deploy:e.deploy,facing:e.facing,homeGuard:e.homeGuard,onWatch:e.onWatch,mission:e.mission,regroup:e.regroup,breakthrough:e.breakthrough,raidUntil:e.raidUntil,aidUntil:e.aidUntil,pace:e.pace,goalX:e.goalX,goalZ:e.goalZ,squad:e.squad,returning:e.returning,cargo:e.cargo,swing:e.swing,momentum:e.momentum,runAngle:e.runAngle,recover:e.recover,recoil:e.recoil,lastSwing:e.lastSwing,vrk:e.vrk,xp:e.xp,lcAcademy:e.lcAcademy,healedTick:e.healedTick,healer:e.healer,patient:e.patient,escort:e.escort,pursuit:e.pursuit,resumeUntil:e.resumeUntil,soTurn:e.soTurn,soNext:e.soNext,safeUntil:e.safeUntil,rxRest:e.rxRest,rxStep:e.rxStep,rxBurst:e.rxBurst,rxUntil:e.rxUntil,rxRider:e.rxRider,rxRelief:e.rxRelief,rxReady:e.rxReady,blocked:e.blocked,survey:e.survey,attackPlan:e.attackPlan,setup:e.setup,setting:e.setting,battery:e.battery,depart:e.depart,preferred:e.preferred,checkFort:e.checkFort,seats:e.seats,climb:e.climb,gallery:e.gallery,sentry:e.sentry,rd:e.rd,forward:e.forward,mxAt:e.mxAt,cvFlag:e.cvFlag,beaconFoe:e.beaconFoe,blessedUntil:e.blessedUntil,blessReady:e.blessReady,companyHire:e.companyHire,morale:e.morale,rout:e.rout,hungry:e.hungry,army:e.army,star:e.star,expedition:e.expedition,wagon:e.wagon,errand:e.errand,lg:e.lg,rushAt:e.rushAt,clashAt:e.clashAt,braceAt:e.braceAt,shockAt:e.shockAt};for(const k in e)if(!(k in o)&&!(k in o.ways))o[k]=e[k];return o}
 
   var gwMods = [], gwHooks = Object.create(null);
   function gwOn(key, mod) {
@@ -16507,7 +16508,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
 
   function ptWays(w) {
     const n = (k) => Number.isFinite(w?.[k]) ? w[k] : 0;
-    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), slimAt: n("slimAt") };
+    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), slimAt: n("slimAt"), running: n("running"), restStep: n("restStep"), evadingShot: n("evadingShot"), soScanned: n("soScanned"), ranAt: n("ranAt"), rush: n("rush") };
   }
 
   var ptPlace = { along: 0, lane: 0, wheel: 0 };
@@ -16874,6 +16875,58 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
   function ptTurn(u, x, z, far) {
     const a = Math.atan2(x, z);
     (far || Math.cos(a - u.angle) > 0.25) && (u.angle = a);
+  }
+
+  var rhT = { both: 6, one: 3.4, near: 2.2, run: 1.33, rest: 12, most: 2.6, blow: 1, held: 0.9, see: 4.6, wait: 1.6, breath: 0.4 };
+  var rhKinds = Object.create(null);
+  function rhArm(kind) {
+    return rhKinds[kind] ??= (() => { const d = te[kind]; return d && !d.mounted && !d.large && d.damage > 0 && d.range < 2 && (d.role === "Infantry" || d.role === "Shock") ? d.range >= 1.3 ? 2 : 1 : 0; })();
+  }
+  function rhFoe(v) { const d = te[v.kind]; return v.type === "unit" && v.hp > 0 && !!d && !d.mounted && !d.large && d.damage > 0 && d.role !== "Siege" && d.role !== "Worker" && !v.post && !v.climb && !(v.rout > 0); }
+
+  function rhFirst(g, e, to) {
+    const m = g.mo, side = g.teams[e.team]?.alliance;
+    if ((g.ticks + e.id) % 4 || m && side >= 0 && moNear(m, m.all, e.x, e.z) - moNear(m, m.own[side], e.x, e.z) < 0.3) return to;
+    let low = Math.min($(to, e), rhT.both ** 2), best = to;
+    g.nearby(e, rhT.both, (v) => { const q = $(v, e); q < low && g.hostile(e.team, v.team) && rhFoe(v) && (v.x - e.x) * (to.x - e.x) + (v.z - e.z) * (to.z - e.z) > 0 && gwSees(g, side, v) && (low = q, best = v); });
+    return best;
+  }
+
+  function rhStart(g, e, foe) {
+    const W = e.ways, t = g.time;
+    if (W.rush || W.ranAt && t - W.ranAt < rhT.rest || (g.ticks + e.id) % 2 || e.swing || rhArm(e.kind) !== 1) return;
+    if (e.order === "attack" && $(foe, e) > rhT.one ** 2) foe = rhFirst(g, e, foe);
+    if (!foe || !rhFoe(foe)) return;
+    const vx = e.vx || 0, vz = e.vz || 0, x = foe.x - e.x, z = foe.z - e.z, q = x * x + z * z;
+    if (q < rhT.near ** 2 || q > rhT.both ** 2 || vx * vx + vz * vz < 0.0025 || vx * x + vz * z <= 0) return;
+    const comes = -((foe.vx || 0) * x + (foe.vz || 0) * z) / Math.sqrt(q);
+    if (comes < -0.03 || comes < 0.05 && q > rhT.one ** 2) return;
+    if (e.hp < e.max * 0.35 || (e.morale ?? 100) < 45 || e.steady >= 8 || e.rxUntil > t || e.rxRelief || e.regroup || e.rout > 0 || !g.nav.wide(e, foe, e.team, Nt(e.kind))) return;
+    e.rushAt = W.ranAt = t, W.rush = 1;
+    const side = (v) => g.teams[v.team]?.alliance;
+    g.nearby(e, rhT.see, (v) => {
+      if (v.type !== "unit" || !rhArm(v.kind) || !g.hostile(e.team, v.team) || !(v.order === "hold" || v.order === "idle" || v.order === "guard") || yn(v.vx || 0, v.vz || 0) > 0.004) return;
+      if (v.swing || v.post || v.climb || v.rout > 0 || v.lastSwing > t - 3 || v.braceAt && t - v.braceAt < rhT.rest || !(side(v) >= 0) || !gwSees(g, side(v), e)) return;
+      v.braceAt = t;
+    });
+  }
+  function rhStands(g, e, foe) {
+    if (!(e.braceAt && g.time - e.braceAt < rhT.wait) || !foe.ways?.rush || !(e.order === "idle" || e.order === "guard" || e.order === "hold")) return false;
+    e.angle = Math.atan2(foe.x - e.x, foe.z - e.z);
+    return true;
+  }
+  function rhBlow(e) { e.ways.rush = 0, e.swing.clash = 1; }
+  function rhClash(g, e, foe) {
+    const t = g.time, set = foe.braceAt && t - foe.braceAt < 5;
+    e.clashAt = t;
+    if (foe.type !== "unit" || !rhArm(foe.kind)) return rhT.blow;
+    foe.shockAt = t, set || foe.rushAt && t - foe.rushAt < 4 || (foe.cd = Math.max(foe.cd, 0.25));
+    return set ? rhT.blow * rhT.held : rhT.blow;
+  }
+  function rhTend(g, e) {
+    const t = g.time, W = e.ways;
+    if (W.rush ? t - e.rushAt > rhT.most || e.order === "move" || e.order === "hold" || e.rout > 0 || !e.focus && e.order !== "attack" && t - e.rushAt > 0.5 : e.rushAt && !e.swing && !(e.clashAt >= e.rushAt && t - e.clashAt < 1.2)) W.rush = 0, e.rushAt = 0;
+    e.clashAt && t - e.clashAt > 3 && (e.clashAt = 0), e.shockAt && t - e.shockAt > 3 && (e.shockAt = 0), e.braceAt && t - e.braceAt > 8 && (e.braceAt = 0);
   }
 
 
