@@ -5333,8 +5333,8 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
           if (!b || b === e) continue;
           let w = b.px - e.px, y = b.pz - e.pz, T = w * t + y * n;
           if (T < 1e-3 || T > reach || b.post || b.climb || b.hp <= 0 || b === o) continue;
-          if (thin && b.ways.slimAt > slim && ptSqueeze(a, e, b)) continue;
-          const sharing = work && cvHarvestPair(e, b), g = (d + ht[b.kind]) * (sharing ? .8 : 1) + 0.038;
+          if ((thin || b.ways.slimAt > slim) && krPast(a, e, b, this.ticks, slim)) continue;
+          const sharing = work && cvHarvestPair(e, b), g = (d + ht[b.kind]) * (sharing ? .8 : !work && krMeet(e, b, this.ticks) && a.friendly(e.team, b.team) ? krT.thin : 1) + 0.038;
           if (T > g + s * 2.9) continue;
           let v = w * n - y * t;
           if (Math.abs(v) > g + 0.08) continue;
@@ -5399,7 +5399,8 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
           let y = f[w], g = p.x - y.x, T = p.z - y.z;
           const far = g * g + T * T, both = m + wide[w];
           if (far >= (both + 0.22) * (both + 0.22)) continue;
-          let body = p.kind === "villager" ? cvCrowdBody(p, y) : p.ways.slimAt > slim && y.ways.slimAt > slim && ptSqueeze(e.nav, p, y) ? both * 0.45 : both, v = body + 0.22;
+          const past = p.ways.slimAt > slim || y.ways.slimAt > slim ? krPast(e.nav, p, y, e.ticks, slim) : 0;
+          let body = past ? past === 2 ? 0 : both * 0.45 : p.kind === "villager" ? cvCrowdBody(p, y) : krMeet(p, y, e.ticks) && e.nav.friendly(p.team, y.team) ? both * krT.thin : both, v = body + 0.22;
           if(far<v*v){
             const soft=!n && (a[h]||a[w]) && e.nav.friendly(p.team,y.team) &&
               p.kind!=="villager" && y.kind!=="villager" &&
@@ -7547,6 +7548,7 @@ function Vs(i) {
       for (let r = 0; r < n; r++) {
         let o = t[r];
         if (!i.friendly(s.b.team, o.b.team) || o.b.waiting || $(s.near, o.far) > 8 || $(s.far, o.near) > 8 || $(s.near, o.near) + $(s.far, o.far) <= $(s.near, o.far) + $(s.far, o.near)) continue;
+        if (krBoth(s.b, o.b, Math.min(s.gate.width, o.gate.width))) continue;
         s.b.waiting = s.dist <= 1.2;
         let a = s.b.waitSide ?? 1, f = (s.b.span + o.b.span + 0.6) * a, c = Ao(s.b.path, s.b.travel, f);
         s.b.waitSide === void 0 && (s.b.waitSide = i.nav.pass(c.x, c.z, s.b.team) ? 1 : -1), s.b.waitOffset = f * Ie((6 - s.dist) / 4.8, 0, 1);
@@ -14221,7 +14223,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       }
       e.detour?.length > 1 && ptCut(this, e);
       let f = e.detour?.[0] || a[0], c = f.x - e.x, d = f.z - e.z, u = Math.hypot(c, d), l = (this.paced === e.id && this.pacedAt === this.ticks ? this.pacedBy : this.stats(e).speed) * (t.haste || 1) * (e.ways.rush ? rhT.run : 1), h = c / (u || 1), p = d / (u || 1), A = (e.pace && !(t.haste > 1) && (!e.manual || e.tactic === "flank") && !e.focus ? Math.min(l, e.pace) : l) * Wt, m = te[e.kind], x = m.role === "Siege" ? 0.32 : m.mounted ? 0.38 : 0.58, b = Math.max(0, (e.vx || 0) * h + (e.vz || 0) * p), w = !e.band && !r && !e.detour && a.length === 1 && !t.type && u < A * 1.65, y = Math.min(u, A, e.band ? A : b + l * Wt * x, w ? Math.max(A * 0.4, u * 0.65) : A);
-      return y > 1e-4 && (work || !ptLooks(this, e, h, p, t)) && (this.crowd.steer(e, h, p, y, u, t), work ? e.angle = Math.atan2(c, d) : e.ways.heldAt !== this.ticks && ptTurn(e, c, d, u > 0.2 && yn(e.vx || 0, e.vz || 0) > 0.2 * A * A), e.action = e.load > 0 ? "carry" : "walk", e.delay = (e.vx || 0) * h + (e.vz || 0) * p < y * 0.27 ? (e.delay || 0) + 1 : 0, e.delay > 40 && (e.ways.slimAt = this.ticks)), e.detour ? yn(f.x - e.x, f.z - e.z) < (f.fight ? 0.245 : 0.07) ** 2 && (f.yield && (e.again = this.time + 1.25), e.detour.shift(), e.detour.length || (e.detour = null, e.route = null)) : yn(f.x - e.x, f.z - e.z) < 0.016 ** 2 && a.shift(), (e.delay > 0 && e.delay % (work ? 7 : 21) === 0 || !this.nav.pass(f.x, f.z, e.team)) && (e.route = null), e.stuck = 0, Vt(e, t) <= n + 1e-3;
+      return y > 1e-4 && (work || !ptLooks(this, e, h, p, t)) && (!work && !t.aside && krLook(this.crowd, e, h, p) > 0 && krRoom(this.crowd, e, h, p, krT.turn * e.ways.aside) && ([h, p] = krTurn(h, p, krT.turn * e.ways.aside)), this.crowd.steer(e, h, p, y, u, t), work ? e.angle = Math.atan2(c, d) : e.ways.heldAt !== this.ticks && ptTurn(e, c, d, u > 0.2 && yn(e.vx || 0, e.vz || 0) > 0.2 * A * A), e.action = e.load > 0 ? "carry" : "walk", e.delay = (e.vx || 0) * h + (e.vz || 0) * p < y * 0.27 ? (e.delay || 0) + 1 : 0, e.delay > (e.ways.aside === 1 ? krT.wait : 40) && (e.ways.slimAt = this.ticks), work && (e.ways.goX = h, e.ways.goZ = p, e.ways.goAt = this.ticks)), e.detour ? yn(f.x - e.x, f.z - e.z) < (f.fight ? 0.245 : 0.07) ** 2 && (f.yield && (e.again = this.time + 1.25), e.detour.shift(), e.detour.length || (e.detour = null, e.route = null)) : yn(f.x - e.x, f.z - e.z) < 0.016 ** 2 && a.shift(), (e.delay > 0 && e.delay % (work ? 7 : 21) === 0 || !this.nav.pass(f.x, f.z, e.team)) && (e.route = null), e.stuck = 0, Vt(e, t) <= n + 1e-3;
     }
     validResource(e, t) {
       return t && (t.type === "node" ? t.amount > 0 : t.kind === "farm" && t.team === e.id && t.done && t.hp > 0);
@@ -16508,7 +16510,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
 
   function ptWays(w) {
     const n = (k) => Number.isFinite(w?.[k]) ? w[k] : 0;
-    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), slimAt: n("slimAt"), running: n("running"), restStep: n("restStep"), evadingShot: n("evadingShot"), soScanned: n("soScanned"), ranAt: n("ranAt"), rush: n("rush") };
+    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), slimAt: n("slimAt"), running: n("running"), restStep: n("restStep"), evadingShot: n("evadingShot"), soScanned: n("soScanned"), ranAt: n("ranAt"), rush: n("rush"), aside: n("aside"), asideAt: n("asideAt") };
   }
 
   var ptPlace = { along: 0, lane: 0, wheel: 0 };
@@ -16562,9 +16564,11 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     }
     let slip = Math.abs(off) < (still && !go ? 1 : 0.35) && go < stride * 0.3 ? 0 : Ie(off, -stride * 0.6, stride * 0.6);
     if (Math.abs(off) > 1.2 && !g.nav.wide(u, p, u.team, kind)) slip = 0;
+    const aside = krLook(g.crowd, u, q.fx, q.fz);
+    if (aside > 0 && fits(u.x + q.fx * 0.2 + q.fz * 0.3, u.z + q.fz * 0.2 - q.fx * 0.3)) slip = stride * krT.turn * aside;
     for (let i = 0; i < 2 && go + Math.abs(slip) >= 0.04; i++, slip = 0) {
       const x = u.x + q.fx * go + q.fz * slip, z = u.z + q.fz * go - q.fx * slip;
-      if (fits(x, z)) return { x, z };
+      if (fits(x, z)) return { x, z, aside: true };
     }
     let t = null;
     if (go >= 0.04) for (const far of [1.2, 2.2, 3.4]) { const q = ptSpot(g, band, own + far, u); if (q && (t = q, g.nav.wide(u, q, u.team, kind))) break; }
@@ -16598,17 +16602,14 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       const x = b.px - e.px, z = b.pz - e.pz, g = own + ht[b.kind] + 0.038, along = x * t + z * n;
       if (along < -g || along > g + s * 4 || Math.abs(x * n - z * t) >= g + s * 4 || b.post || b.climb || b.hp <= 0 || b === goal || count > 63) continue;
       const friend = nav.friendly(e.team, b.team);
-      if (friend ? b.order === "idle" && !b.focus || thin && b.ways.slimAt > slim && ptSqueeze(nav, e, b) : e.order !== "move") continue;
+      if (friend ? b.order === "idle" && !b.focus || (thin || b.ways.slimAt > slim) && krPast(nav, e, b, tick, slim) : e.order !== "move") continue;
       if (friend && b.ways.heldAt >= tick - 1 || band && b.band === band && !b.focus) if (b.band === e.band && band ? e.rank < b.rank : e.id < b.id && b.ways.held > 5 && !b.focus) continue;
       const at = count++ * 6;
       ptNear[at] = x, ptNear[at + 1] = z, ptNear[at + 2] = b.vx || 0, ptNear[at + 3] = b.vz || 0;
       ptNear[at + 5] = friend && (yn(b.vx || 0, b.vz || 0) > 1.6e-3 || march && !b.focus && b.ways.heldAt < tick - 1 && !(band && b.band === band)) ? 1 : 0;
-      ptNear[at + 4] = g + (friend && e.order === "attack" && goal?.type === "unit" ? 0.13 : friend && e.focus && b.focus ? 0.02 : -0.03);
+      ptNear[at + 4] = friend && krMeet(e, b, tick) ? g * krT.thin : g + (friend && e.order === "attack" && goal?.type === "unit" ? 0.13 : friend && e.focus && b.focus ? 0.02 : -0.03);
     }
     return count;
-  }
-  function ptSqueeze(nav, a, b) {
-    return !a.focus && !b.focus && a.kind !== "villager" && b.kind !== "villager" && a.order !== "attack" && b.order !== "attack" && a.order !== "hold" && b.order !== "hold" && te[a.kind].role !== "Siege" && te[b.kind].role !== "Siege" && nav.friendly(a.team, b.team);
   }
   function ptWaits(e, tick, goal, press) {
     const w = e.ways;
@@ -18466,6 +18467,58 @@ body:has(#lcOpen:not([hidden])) #rvVoice:not([hidden])~#news{margin-top:131px}
       return true;
     },
   });
+
+  var krT = { far: 7, turn: 0.75, thin: 0.72, keep: 8, look: 3, idle: 5, wait: 12, calm: 6, same: 8 };
+  function krWalk(order) { return order === "march" || order === "move" || order === "guard"; }
+  function krOn(u, tick) { return krWalk(u.order) && !u.focus && krGoes(u, tick) && u.kind !== "villager" && krCalm(u, tick); }
+  function krCalm(u, tick) { return !u.rout && !(u.ways.foughtAt > 0 && (tick - u.ways.foughtAt) * Wt < krT.calm) && !(tick * Wt - u.hit < krT.calm); }
+  function krSame(a, b) {
+    if (a.band && a.band === b.band) return true;
+    const p = a.destination, q = b.destination;
+    return !p || !q || $(p, q) < krT.same * krT.same;
+  }
+  function krFace(a, b) { return a.ways.goX * b.ways.goX + a.ways.goZ * b.ways.goZ < -0.4; }
+  function krGoes(u, tick) { return tick - u.ways.goAt < 4 && u.ways.goAt > 0; }
+  function krRests(u, tick) { return !krGoes(u, tick) && (u.order === "idle" || u.order === "guard" || u.kind === "villager"); }
+  function krPast(nav, a, b, tick, slim) {
+    if (a.focus || b.focus || a.order === "attack" || b.order === "attack" || a.order === "hold" || b.order === "hold" || a.kind === "villager" && b.kind === "villager" || !nav.friendly(a.team, b.team)) return 0;
+    const p = a.ways.slimAt > slim, q = b.ways.slimAt > slim, x = krGoes(a, tick), y = krGoes(b, tick);
+    if ((x && y ? krFace(a, b) : !(a.band && a.band === b.band) && (p && x && krRests(b, tick) || q && y && krRests(a, tick))) && krCalm(a, tick) && krCalm(b, tick)) return 2;
+    return p && q && (te[a.kind].role !== "Siege" && te[b.kind].role !== "Siege" || krFace(a, b)) ? 1 : 0;
+  }
+  function krMeet(a, b, tick) { return krFace(a, b) && krOn(a, tick) && krOn(b, tick) && !krSame(a, b); }
+  function krOld(w, tick) { return tick - w.asideAt >= krT.keep; }
+  function krLook(crowd, e, t, n) {
+    const w = e.ways, tick = crowd.ticks;
+    if (!krOn(e, tick)) return w.aside = 0;
+    if ((tick + e.id) % (w.aside > 0 ? krT.look : krT.idle)) return krOld(w, tick) ? w.aside = 0 : w.aside;
+    const { units, first, next, nav } = crowd, own = ht[e.kind], x0 = e.px, z0 = e.pz, x1 = x0 + t * krT.far, z1 = z0 + n * krT.far;
+    let near = 99;
+    for (let row = (Math.min(z0, z1) - 1 >> 1) + 1, end = (Math.max(z0, z1) + 1 >> 1) + 1; row <= end; row++) for (let c = (Math.min(x0, x1) - 1 >> 1) + 1 + row * ho, last = (Math.max(x0, x1) + 1 >> 1) + 1 + row * ho; c <= last; c++) {
+      if (c < 0 || c >= first.length) continue;
+      for (let i = first[c]; i !== -1; i = next[i]) {
+        const b = units[i];
+        if (!b || b === e || b.ways.goX * t + b.ways.goZ * n > -0.4) continue;
+        const x = b.px - x0, z = b.pz - z0, along = x * t + z * n;
+        if (along < -0.2 || along > near || along > krT.far || Math.abs(x * n - z * t) > own + ht[b.kind] + 0.12 || !krOn(b, tick) || krSame(e, b) || !nav.friendly(e.team, b.team)) continue;
+        near = along;
+      }
+    }
+    if (near < 90) return w.asideAt = tick, w.aside = Ie(1.25 - near / krT.far, 0.3, 1);
+    return w.aside = !krOld(w, tick) && w.asideAt ? 0.15 : 0;
+  }
+  function krRoom(crowd, e, t, n, a) {
+    const c = Math.cos(a), s = Math.sin(a), k = 0.35;
+    return crowd.nav.fits(e.x + (c * t + s * n) * k, e.z + (c * n - s * t) * k, e.team, Nt(e.kind));
+  }
+  function krTurn(t, n, a) { const c = Math.cos(a), s = Math.sin(a); return [c * t + s * n, c * n - s * t]; }
+  function krBoth(a, b, wide) {
+    if (!krWalk(a.order) || !krWalk(b.order)) return false;
+    let p = 0, q = 0;
+    for (const s of a.slots) p = Math.max(p, ht[s.kind]);
+    for (const s of b.slots) q = Math.max(q, ht[s.kind]);
+    return wide >= 2 * (p + q) * krT.thin + 0.1;
+  }
 
 
   var rsGroups = {
