@@ -5009,7 +5009,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("ironmonk", "Iron Monk", Us, Qi, 2, 100, 18, 2, 0.58, 2.04, 13, Se(64, 0, 31), "Chinese shock infantry. Ignores armour in close combat.", { faction: "jade", pierce: true });
   at("repeater", "Zhuge Crossbowman", nn, ds, 3, 71, 9, 1, 5.8, 1.84, 14, Se(35, 60, 32), "Chinese repeating crossbow. Rapid volleys against lightly armoured troops.", { faction: "jade", interval: 0.82 });
   at("yumi", "Yumi Archer", nn, ds, 2, 56, 11, 1, 6.35, 2.12, 11, Se(32, 45, 14), "A fast Japanese archer. Keep moving between shots to stay beyond infantry reach.", { faction: "japan", interval: 1.55 });
-  at("samurai", "Samurai", Us, Qi, 3, 129, 20, 3, 0.7, 1.95, 15, Se(76, 0, 53), "Japanese shock warrior armed with a naginata. Deals 25% more damage against other realms\u2019 signature troops.", { faction: "japan", rival: 1.25, interval: 1.2 });
+  at("samurai", "Samurai", Us, Qi, 3, 129, 20, 3, 1.1, 1.95, 15, Se(80, 0, 57), "Japanese shock warrior with a long naginata. Outreaches spearmen, braces against charges and deals double damage to cavalry. 25% more damage against other realms\u2019 signature troops.", { faction: "japan", rival: 1.25, counter: Vi, factor: 2, interval: 1.2 });
   at("sergeant", "Mounted Sergeant", Vi, vn, 2, 113, 13, 2, 0.53, 3.08, 13, Se(74, 0, 27), "French cavalry with a shield. Screens archers and hunts enemy skirmishers.", { faction: "france", shield: true, counter: nn, factor: 1.65 });
   at("gendarme", "Gendarme", Vi, vn, 3, 174, 22, 4, 1.19, 2.92, 19, Se(108, 0, 73), "Heavy French lancer. A hard first impact against exposed foot soldiers. Avoid braced pikes.", { faction: "france", counter: fn, factor: 1.4, interval: 1.38 });
   at("rodelero", "Rodelero", fn, Qi, 2, 99, 13, 2, 0.41, 2.17, 11, Se(59, 0, 23), "Fast Spanish sword and buckler infantry. Closes on spears and shields the gun line.", { faction: "spain", shield: true });
@@ -5086,6 +5086,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
     let t = te[e]?.elite;
     return t && i.age === 4 && Pi[t].faction === i.faction && i.tech.includes(t) && i.tech.includes(Pi[t].requires) ? Pi[t] : null;
   }
+  var vLook = (g, e) => (e.vrk || 0) + (e.kind === "samurai" && jo(g.teams[e.team], e.kind) ? 10 : 0);
   const jpNames = { archer:"Bow ashigaru", yumi:"Yumi Ashigaru", spearman:"Yari Ashigaru", pikeman:"Yari Kachi", raider:"Rōnin" };
   function troopLabel(realm, key) {
     return (realm === "japan" && jpNames[key]) || te[key].name;
@@ -8001,13 +8002,13 @@ if(roadW===224||roadW===288){
   }
   var zi = 0.45, Qb = { swordsman: 2, manatarms: 3, spearman: 0, pikeman: 0, halberdier: 1, billman: 1, guard: 6, champion: 3, legionary: 6, huscarl: 4, samurai: 2, rodelero: 3, sergeant: 3, gendarme: 4, mauler: 1, vanguard: 2, zweihander: 2, skirmisher: 3, pavise: 5, knight: 5, cataphract: 6, paladin: 7, hussar: 3, elephant: 3, towerElephant: 4, camel: 1, sunlance: 4, ram: 9, siegeTower: 7, trebuchet: 3 }, Ag = (i) => Qb[i.key] ?? i.armor, lc = (i) => i.counter === "Cavalry" && !i.mounted, gg = (i) => i.role === "Infantry" || i.role === "Shock", yo = (i) => i.armor >= 3 && i.role !== "Siege", mg = (i) => i.role === "Ranged" || i.mounted && i.range > 2, xg = /* @__PURE__ */ new Set(["slinger", "archer", "yeoman", "yumi", "longbow", "repeater", "horsebow", "windbow", "falconer", "outrider"]), bg = /* @__PURE__ */ new Set(["militia", "swordsman", "manatarms", "guard", "huscarl", "champion", "rodelero"]), Jb = /* @__PURE__ */ new Set(["mauler", "ironmonk"]), yg = /* @__PURE__ */ new Set(["knight", "lancer", "hussar", "scout", "cataphract", "gendarme"]);
   function Or(i, e) {
-    return !i || !e || !i.damage ? 1 : i.rival && e.faction && e.faction !== i.faction ? i.rival : e.role === "Siege" && i.range < 2 ? i.counter === "Siege" ? i.factor : 1.38 : i.counter === "Cavalry" && e.mounted || i.counter === "Ranged" && mg(e) ? i.factor : i.counter === e.role ? (i.key === "lancer" || i.key === "gendarme") && lc(e) || i.key === "archer" && yo(e) ? 1 : i.factor : lc(e) && bg.has(i.key) ? 1.42 : xg.has(i.key) && gg(e) && !yo(e) || yg.has(i.key) && mg(e) ? 1.45 : i.pierce && yo(e) ? Jb.has(i.key) ? 1.38 : 1.32 : 1;
+    return !i || !e || !i.damage ? 1 : i.rival && e.faction && e.faction !== i.faction && !(i.counter === "Cavalry" && e.mounted) ? i.rival : e.role === "Siege" && i.range < 2 ? i.counter === "Siege" ? i.factor : 1.38 : i.counter === "Cavalry" && e.mounted || i.counter === "Ranged" && mg(e) ? i.factor : i.counter === e.role ? (i.key === "lancer" || i.key === "gendarme") && lc(e) || i.key === "archer" && yo(e) ? 1 : i.factor : lc(e) && !e.rival && bg.has(i.key) ? 1.42 : xg.has(i.key) && gg(e) && !yo(e) || yg.has(i.key) && mg(e) ? 1.45 : i.pierce && yo(e) ? Jb.has(i.key) ? 1.38 : 1.32 : 1;
   }
   function Kb(i) {
     return i.damage ? i.role === "Siege" ? "Siege" : i.pierce ? i.range > 2 ? "Piercing shot" : "Crushing" : i.range > 2 ? "Missile" : lc(i) ? "Polearm" : "Melee" : "Healing";
   }
   function _b(i) {
-    return i.damage ? i.role === "Siege" ? i.cover ? "Mobile cover" : i.siege >= 2 ? "Fortifications" : i.splash ? "Tight ranks" : "Heavy armour" : i.key === "samurai" ? "Rival signature units" : i.counter ? i.key === "archer" ? "Light foot" : i.counter === "Ranged" ? "Ranged troops" : i.counter : i.pierce ? "Heavy armour" : xg.has(i.key) ? "Light foot" : bg.has(i.key) ? "Polearms" : yg.has(i.key) ? "Ranged troops" : i.siege ? "Buildings" : i.splash ? "Tight ranks" : "" : "";
+    return i.damage ? i.role === "Siege" ? i.cover ? "Mobile cover" : i.siege >= 2 ? "Fortifications" : i.splash ? "Tight ranks" : "Heavy armour" : i.key === "samurai" ? "Cavalry and rival signature units" : i.counter ? i.key === "archer" ? "Light foot" : i.counter === "Ranged" ? "Ranged troops" : i.counter : i.pierce ? "Heavy armour" : xg.has(i.key) ? "Light foot" : bg.has(i.key) ? "Polearms" : yg.has(i.key) ? "Ranged troops" : i.siege ? "Buildings" : i.splash ? "Tight ranks" : "" : "";
   }
   function xu(i) {
     if (i.heal) return "Healing \xB7 Restores allied health";
@@ -14621,7 +14622,7 @@ if(e.kind==="battery"&&xcCover(this,e,n,s))return;
       e.progress < 0.25 || e.kind === "farm" || (this.ruins.push({ id: e.id, kind: e.kind, team: e.team, size: e.size, x: e.x, z: e.z, at: this.time }), this.ruins.length > bc && this.ruins.shift());
     }
     casualty(e, t = 0) {if(wrCart(e.kind))return;
-      this.fallen.push({ id: e.id, kind: e.kind, team: e.team, x: e.x, z: e.z, angle: e.angle, variant: e.variant, rank: e.vrk || 0, age: this.teams[e.team].age, at: this.time, above: t, ...e.kind === "trebuchet" ? { setup: e.setup || 0 } : {} }), this.fallen.length > Xu && this.fallen.shift(), this.teams[e.team].totals.lost++;
+      this.fallen.push({ id: e.id, kind: e.kind, team: e.team, x: e.x, z: e.z, angle: e.angle, variant: e.variant, rank: vLook(this, e), age: this.teams[e.team].age, at: this.time, above: t, ...e.kind === "trebuchet" ? { setup: e.setup || 0 } : {} }), this.fallen.length > Xu && this.fallen.shift(), this.teams[e.team].totals.lost++;
     }
     destroy(e, t = null) {gwRun("death",this,e,t);if(sbCarrier(e)&&e.seats?.length)for(const id of [...e.seats])sbOut(this,this.get(id),e,true);if(e.outpost!=null)opFall(this,e);if(e.kind==="guildCart")opEnd(this,e);
       if (e.hp = 0, e.type === "building") {
@@ -38215,7 +38216,7 @@ function workerModel(data){
     if (!J4.has(i)) {
       const key = [i, e, n, s, vk, +female].join("/"), actor = new zn();
       let c = knCostumes.get(key);
-      c || (c = sT(i, e, t, n, s, vk), i === "villager" && (c.female = female), knCostumes.set(key, c)), actor.name = i, knRig(actor, c, seed);
+      c || (c = sT(i, e, t, n, s, vk % 10), c.elite = vk >= 10 ? 1 : 0, i === "villager" && (c.female = female), knCostumes.set(key, c)), actor.name = i, knRig(actor, c, seed);
       return to(actor, "idle", 0, 0, 0), actor;
     }
     let r = i==="villager"?["workers",e,t,s,+female].join("/"):[i,e,t,n,s,vk].join("/"), o = t3.get(r);
@@ -51422,7 +51423,8 @@ ${ydWeather()}
       p.use("steel", knPot.edge), p.blade([[105, 1.6, 1.1], [116, 1.7, 0.9], [139, 0.1, 0.1]]);
     },
     bill(p, c) { p.on(21), knHaft(p, -98, 96, 1.5), knButt(p, -98), knSocket(p, 88, 98, 2), p.use("steel", knPot.steel), p.at(0, 96, 0, 0, -Math.PI / 2, 0, () => { p.slab([[-2.4, 0], [3.4, 0], [5, 14], [12, 17], [18, 11.4], [20, 18], [14, 25], [6, 24], [3, 27], [-2.4, 24]], 0, 1.5), p.slab([[-2, 12], [-11, 15], [-2, 17.6]], 0, 1.4); }), p.use("steel", knPot.edge), p.blade([[118, 1.5, 0.9], [142, 0.1, 0.1]]); },
-    glaive(p, c, { japan = 0 } = {}) {
+    glaive(p, c, { japan = 0, long = 0 /* so much longer the shaft, a third of it behind the hands */ } = {}) {
+      if (long) return p.on(21), p.at(0, long * 0.7, 0, 0, 0, 0, () => knWeapon.glaive(p, c, { japan })), p.on(21).use("lacquer", 0x35110d), p.tube([[0, -94 - long * 0.3, 0], [0, -80 + long * 0.7, 0]], 1.5, { seg: 6 }), knButt(p, -88 - long * 0.3);
       p.on(21), knHaft(p, -88, 84, 1.45, japan ? 0x35110d : knPot.ash), knButt(p, -88), p.use(japan ? "brass" : "steel", japan ? knPot.gold : knPot.iron), p.tube([[0, 74, 0], [0, 86, 0]], [2, 1.8], { seg: 7 });
       japan && (p.use("linen", 1, 1), p.tube([[0, 48, 0], [0, 73, 0]], 1.75, { seg: 6 }), p.use("brass", knPot.gold), p.tube([[0, 85, 0], [0, 86.6, 0]], [[3.2, 3.8]], { seg: 8 }));
       p.use("steel", knPot.edge), p.blade([[86, 2.0, 0.7, 0], [104, 2.5, 0.65, 0.6], [122, 3.0, 0.55, -1.6], [134, 2.2, 0.4, -6], [142, 0.15, 0.1, -11]]);
@@ -52630,10 +52632,10 @@ ${ydWeather()}
     const woman = worker && c.female, wh = Math.floor(r() * 4), cut = kind === "monk" ? 4 : (book.people.cut || [0, 1, 0, 2])[Math.floor(r() * 4)], left = worker ? (book.workerHair || knWorkerHair)(woman, wh) : hat ? hat.hair : "all", hair = left === "none" ? 9 : left === "rim" ? woman ? 9 : 8 : woman ? 2 : cut, beard = kind === "abbot" ? 4 : man.beard;
     add(["face", realm, man.tone, beard, hair, woman ? 1 : 0].join("/"), (p) => knFace(p, { ...man, beard, style: hair, woman }), 2, { face: 1 });
     if (worker) add(["whead", realm, woman ? 1 : 0, wh].join("/"), (p) => (book.workerHat || knWorkerHat)(p, c, wh), 2);
-    else if (hat?.build || rank > 1) add(["head", realm, kind, h, hat?.by === "v" ? v : 0, rank > 1 ? 2 : 0].join("/"), (p) => { hat?.build?.(p, o), rank > 1 && !hat?.plume && !jp && knPlume(p, 183, -4, { len: 22, tip: knPot.white }); }, 2);
+    else if (hat?.build || rank > 1) add(["head", realm, kind, h, hat?.by === "v" ? v : 0, rank > 1 ? 2 : 0, c.elite ? 1 : 0].join("/"), (p) => { hat?.build?.(p, o), rank > 1 && !hat?.plume && !jp && knPlume(p, 183, -4, { len: 22, tip: knPot.white }); }, 2);
     const [suit, more] = worker ? ["tunic", {}] : kit.suit(v, o), gloves = kit.gloves !== undefined ? kit.gloves : worker ? null : knGloves[suit] || null;
     knSuit[suit] || knFault(realm + "/" + kind + " wants the unknown suit " + suit);
-    add(worker ? ["worker", realm, c.variant, woman ? 1 : 0].join("/") : ["body", realm, kind, v, rank > 1 ? 1 : 0, seat ? 1 : 0].join("/"), (p) => {
+    add(worker ? ["worker", realm, c.variant, woman ? 1 : 0].join("/") : ["body", realm, kind, v, rank > 1 ? 1 : 0, seat ? 1 : 0, c.elite ? 1 : 0].join("/"), (p) => {
       p.foot = row;
       if (worker) (book.worker || knWorker)(p, c, o);
       else (knSuit[suit] || knSuit.tunic)(p, { ...o, ...more, ...(rank > 1 && !more.trim ? { trim: knPot.brass } : 0) }), kit.over?.(p, { ...o, ...more });
@@ -52656,7 +52658,7 @@ ${ydWeather()}
     if (bearer) add("standard/" + realm, (p) => knGuidon(p, 22, row, jp), 0);
     else if (c.shield === "axe") style === "dual" && add("axe2/" + realm, (p) => { const q = p.on; p.on = (...b) => q.call(p, ...(b[0] === 21 ? [22] : b)), (book.weapons?.axe2 || ((p) => knWeapon.axe(p, c, { haft: 0.92, big: 1.12, beard: 1 })))(p, c, o); }, 0);
     else if (c.shield && !(jp && (style !== "one" || c.shield !== "tower"))) {
-      const sk = kind === "pavise" ? "pavise" : c.shield, make = kit.shield || book.shields?.[sk] || knShield[sk] || knShield.round, on = knStrapped(c, sk);
+      const arm = back && c.horse /* (small, on the shoulder: a great one on his back stood in the horse) */, sk = arm ? "buckler" : kind === "pavise" ? "pavise" : c.shield, make = kit.shield || book.shields?.[sk] || knShield[sk] || knShield.round, on = arm ? 0 : knStrapped(c, sk);
       add(["shield", realm, kit.shield ? kind : sk, back ? 1 : 0, on].join("/"), (p) => { sk !== "buckler" && knHolds(p, on), on ? p.at(knStrapAt[0], knStrapAt[1] - (knStrapLow[sk] || 0), knStrapAt[2], 0, 0, 0, () => make(p, c, row)) : make(p, c, row); }, 0);
     }
     let mount = null;
@@ -54742,12 +54744,24 @@ ${ydWeather()}
     }
   }
 
-  function knSwords(p, { drawn = 0, hex = 0x17131a, wrap = 0x26313a, fur = 0 } = {}) {
+  function knSwords(p, { drawn = 0, hex = 0x17131a, wrap = 0x26313a, fur = 0, pair = 0 } = {}) {
+    if (pair && !knSeated) return knDaisho(p, pair > 1);
     for (const [len, dx, y, i] of [[72, 0.4, 101.6, 0], [42, 3.4, 104.4, 1]]) p.on(knB.hips, knB.belly, 0.3), p.at(17.4 + dx + (knSeated ? 1.6 : 0), y - (knSeated ? 0.6 : 0), 8.6 - dx - (knSeated ? 8 : 0), 1.02, 0.20, 0.0, () => {
       p.use(fur && !i ? "fur" : "lacquer", fur && !i ? fur : i ? 0x3a1f14 : hex), p.tube([[0, 8, 0], [0, -len * 0.5, 1.4], [0, -len, 5.6]], fur && !i ? [[2.0, 2.6]] : [[1.25, 1.95], [1.15, 1.85], [0.85, 1.4]], { seg: 6 }), p.use("linen", ...(i ? [knPot.cream, 0] : [1, 1])), p.tube([[0, 2.6, 0.2], [0, -4, 0.6]], [[1.7, 2.4]], { seg: 6, cap: "" });
       if (drawn && !i) return p.use("gild", knPot.gold), p.tube([[0, 7.4, 0], [0, 8.8, 0]], [[1.6, 2.3]], { seg: 7 });
       p.use("gild", knPot.gold), p.tube([[0, 8, 0], [0, 9.2, 0]], [[3.0, 3.6]], { seg: 9 }), p.use("linen", wrap), p.tube([[0, 9, 0], [0, i ? 20 : 31, -1.6]], [[1.35, 1.8]], { seg: 6 }), p.use("gild", knPot.gold), p.ball(0, i ? 21 : 32, -1.7, 1.5, 1.3, 2.0, 7, 4);
       p.far || (p.use("bone", 0xc9bda0), [0, 1, 2, 3].slice(0, i ? 2 : 4).forEach((j) => p.ball(0, 13 + j * 4.6, -0.3 * j, 1.5, 1.2, 1.3, 4, 3)));
+    });
+  }
+  function knDaisho(p, rich) {
+    for (const [len, x, y, z, rx, ry, hilt, i] of [[80, 20.2, 101.4, 8.6, 1.16, -0.50, 26, 0], [50, 16.2, 107.0, 14.2, 1.06, -0.72, 16, 1]]) p.on(knB.hips, knB.belly, 0.3), p.at(x, y, z, rx, ry, 0, () => {
+      const way = (t) => [0, 8 - (len + 8) * t, 6.4 * t * t], ring = (t, w) => { const [, a, b] = way(t), [, c, d] = way(t + w / len); p.use("gild", knPot.gold), p.tube([[0, a, b], [0, c, d]], [[2.0, 2.9]], { seg: 7 }); };
+      p.use("lacquer", ...(i ? [0x8e2a1c, 0] : [1, 1])), p.tube([way(0), way(0.33), way(0.66), way(1)], [[1.75, 2.6], [1.7, 2.5], [1.55, 2.3], [1.3, 1.9]], { seg: 7 });
+      for (const t of p.far ? [0.93] : rich ? [0.02, 0.30, 0.52, 0.93] : [0.02, 0.40, 0.93]) ring(t, t > 0.9 ? 5.4 : 2.6);
+      p.use("linen", knPot.cream), p.tube([way(0.12), way(0.20)], [[2.2, 3.1]], { seg: 6, cap: "" });
+      p.use("gild", knPot.gold), p.tube([[0, 8.2, 0], [0, 9.6, 0]], [[3.7, 4.4]], { seg: 10 }), p.ball(0, 10 + hilt, -1.6, 1.9, 1.7, 2.5, 7, 4);
+      p.use("linen", 0xd8cba6), p.tube([[0, 9.4, 0], [0, 9.6 + hilt, -1.6]], [[1.6, 2.2]], { seg: 6 });
+      p.use("linen", i ? 0x5c1d16 : 0x26313a); if (p.far) p.tube([[0, 13, -0.2], [0, 6.6 + hilt, -1.4]], [[1.7, 2.3]], { seg: 5 }); else for (let k = 0, n = i ? 4 : 6; k < n; k++) { const q = 11.6 + k * (hilt - 2) / n; p.tube([[0, q, -0.06 * (q - 9)], [0, q + 2.3, -0.06 * (q - 7)]], [[1.85, 2.5]], { seg: 6 }); }
     });
   }
   function knSashimono(p, { w = 34, h = 88, picture = 2, top = 238, x = 0, lean = 0, tint = 1 } = {}) {
@@ -54831,13 +54845,18 @@ ${ydWeather()}
         trim && (p.use("gild", trim), sheet(top - H - 1.5, top - H + 0.3, 0.9, { thick: p.far ? 0 : 0.6 }));
       }
     }
-    function board(p, k, { hex = black, lace = "plain", rows = 5, W = 13.6, H = 30, trim = 0 } = {}) {
+    function board(p, k, { hex = black, lace = "plain", rows = 5, W = 13.6, H = 30, trim = 0, studs = 0 /* gold: an edge down both sides, a bar at half height, a boss */ } = {}) {
       const b = k > 0 ? 5 : 8, S = knJoint[b], n = rows, bend = (x) => 3.4 - x * x * 5.2;
       p.on(() => [2, b, 0.74]), p.at(S[0] + k * 8.2, S[1] + 2.4, S[2] - 0.6, 0, k * Math.PI / 2, 0, () => p.at(0, 0, 0, -0.27, 0, 0, () => {
         const sheet = (y0, y1, z) => knEastSlat(p, p.far ? 2 : 6, 1, (u, t, o) => { const x = u * 2 - 1; o.x = x * W * (1 + 0.05 * (y1 < -H * 0.5 ? 1 : 0)), o.y = knMix(y0, y1, t), o.z = bend(x) + z - 0.5 * t; }, 1.0), h = (H - 3) / n;
         if (p.far) p.use("kozane", hex, laces[lace](0.45)), sheet(-H + h * 1.4, -2.4, 0), p.use("kozane", hex, laces[lace](0.99)), sheet(-H, -H + h * 1.4, 0.6);
         else for (let i = 0; i < n; i++) p.use("kozane", hex, laces[lace](i / (n - 1))), sheet(-3 - (i + 1.12) * h, -3 - i * h, i * 0.28);
         p.use(trim ? "gild" : "lacquer", trim || hex), sheet(-3.6, 0.6, 1.0), trim && (sheet(-H - 1.4, -H + 0.4, 1.7));
+        if (studs) {
+          p.use("gild", trim), sheet(-H * 0.5 - 1.4, -H * 0.5 + 1.4, 1.9), sheet(-H, -H + 3.2, 1.9), sheet(-4, -0.6, 1.9);
+          for (const e of xe) p.grid(1, p.far ? 1 : 4, (s, t, o) => { const x = e * 0.89 + (s - 0.5) * 0.24; o.x = x * W, o.y = knMix(-H, -1, t), o.z = bend(x) + 1.9 - 0.5 * t; }, { thick: p.far ? 0 : 0.6 });
+          p.at(0, -H * 0.27, bend(0) + 2.2, 0, 0, 0, () => p.ball(0, 0, 0, 5.2, 5.2, 1.1, p.far ? 6 : 12, 4));
+        }
         p.far || (p.use("linen", cream), xe.forEach((e) => p.tube([[e * W * 0.62, -1.2, 2.2], [e * W * 0.5, 1.4, 0.6], [e * W * 0.34, 3.6, -3.4], [e * W * 0.2, 5.0, -8.6]], 0.6, { seg: 5, cap: "" })));
       }));
     }
@@ -54859,11 +54878,11 @@ ${ydWeather()}
       }
     }
     function apron(p, { hex = black, dye = 1, trim = 0, from = 0.46, to = 0.93, off = 6.6 } = {}) { for (const k of xe) p.use("kozane", hex, dye), knEastTube(p, k, true, from, to, off, { seg: 9, step: 0.2, arc: [-1.25, 1.25], thick: p.far ? 0 : 0.8 }), trim && (p.use("gild", trim), knEastTube(p, k, true, to - 0.02, to + 0.03, off + 0.5, { seg: 9, step: 0.1, arc: [-1.25, 1.25], thick: p.far ? 0 : 0.5 })); }
-    function flaps(p, hex, trim) {
-      const plate = (k, y0, y1, w, up) => knEastPlate(p, y0, y1, k * 0.80 - w, k * 0.80 + w, up, { seg: 4, lip: 0.3, thick: p.far ? 0 : 0.8, bone: knTorsoBone });
-      p.use("gild", trim), plate(1, 129.4, 144, 0.24, 5.0), p.use("lacquer", 0x3a1f14), plate(1, 131, 142.6, 0.17, 5.7), p.use("gild", trim), p.on(knB.chest).ball(...knEastOn(0.80, 137, 6.8), 1.8, 1.8, 0.9, 8, 4);
+    function flaps(p, hex, trim, more = 0) {
+      const plate = (k, y0, y1, w, up) => knEastPlate(p, y0, y1, k * 0.80 - w, k * 0.80 + w, up + more, { seg: 4, lip: 0.3, thick: p.far ? 0 : 0.8, bone: knTorsoBone });
+      p.use("gild", trim), plate(1, 129.4, 144, 0.24, 5.0), p.use("lacquer", 0x3a1f14), plate(1, 131, 142.6, 0.17, 5.7), p.use("gild", trim), p.on(knB.chest).ball(...knEastOn(0.80, 137, 6.8 + more), 1.8, 1.8, 0.9, 8, 4);
       plate(-1, 141.6, 144.4, 0.27, 5.0), [0, 1, 2].slice(p.far ? 2 : 0).forEach((i) => (p.use("kozane", hex, p.far || i < 2 ? 1 : 0), plate(-1, p.far ? 128.6 : 137.0 - i * 4.4, 142 - (p.far ? 0 : i * 4.4), 0.24, 5.0 + i * 0.2)));
-      p.far || (p.use("linen", cream), xe.forEach((k) => p.on(knB.chest).tube([knEastOn(k * 0.80, 144, 5.4), knEastOn(k * 0.88, 149, 4.8)], 0.7, { seg: 4 })));
+      p.far || (p.use("linen", cream), xe.forEach((k) => p.on(knB.chest).tube([knEastOn(k * 0.80, 144, 5.4 + more), knEastOn(k * 0.88, 149, 4.8 + more)], 0.7, { seg: 4 })));
     }
     function backBow(p, off = 4.6, hex = 0xc08a30) {
       const at = (x, y, up = 0) => { const q = knEastOn(Math.PI - x / 14, y, off + up); return q; };
@@ -54971,12 +54990,18 @@ ${ydWeather()}
       a.boards && xe.forEach((k) => board(p, k, { hex: worn?.hex ?? black, rows: 3, W: 9.6, H: 19, ...a.boards }));
       a.belt !== 0 && obi(p, { off: worn ? 4.9 : 3.2, ...a.belt });
     };
+    function breast(p, { hex = black, trim = gilt } = {}) {
+      const n = p.far ? 2 : 4, lo = 106.5, hi = 135;
+      for (let i = 0; i < n; i++) { const y0 = knMix(lo, hi, i / n), y1 = knMix(lo, hi, (i + 1.08) / n); p.use("lacquer", hex), knEastPlate(p, y0, y1, Math.PI, 3 * Math.PI, 5.5 + (n - i) * 0.14, { seg: 22, lip: 0.7, thick: 1.1 }), p.use("gild", trim), knEastPlate(p, y0 - 0.8, y0 + 1.7, Math.PI, 3 * Math.PI, 6.5 + (n - i) * 0.14, { seg: 22, lip: 0.2, thick: p.far ? 0 : 0.5 }); }
+      for (const c of [0, Math.PI]) p.use("lacquer", hex), knEastPlate(p, 134, 144.4, c - 0.86, c + 0.86, 5.2, { seg: 9, lip: 0.6, thick: 1.1 }), p.use("gild", trim), knEastPlate(p, 140.6, 145.2, c - 0.88, c + 0.88, 5.6, { seg: 9, lip: 0.2 }), p.far || knEastPlate(p, 134.2, 136.2, c - 0.84, c + 0.84, 6.2, { seg: 9, lip: 0.2 });
+      knEastMon(p, { y: 125, R: 9.2, off: 7.4, row, ring: trim });
+    }
     knSuit.jpHarness = function (p, a) {
-      const { hex = black, trim = gilt, cloth = [1, 1], hose = [tea, 0], plate = {}, lace = "plain", rows = 4, sock = 0xb8ad92 } = a;
+      const { hex = black, trim = gilt, cloth = [1, 1], hose = [tea, 0], plate = {}, lace = "plain", rows = 4, sock = 0xb8ad92 } = a, great = a.great ? 1 : 0;
       legs(p, { hose: ["breech", hose[0], hose[1], 3.6, "damask"], shin: null, sock, skin: a.skin }), shins(p, { hex, trim }), apron(p, { hex, trim: a.rich ? trim : 0 });
       knEastCoat(p, { cloth, mat: "damask", snug: 1, hem: 96, off: 0.9, folds: 0.4, blouse: 0.3, sleeve: 1.30, wide: 2.2, seed: a.v + 1, skin: a.skin, collar: [cream, 0] }), splints(p, { hex, trim });
-      cuirass(p, { hex, make: "laced", mon: 0, trim, lace, ...plate }), skirt(p, { hex, lace, n: 7, rows, trim }), xe.forEach((k) => board(p, k, { hex, lace, trim, rows: 5, ...a.boards })), a.rich && flaps(p, hex, trim);
-      a.belt !== 0 && obi(p, { off: 5.0, wide: 3.8, ...a.belt }), a.bow !== 0 && backBow(p, 4.8, a.bow || P.gold);
+      cuirass(p, { hex, make: "laced", mon: 0, trim, lace, ...plate }), skirt(p, { hex, lace, n: 7, rows, trim }), xe.forEach((k) => board(p, k, { hex, lace, trim, rows: 5, ...(great ? { rows: 6, W: 17.4, H: 41, studs: 1 } : 0), ...a.boards })), great && breast(p, { hex, trim }), a.rich && flaps(p, hex, trim, great * 2.4);
+      great && xe.forEach((k) => { p.use("gild", trim), knEastTube(p, k, true, 0.90, 1.10, 5.0, { seg: 9, step: 0.1, arc: [-1.0, 1.0], thick: p.far ? 0 : 0.6 }), knEastTube(p, k, false, 1.66, 1.88, 2.9, { seg: 9, step: 0.1 }); }), a.belt !== 0 && obi(p, { off: 5.0 + great * 1.4, wide: 3.8, ...a.belt }), a.bow !== 0 && backBow(p, 4.8 + great * 2.2, a.bow || P.gold);
     };
     knSuit.jpRobe = function (p, a) {
       const { cloth = [cream, 0], mat = "wool", hem = 21, under = [cream, 0], wide = 7, sleeve = 1.72, belt = {} } = a;
@@ -55030,7 +55055,7 @@ ${ydWeather()}
         halberdier: { suit: (v) => ["jpFoot", { cloth: [[0xc3b795, 0], [0xc3b795, 0], [1, 1]][v], hose: ["breech", [0.84, ink, 0xa5946c][v], v ? 0 : 1, 5.6], shin: [0xb8ad92, 0, [1, 1]], sock: 0xb8ad92, hem: 88, sleeve: 1.5, wide: 5, plate: { hex: black, make: "laced", mon: 0 }, skirt: { rows: 3, n: 7, trim: P.brass }, arms: 1, belt: { hex: cream, wide: 5 } }], over: (p, o) => { p.use("linen", 0x2c2928), knCoat(p, { hem: 77, top: 108, off: 1.4, flare: 5.6, folds: 1.0, seed: 4, arc: [0.9, knTau - 0.9], thick: p.far ? 0 : 0.6 }), knEastBeads(p), o.v === 1 && xe.forEach((k) => board(p, k, { hex: black, rows: 4, W: 10.4, H: 23, trim: P.brass })), knSwords(p); }, hats: [H.cowl(), H.cowl(), H.cowl({ hex: 0xb9ad90 })] },
         falconer: { suit: (v) => ["jpFoot", { cloth: [[1, 1], [1.1, 1], [0.88, 1]][v], mat: "damask", hose: ["breech", [tea, ink, hemp][v], 0, 5], shin: [bark, 0, [hemp, 0]], sock: 0xb8ad92, hem: 72, sleeve: 1.62, wide: 6.4, flare: 5, collar: [cream, 0, ink], belt: { hex: [ink, tea, ink][v] } }], over: (p, o) => { xe.forEach((k) => { p.use("fur", [0x8a6238, 0x6a4a30, 0x9a7444][o.v]), knEastTube(p, k, true, 0.30, 1.52, (t) => 5.2 + 1.4 * knStep(0.4, 1.2, t), { seg: 12, step: 0.2, arc: [k * 0.35 - 1.5, k * 0.35 + 1.5], thick: p.far ? 0 : 0.9 }); }), knSwords(p), knHawkGlove(p), p.use("leather", 0x7a5230).on(knB.hips, knB.thighR, 0.4), p.at(-20, 92, 6, 0, -0.9, 0, () => { p.box(0, 0, 0, 10, 11, 5), p.use("leather", 0x4a2f20), p.box(0, 3, 0.6, 10.8, 5.4, 5.4); }); }, hats: [H.eboshi(), H.reed({ shape: 1, hex: 0x9c7c42 }), H.eboshi()] },
         handgunner: { looks: 4, suit: (v) => ["jpFoot", { cloth: dyed[v], hose: ["breech", [bark, hemp, ink, tea][v], 0], shin: v % 2 ? [ink, 0, [hemp, 0]] : [hemp, 0], plate: { hex: [black, umber, black, black][v] }, skirt: { rows: 2, n: 6 }, arms: 1 }], over: (p, o) => { charges(p), knEastGourd(p, -1.35, { off: 7.6, s: 0.92, hex: 0x2a1a14 }), cord(p); }, back: (p, o) => o.v === 3 && knSashimono(p, { w: 24, h: 56, top: 216 }), hats: [H.war(), H.war({ hex: umber }), H.war({ shape: 1, hex: iron, mat: "steel", ribs: 1 })] },
-        samurai: { looks: 4, suit: (v) => ["jpHarness", { hex: [black, black, umber, black][v], trim: gilt, rich: 1, lace: ["plain", "rise", "fall", "twin"][v], plate: v === 1 ? { make: "hoops", mon: 2, R: 9.4, ring: gilt } : {}, hose: [[0x8c7440, 0], [bark, 0], [0xa39367, 0], [ink, 0]][v], cloth: [[1, 1], [0x9a8248, 0], [1, 1], [cream, 0]][v], belt: { hex: [cream, 1, cream, 1][v], dye: v % 2 } }], over: (p) => knSwords(p), back: (p, o) => knSashimono(p, { w: [36, 30, 36, 30][o.v], h: [92, 104, 92, 104][o.v], top: [240, 250, 240, 250][o.v], picture: [2, 5, 4, 6][o.v] }), hats: [H.helm({ front: 1, mask: 1 }), H.helm({ front: 2, mask: 2 }), H.helm({ front: 4, mask: 3 }), H.helm({ front: 3, mask: 1, size: 1.05 }), H.helm({ front: 5, mask: 2, brow: 0x4a382b })] },
+        samurai: { looks: 4, weapon: (p, c) => knWeapon.glaive(p, c, { japan: 1, long: 20 }), suit: (v, o) => ["jpHarness", { hex: [black, black, umber, black][v], trim: gilt, rich: 1, great: o.c.elite, lace: ["plain", "rise", "fall", "twin"][v], plate: v === 1 ? { make: "hoops", mon: 2, R: 9.4, ring: gilt } : {}, hose: [[0x8c7440, 0], [bark, 0], [0xa39367, 0], [ink, 0]][v], cloth: [[1, 1], [0x9a8248, 0], [1, 1], [cream, 0]][v], belt: { hex: [cream, 1, cream, 1][v], dye: v % 2 } }], over: (p, o) => knSwords(p, { pair: o.c.elite ? 2 : 1 }), back: (p, o) => knSashimono(p, { w: [36, 30, 36, 30][o.v], h: [92, 104, 92, 104][o.v], top: [240, 250, 240, 250][o.v], picture: [2, 5, 4, 6][o.v] }), hats: [H.helm({ front: 1, mask: 1 }), H.helm({ front: 2, mask: 2 }), H.helm({ front: 4, mask: 3 }), H.helm({ front: 3, mask: 1, size: 1.05 }), H.helm({ front: 5, mask: 2, brow: 0x4a382b })] },
         scout: { suit: (v) => ["jpFoot", { cloth: [[1, 1], [0.88, 1], [1.08, 1]][v], hose: ["breech", [hemp, bark, tea][v], 0], shin: [ink, 0, [hemp, 0]], hem: 84, sleeve: 1.3, tied: v === 1 ? [cream, 0] : 0, plate: v === 1 ? null : { hex: [umber, 0, black][v], make: "plain", mon: 2 }, skirt: 0, arms: 0x2c2622 }], over: (p, o) => { drawnSwords(p), o.v === 1 && rations(p, 3.6); }, back: (p, o) => o.v === 1 ? knEastRoll(p, { hex: tea, dye: 0 }) : knCape(p, { mat: "linen", hem: 84, wide: 17 }), hats: [H.war({ hex: umber }), H.reed(), H.band({ plate: 1 })], horse: steed },
         rider: { suit: (v) => ["jpFoot", { cloth: dyed[v], hose: ["breech", [bark, hemp, ink][v], 0], shin: [ink, 0, [hemp, 0]], plate: { hex: [black, umber, black][v], make: "laced", mon: 0, trim: P.brass }, skirt: { rows: 3, n: 6, trim: P.brass }, boards: { rows: 4, W: 11, H: 23, trim: P.brass }, arms: 1 }], over: drawnSwords, back: (p, o) => o.v === 1 ? knSashimono(p, { w: 28, h: 70, top: 226 }) : windCape(p), hats: [H.helm({ front: 6, size: 0.86 }), H.helm({ front: 2, size: 0.62 }), H.helm({ mask: 2, hex: umber })], horse: { ...steed, long: 1, tassels: 1 } },
         lancer: { suit: (v) => ["jpHarness", { hex: [black, umber, black][v], trim: P.brass, hose: [[bark, 0], [tea, 0], [0x8c7440, 0]][v], lace: ["plain", "fall", "rise"][v], rows: 3 }], over: (p) => knSwords(p), back: (p, o) => knSashimono(p, { w: 32, h: 84, top: 238, picture: [2, 5, 6][o.v] }), hats: [H.helm({ front: 2, size: 0.8 }), H.helm({ front: 7, size: 0.8, mask: 1 }), H.helm({ front: 3, size: 0.8 })], horse: { ...steed, long: 1, tassels: 1, bard: 3, neck: 0 } },
@@ -56339,6 +56364,7 @@ ${ydWeather()}
     const lean = Math.atan2(-B[2 * 12 + 9], B[2 * 12 + 5]), yaw = Math.atan2(B[2 * 12 + 2], B[2 * 12 + 10]);
     knAtBone(B, 2, J[19], P); const a = Math.max(-lean + 0.10, 0.10, knOverElbow(B, P, yaw)) + 0.02 * v + 0.085 * v * d.run + (0.02 + 0.05 * d.run) * beat, b = 0.86 + 0.09 * v * d.run + (0.03 + 0.09 * d.run) * Math.sin(ph * (d.run > 0.5 ? 1 : 2) - 1.9) * Math.min(1, v);
     d.cape1 = knMix(d.cape1 ?? a, a, g), d.cape2 = knMix(d.cape2 ?? b, b, g * 0.7);
+    if (d.slung === 1 && d.offBack === 2) { knAtBone(B, 2, J[19], P), knTilt(T, d.gvLean, yaw, 0), knPut(B, 19, T, P, J[19]), knAtBone(B, 19, J[20], Q), knTilt(T, d.gvLean + 0.86, yaw, 0); for (let i = 3; i < 6; i++) T[i] *= 0.6; knPut(B, 20, T, Q, J[20]); return; }
     knAtBone(B, 2, J[19], P), knTilt(T, d.cape1, yaw, 0), knPut(B, 19, T, P, J[19]), knAtBone(B, 19, J[20], Q), knTilt(T, d.cape2, yaw * 0.6, d.capeS || 0), knPut(B, 20, T, Q, J[20]);
   }
   var knBit = [5.4, ...knHeadAt(50, -3)];
@@ -57309,20 +57335,20 @@ ${ydWeather()}
   function knHand(B, k, T, Y, D) { // turns a finished hand round its wrist
     const X = knHx_, Z = knHz_, i = k > 0 ? 7 : 10; Z.set(D); const q = knDot(Z, Y); Z[0] -= Y[0] * q, Z[1] -= Y[1] * q, Z[2] -= Y[2] * q, knUnit(Z), knCross(X, Y, Z), knPutFrame(B, i, X, Y, Z, T, knJoint[i], knManBind, i * 9);
   }
-  var knBars = { pike: [-124, 248], spear: [-98, 143], halberd: [-106, 139], bill: [-104, 142], glaive: [-94, 142], banner: [-98, 240], staff: [-92, 81], crozier: [-92, 98], greataxe: [-38, 104], maul: [-42, 103], zweihander: [-37, 128], odachi: [-32, 108], greatsword: [-20, 100], sword: [-13, 84], sacred: [-13, 92], saber: [-9, 82], shortsword: [-11, 57], axe: [-15, 57], mace: [-14, 54], club: [-14, 60], javelin: [-52, 76], dart: [-40, 60], tool: [-30, 52], handgun: [-39, 88], crossbow: [-40, 53], arbalest: [-40, 53], repeater: [-40, 53] };
+  var knBars = { pike: [-124, 248], spear: [-98, 143], halberd: [-106, 139], bill: [-104, 142], glaive: [-94, 142], naginata: [-100, 156], banner: [-98, 240], staff: [-92, 81], crozier: [-92, 98], greataxe: [-38, 104], maul: [-42, 103], zweihander: [-37, 128], odachi: [-32, 108], greatsword: [-20, 100], sword: [-13, 84], sacred: [-13, 92], saber: [-9, 82], shortsword: [-11, 57], axe: [-15, 57], mace: [-14, 54], club: [-14, 60], javelin: [-52, 76], dart: [-40, 60], tool: [-30, 52], handgun: [-39, 88], crossbow: [-40, 53], arbalest: [-40, 53], repeater: [-40, 53] };
   var knLongCloth = /^(dune|fjord) |^jade (herald|guard|halberdier|arbalest|pavise|champion|ironmonk)$|^rome (halberdier|archer)$| (herald|falconer)$/; // whose mail, robe or coat hangs below the knee
   var knLongShoes = /^(vale|spain|france) champion$|^(vale|france) vanguard$|^(spain|france) mauler$/; // plate over the toes
   function knKnow(d) {
-    const s = d.style.replace("r-", ""), c = d.c;
+    const s = d.style.replace("r-", ""), c = d.c; gvKnow(d);
     d.haft = s === "two" && ["maul", "greataxe"].includes(c.prop) ? -17 : 0; // both hands at the end of a long haft
-    d.bar = d.mainItem ? knBars[c.prop] || null : null, d.hilt = Math.min(-19, (d.bar?.[0] ?? -30) + 11);
+    d.bar = d.mainItem ? knBars[c.kind === "samurai" && c.prop === "glaive" ? "naginata" : c.prop] || null : null, d.hilt = Math.min(-19, (d.bar?.[0] ?? -30) + 11);
     d.hawk = s.endsWith("falcon"), d.bow = s === "bow", d.poled = ["pike", "pole", "spear", "lance", "push"].includes(s), d.over = s === "spear" || s === "throw", d.robe = c.kind === "monk" || c.kind === "abbot", d.blade = ["one", "dual", "two", "tool", "baton"].includes(s);
     const own = (n) => knHash(d.seed * 7 + n * 131) * 2 - 1, armour = te[c.kind]?.armor ?? 1;
     d.load = knBurden[s] || knBurden.one, d.tread ??= new Float32Array(64), d.tread.set([1 + 0.16 * own(1), 1 + 0.18 * own(2), 0.022 * own(3), 0.13 + 0.06 * own(4), 1 + 0.12 * own(5), 0.10 * own(6)], gaOwn), d.tread[gaAhead] = d.tread[gaCos] = d.tread[gaHaste] = 1;
     d.tread[gaHeavy] = knClamp((armour - 0.5) / 4.5) * (d.robe ? 0 : 1), d.tread[gaPlod] = Math.max(["pike", "pole", "two", "banner", "gun"].includes(s) ? 0.20 : 0, armour > 2.5 ? 0.20 : 0, c.kind === "villager" ? 0.25 : 0), d.tread[gaCloth] = c.female ? 1.3 : d.robe ? 1.2 : knLongCloth.test(c.faction + " " + c.kind) ? 1 : 0, d.tread[gaToe] = knLongShoes.test(c.faction + " " + c.kind) ? 5 : c.faction === "france" ? 4 : 0; // (toe: what his plate or pointed shoes are longer than a foot)
     d.eyes = (knHash(d.seed * 23 + 3) - 0.5) * 0.5; // (every man looks a little another way)
     d.strap = d.offItem && !d.slung && knStrapped(c) && d.pieces.some((q) => /^shield/.test(q.piece.key)) ? 1 : 0, d.known = 1;
-    d.fight = knFights.of(d), d.way = d.fight && d.fight === knFights.katana ? "katana" : d.style, d.shots = knShots.of(d), d.span = ja(c.kind) / zi, d.every = te[c.kind]?.interval ?? 1.2;
+    d.fight = knFights.of(d), d.way = d.fight && d.fight === knFights.katana ? "katana" : d.style === "pole" && c.prop === "spear" ? "shaft" : d.style, d.shots = knShots.of(d), d.span = ja(c.kind) / zi, d.every = te[c.kind]?.interval ?? 1.2;
     if (d.way === "katana" && /axe|mace|club/.test(c.prop)) d.haft = 6; // both fists on a short haft: the front one goes up a little, so that the rear one has wood under it
     if (d.fight) d.blows = d.fight.blows.map((_, i) => i).filter((i) => { const B = d.fight.blows[i]; return !B.not?.test(c.prop) && (!B.only || B.only.test(c.prop)); }), d.guards = d.fight.guards.map((_, i) => i).filter((i) => !d.fight.not?.[i]?.test(c.prop)), d.onGuard = d.guards[d.seed % d.guards.length];
     d.blows ??= null, d.guards ??= null, d.onGuard ??= 0, d.next ??= null, d.wasGuard ??= null, d.nextGuard ??= 0, d.turnGuard ??= 0, d.guardNo ??= 0, d.blow ??= 0, d.nearAt ??= -1, d.nearBlow ??= -1, d.givesAt ??= -1, d.gives ??= 0, d.markOf ??= 0, d.tail ??= 999, d.bowed ??= 0, d.given ??= 0, d.lays ??= 0, d.leisure ??= 1, d.setOff ??= -9, d.lifts ??= 0, d.drawnX ??= 0, d.drawnZ ??= 0, d.drawnA ??= 0, d.owed ??= 0, d.sure ??= 0, d.puff ??= 0, d.pant ??= 0, d.liftZ ??= 0, d.sight ??= null, d.nocked ??= null, d.jolt ??= null, d.jolted ??= 0, d.crestX ??= 0, d.cuts ??= 0, d.cx ??= null, d.charges ??= 0, d.ahead ??= null, d.behind ??= 0, d.beside ??= 0, d.mark ??= 0, d.stop ??= 0, d.foe ??= 0;
@@ -57331,7 +57357,7 @@ ${ydWeather()}
   var knFreeWar = [[5, 121, 23, -0.80, 0.30, 0.52], [12, 127, 22, -0.72, 0.42, 0.55], [21, 101, 13, -0.35, 0.10, 0.93]], knFreeWhirl = [34, 111, 48, 0.45, -0.2, 0.86];
   function knBlowOf(d, n) { return d.blows[Math.floor(knHash(d.seed + n * 17) * d.blows.length)]; }
   function knBlowNow(d, n, b) {
-    const S = d.fight, k = knBlowOf(d, n); if (!S.near) return k;
+    const S = d.fight, k = gvPick(d, n, knBlowOf(d, n)); if (!S.near) return k;
     if (d.nearAt !== n) d.nearAt = n, d.nearBlow = -2;
     if (d.nearBlow === -2 && (d.mark > 0 || b > 0.12)) d.nearBlow = d.mark > 0 && (S.blows[k].point || S.blows[k].falls) ? S.near(d.mark) : -1;
     return d.nearBlow < 0 ? k : d.nearBlow;
@@ -57454,6 +57480,7 @@ ${ydWeather()}
     if (ws > 0.001) { knEuler(T0, d.aimUp || 0, d.aim || 0, 0); for (let i = 0; i < 9; i++) knKw_[i] = R2[i] * (1 - ws) + T0[i] * ws; } else for (let i = 0; i < 9; i++) knKw_[i] = R2[i];
     U[0] = F[22], U[1] = F[23], U[2] = F[24], knGo(G, p2, knKw_, U, J[2]), knUnit(knTurn(D, knKw_, F[25], F[26], F[27]));
     if (d.grip) G.set(d.grip), D[0] = 1, D[1] = D[2] = 0;
+    if (d.bar && !d.seatR && !d.grip && !d.fall && !d.mainBack) gvTurn(d, G, D, slid, (d.xbow || d.gun) && ws > 0.05 && d.lastB >= 0), gvOwn(d, G, D, slid); // (who stands in its way, and his own clothes: 04zy-berth.js)
     if (d.bar && !d.seatR && !d.grip) {
       const lo = d.bar[0] - slid, hi = d.bar[1] - slid, a = G[1] + D[1] * lo, b = G[1] + D[1] * hi, e = 1.5 - Math.min(a, b);
       if (e > 0) {
@@ -57465,6 +57492,7 @@ ${ydWeather()}
     U[0] = F[29], U[1] = F[30], U[2] = F[31], knGo(C, p2, knKw_, U, J[2]), knUnit(knTurn(N, knKw_, F[32], F[33], F[34]));
     knTurn(U, knKw_, 0, 1, 0), q = knDot(U, N), U[0] -= N[0] * q, U[1] -= N[1] * q, U[2] -= N[2] * q, knUnit(U), knCross(X, U, N);
     if (F[35]) { const c = Math.cos(F[35]), s = Math.sin(F[35]); for (let i = 0; i < 3; i++) { const e = U[i] * c + X[i] * s; X[i] = X[i] * c - U[i] * s, U[i] = e; } }
+    if (d.spec && d.offItem && !d.offBack && !d.fall && !d.hawk && d.seatR) gvNeck(d, C, X, U, N, bow ? (1 - knStep(0.1, 0.5, F[39])) * (d.lastB >= 0 ? 1 : 0) : 1); // (at rest and on the ride the bow lies flat and does not stick out)
     const across = bow ? knStep(0.92, 0.45, knDot(N, R2)) : 0, held = bow ? F[39] : 0, back = 13 + (57 - 21 * across) * F[38];
     if (bow && !d.fall) {
       const t = held * F[38] > 0.02 ? held * knStep(0.25, 0.85, F[38]) : 0, o = d.sight ??= new Float32Array(4), g = t >= o[3] || !d.dt ? 1 : 1 - Math.exp(-d.dt * 6);
@@ -57491,12 +57519,12 @@ ${ydWeather()}
         for (let i = 0; i < 3; i++) p3[i] = SL[i] + (p3[i] + N[i] * (s - a)) * w, C[i] = p3[i] - y[i] * (knArm2 + knPalm);
         knSame(p4, U), knArm(B, 1, SL, C, U, 0, R2, { strap: 1, at: p3 });
         q = knDot(N, y), N[0] -= y[0] * q, N[1] -= y[1] * q, N[2] -= y[2] * q, knUnit(N), knCross(X, N, y);
-        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i];
+        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i] * 2.8;
         knCross(X, U, N);
         knCross(E, y, N), knDot(E, U) < 0 && (E[0] = -E[0], E[1] = -E[1], E[2] = -E[2]), knHand(B, 1, knHt_, y, E);
       } else joins || knArm(B, 1, SL, C, U, F[40], R2, d.fall ? knLimp(d.fall.eL, d.fall.held, R2) : d.offItem === 0 && !bow ? knLoose : knFist), d.fall && knLimped(d.fall.eL, R2), knCross(X, U, N);
     }
-    if (d.offBack) knBackItem(d, p2, R2, 22, d.offBack); else { knSame(p1, C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
+    if (d.offBack) d.slung === 2 ? gvOnArm(d, R2) : d.slung && d.offBack === 2 ? d.cape && !d.fall || gvOnBack(d, R2, p2, R2, d.cape) : knBackItem(d, p2, R2, 22, d.offBack); else { knSame(p1, C), lifted && (p1[1] += lifted, p1[2] += d.liftZ || 0), knPut(B, 22, knCols(T1, X, U, N), p1, J[22]); }
     if (bow) {
       const up = knArrowRest * F[38];
       for (let i = 0; i < 3; i++) p1[i] = E[i] = C[i] - N[i] * back + U[i] * up;
@@ -57521,6 +57549,7 @@ ${ydWeather()}
     if (d.mainBack) knBackItem(d, p2, R2, 21, d.mainBack);
     else {
       if (d.blade && both < 0.5) { const y = knHy_, s = knDot(y, D); const w = d.war || 0, m = 0.35 + 0.65 * w, n = 1 - w; for (let i = 0; i < 3; i++) E[i] = E[i] * m - (y[i] - D[i] * s) * n; q = knDot(E, D), E[0] -= D[0] * q, E[1] -= D[1] * q, E[2] -= D[2] * q, knUnit(E); }
+      if (d.bar && !bow && both < 0.5 && !d.fall && !d.grip) gvCuff(d, G, D, E, slid); // (04zy-berth.js)
       knCross(X, D, E); if (slid) for (let i = 0; i < 3; i++) p1[i] = G[i] - D[i] * slid; else knSame(p1, G); knPut(B, 21, knCols(T1, X, D, E), p1, J[21]);
       if (d.xbow) { // string and bolt on the stock
         const y = 27 - 25 * F[38], b = 2 - F[43]; p1[0] = G[0] + D[0] * (y + b - 2) + E[0] * 1.6, p1[1] = G[1] + D[1] * (y + b - 2) + E[1] * 1.6, p1[2] = G[2] + D[2] * (y + b - 2) + E[2] * 1.6, knPut(B, 23, T1, p1, J[23]), p1[0] = G[0] + D[0] * b + E[0] * 1.6, p1[1] = G[1] + D[1] * b + E[1] * 1.6, p1[2] = G[2] + D[2] * b + E[2] * 1.6, knPut(B, 24, T1, p1, J[24]);
@@ -57560,9 +57589,9 @@ ${ydWeather()}
     if (d.cape) {
       const yaw = F[4] + F[7], turn = F[4] + F[7] * 0.85;
       knGo(p1, p2, R2, J[19], J[2]);
-      const a = Math.max(0.02, d.capeA, knOverBack(B, p1, yaw, 0, 4), knOverElbow(B, p2, yaw)); let b = Math.max(d.capeB, a * 0.6, d.seatR ? 0 : -lo * 0.75);
+      const a = Math.max(0.02, d.capeA, knOverBack(B, p1, yaw, 0, 4), knOverElbow(B, p2, yaw)); let b = Math.max(d.capeB, a * 0.6, d.seatR ? 0 : -lo * 0.75); const on = d.slung === 1 && d.offBack === 2 && !d.fall; if (on) d.gvLean = Math.max(0.02, knOverBack(B, p1, yaw, 0, 4), Math.min(a, (d.seatR ? 0.0 : 0.14) - Math.asin(R2[7]))), b = Math.min(b, d.gvLean + 0.03);
       if (d.fall) knEuler(T0, a, yaw, 0), knMid(T0, T0, R2, d.fall.limp), knPut(B, 19, T0, p1, J[19]), knPut(B, 20, T0, knGo(p3, p1, T0, J[20], J[19]), J[20]);
-      else knEuler(T0, a, yaw, 0), knPut(B, 19, T0, p1, J[19]), knGo(p3, p1, T0, J[20], J[19]), b = Math.max(b, knOverBack(B, p3, turn, 4, 6)), knEuler(T0, b, turn, d.capeS || 0), knPut(B, 20, T0, p3, J[20]);
+      else knEuler(T0, on ? d.gvLean : a, yaw, 0), knPut(B, 19, T0, p1, J[19]), on && gvOnBack(d, T0, p2, R2, true), knGo(p3, p1, T0, J[20], J[19]), on || (b = Math.max(b, knOverBack(B, p3, turn, 4, 6))), knEuler(T0, b, turn, d.capeS || 0), knPut(B, 20, T0, p3, J[20]);
     }
   }
   var knBackPts = null;
@@ -57608,6 +57637,14 @@ ${ydWeather()}
   var knSharp = false, knCoarse = false; // true while the camera is so close that the fine figures are drawn; so far away that a man is 40 dots high
   var knEased = new Float64Array(64).fill(-1), knEaseDt = -1;
   function knEase(dt, rate) { if (dt !== knEaseDt) knEaseDt = dt, knEased.fill(-1); const v = knEased[rate]; return v < 0 ? knEased[rate] = 1 - Math.exp(-dt * rate) : v; }
+  var knEye = { on: false, x: 0, z: 1, still: 0 }, knWays = [0, 1, 2].map(() => new Float32Array(knN));
+  function knWay(d, M, i, o) {
+    const u = M.back ? knStep(0, 1, d.away) : 0, A = M.stand[i];
+    if (u < 0.004) return A;
+    const B = M.back[i]; if (u > 0.996) return B;
+    const W = knWays[o]; for (let k = 0; k < knN; k++) W[k] = knMix(A[k], B[k], u);
+    return W;
+  }
   function knMove(d, action, t, dist, s, brace, charge, hit0, f) {
     if (d.fall) return;
     const c = d.c, M = knMoves[d.way || d.style], b = f ? f.attack ?? -1 : action === "attack" ? (s + zi) % 1 : -1, w = f?.locomotion ?? (action === "walk" || action === "carry" ? 1 : 0), hit = f?.hit ?? hit0 ?? 0, guard = f?.guard ?? 0;
@@ -57639,17 +57676,18 @@ ${ydWeather()}
     if (f) { const foot = Math.floor(d.phase * 2); f.landed = f.lastFoot != null && foot > f.lastFoot && w > 0.34 && moved > 0, f.lastFoot = foot; }
     const war = d.war = knMix(d.war ?? fight, Math.max(fight, brace || rush > 0 || take > 0 ? 1 : 0, guard > 0.3 ? 1 : 0), !fight && live ? knEase(dt, d.bow ? 3 : !brace && d.fight && w < 0.3 ? 2 : 7) : live && d.poled ? knEase(dt, 6) /* (a long shaft is not swung about like a sword) */ : k7), march = d.march = knMix(d.march ?? w * (1 - war), w * (1 - war * 0.9), live ? knEase(dt, 9) : 1), Q = knQ;
     d.brace = knMix(d.brace ?? 0, brace ? 1 : 0, k7), d.rush = knMix(d.rush ?? 0, charge ? 1 : 0, k7), d.toil = knMix(d.toil ?? work, work, k7), d.pray = knMix(d.pray ?? heal, heal, k7);
-    const stand = M.stand[d.seed % M.stand.length], T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), easy = (1 - (on ? w : march)) * (1 - war) * (1 - d.toil);
+    if (M.back) { const to = knEye.on && d.cosA != null ? knStep(0, 0.35, d.sinA * knEye.x + d.cosA * knEye.z) : knEye.still; d.away = d.away < 0 || !live ? to : d.away + knClamp(to - d.away, -0.9 * dt, 0.9 * dt); }
+    const stand = knWay(d, M, d.seed % M.stand.length, 0), T = t + d.seed * 7.31, lean = Math.sin(T * 0.33), easy = (1 - (on ? w : march)) * (1 - war) * (1 - d.toil);
     const armed = war * (1 - march * 0.4), full = armed > 0.999; // (on guard nothing is seen of how he stands and marches)
     full || march > 0.999 || Q.set(stand);
     d.stood = easy > 0.6 ? (d.stood || 0) + dt : 0;
     if (d.stood > 0 && M.stand.length > 1) {
       const long = knLong(d), u = d.stood / long, i = Math.floor(u), n = M.stand.length, q = knClamp((u - i - 1) * long / 1.9 + 1);
-      i > 0 && Q.set(M.stand[(d.seed + i) % n]);
+      i > 0 && Q.set(knWay(d, M, (d.seed + i) % n, 1));
       if (q > 0) {
-        const N = M.stand[(d.seed + i + 1) % n], a = knStep(0, 0.55, q), b = knStep(0.45, 1, q), m = knStep(0.05, 0.95, q);
+        const N = knWay(d, M, (d.seed + i + 1) % n, 2), a = knStep(0, 0.55, q), b = knStep(0.45, 1, q), m = knStep(0.05, 0.95, q);
         for (let k = 0; k < knN; k++) Q[k] = knMix(Q[k], N[k], k > 11 && k < 17 ? a : k > 16 && k < 22 ? b : m);
-        const S = M.stand[(d.seed + i) % n], o = Math.sin(Math.PI * m) * knStep(0.75, -0.3, S[25] * N[25] + S[26] * N[26] + S[27] * N[27]);
+        const S = knWay(d, M, (d.seed + i) % n, 1), o = Math.sin(Math.PI * m) * knStep(0.75, -0.3, S[25] * N[25] + S[26] * N[26] + S[27] * N[27]);
         Q[22] -= 4 * o, Q[24] += 5 * o, Q[25] -= 0.85 * o, Q[27] += 0.35 * o, S[37] * N[37] < 0 && S[36] * N[36] > 0.5 && knChangeHands(Q, S[37], N[37], m);
         if (!on) Q[13] += 4 * Math.sin(Math.PI * a), Q[18] += 4 * Math.sin(Math.PI * b);
       }
@@ -57861,7 +57899,7 @@ ${ydWeather()}
       const seat = d.seatR; d.seatR = null, d.fall.on = 1, knFloor = 94 - P[1];
       for (const k of [1, -1]) { const j = k > 0 ? 12 : 17; F[j + 1] = knMix(20, F[j + 1], g); }
       rest(), d.seatR = seat;
-      for (let b = 0; b < 26; b++) { if (b === 21 || b === 22 && d.offItem) continue; knCarry(B, b, R, P); }
+      for (let b = 0; b < 26; b++) { if (b === 21 || b === 22 && d.offItem && !d.slung) continue; knCarry(B, b, R, P); }
     } else rest();
     knFloor = null, d.haft = haft, d.bar = bar;
     const drop = (bone, hand, at, D, N, a, b, lo, hi, side) => {
@@ -57874,7 +57912,8 @@ ${ydWeather()}
     };
     const ride = d.spec ? -s.side : 0, near = ride > 0;
     d.mainItem && drop(21, 10, ride ? [near ? -140 : d.long ? -196 : -178, d.long ? 2.4 : 2, d.long ? -30 : 22] : [s.main[0], d.long ? 2.4 : 2, s.main[1] - (d.long ? 40 * s.main[3] : 0)], ride ? [0.35 * s.side, 0.004, d.long ? 0.94 : 0.8] : [s.main[2], 0.004, s.main[3]], d.xbow ? [0.05, 1, 0] : ride ? [d.flatEdge ? 0.9 : 0.05, 0.05, -0.3] : [s.main[3], 0.05, -s.main[2]], d.long ? 0.05 : 0.20, ride ? 0.70 : 0.60, bar ? bar[0] : d.style === "sling" ? -50 : -16, bar ? bar[1] : 72, d.xbow ? 36 : d.c.prop === "maul" ? 11 : 3);
-    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 196 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
+    d.offItem && !d.slung && drop(22, d.strap ? 6 : 7, ride ? [near ? 232 : 142, d.round ? 0.5 : 2.5, -8] : [s.off[0], d.round ? 0.5 : 2.5, s.off[1]], ride ? [0.5, d.round ? 0.08 : 0.02, 0.86] : [s.off[2], d.round ? 0.08 : 0.02, s.off[3]], d.round ? [0.05, 1, 0] : [0.95, 0.02, -0.4], ride ? 0.10 : d.strap ? 0.28 : 0.20, ride ? 0.60 : 0.62, d.bow ? -76 : d.round ? -36 : -14, d.bow ? 76 : d.round ? 36 : 40, d.round ? 24 : 3);
+    d.mainItem && !d.spec && gvSlips(d, s, 21), d.offItem && !d.slung && !d.hawk && (!d.spec || u > 0.3 && !d.bow) && gvSlips(d, s, 22); // (beside his limbs, not in them: 04zy-berth.js)
     if (d.style.endsWith("bow") && !d.xbow) for (const b of [23]) { const o = 22 * 12, y = knV[8]; for (let r = 0; r < 3; r++) y[r] = B[o + 3 + r * 4] - B[o + 2 + r * 4] * 13; for (let r = 0; r < 12; r++) B[b * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[b * 12 + 3 + r * 4] = y[r]; }
     if (d.xbow) { const o = 21 * 12; for (let r = 0; r < 12; r++) B[23 * 12 + r] = B[o + r]; for (let r = 0; r < 3; r++) B[23 * 12 + 3 + r * 4] += B[o + 1 + r * 4] * 27 + B[o + 2 + r * 4] * 1.6; }
     if (d.flag) { const o = (d.flag === 21 ? 21 : 22) * 12; for (let r = 0; r < 12; r++) B[24 * 12 + r] = B[o + r]; }
@@ -58046,7 +58085,7 @@ ${ydWeather()}
     const belt = { o: [17, 101, 17], n: [-0.55, 0.05, 0.83] }, strap = { o: [5, 121, 23], n: [-0.80, 0.30, 0.52] }, buckle = { o: [8, 103, 21], n: [-0.85, 0.05, 0.52] }, two = (ld, o) => ({ lh: 1, ld, ...o });
     const face = { o: [22, 124, 35], n: [0.16, 0.30, 0.94], ol: -0.06 }, front = { o: [16, 118, 31], n: [0.16, 0.26, 0.95], ol: 0 }, wide = { o: [32, 125, 25], n: [0.57, 0.28, 0.77], ol: -0.14 }, go = { o: [26, 124, 28], n: [0.48, 0.24, 0.84], ol: -0.08 };
     const easyL = { fl: [15, 8.5, 9, 0, 0.42], fr: [-9, 8.5, -3, 0, -0.26], h: [-2, -1.8, 0], hr: [0, -0.05, -0.04], s: [0.03, 0.04, 0.05] }, easyR = { fl: [9, 8.5, -2, 0, 0.24], fr: [-15, 8.5, 9, 0, -0.44], h: [2, -1.8, 0], hr: [0, 0.05, 0.04], s: [0.03, -0.04, -0.05] }, set = { fl: [13, 8.5, 5, 0, 0.30], fr: [-13, 8.5, -4, 0, -0.36] };
-    const use = (name, stand, march) => { const ways = (Array.isArray(march) ? march : [march]).map(K); M[name] = { ...M[name], stand: stand.map(K), march: ways[0], marches: ways }; };
+    const use = (name, stand, march) => { const ways = (Array.isArray(march) ? march : [march]).map(K); M[name] = { ...M[name], stand: stand.map(K), back: null, march: ways[0], marches: ways }; };
     const one = [{ ...easyL, g: [-25, 112, 20], d: [-0.05, 0.86, -0.51], ...face }, { ...set, g: [-28, 101, 24], d: [-0.30, 0.89, 0.34], rl: 0.7, ...front }, { ...easyR, g: [-30, 93, 18], d: [-0.66, -0.56, 0.50], ...face }, { ...easyL, g: [-29, 98, 21], d: [-0.62, 0.66, 0.43], rl: 0.6, ...wide }];
     const oneGo = [{ g: [-27, 109, 27], d: [-0.12, 0.84, -0.53], rl: 0.5, ...go }, { g: [-30, 99, 24], d: [-0.24, 0.88, 0.41], rl: 0.7, ...go, o: [24, 122, 31] }, { g: [-31, 92, 16], d: [-0.44, -0.50, 0.75], ...go, o: [27, 126, 26] }];
     use("one", one, oneGo), use("baton", one, oneGo);
@@ -58056,7 +58095,10 @@ ${ydWeather()}
       [two(-27, { g: [-6, 129, 22], d: [-0.38, 0.86, -0.34], rl: 0.9 }), two(-26, { g: [-3, 119, 33], d: [-0.24, 0.95, 0.16], rl: 1.1 }), two(-28, { g: [-8, 127, 22], d: [-0.48, 0.80, -0.36], rl: 1.1 })]);
     M.katana = M.one; use("katana", [two(-14, { ...easyL, g: [-4, 118, 27], d: [-0.42, 0.80, -0.43], rl: 0.5 }), two(-14, { ...set, g: [2, 99, 34], d: [-0.02, 0.52, 0.85] }), { ...easyR, g: [-30, 93, 18], d: [-0.66, -0.56, 0.50], ...belt }, two(-14, { ...easyL, g: [-2, 94, 32], d: [-0.42, -0.52, 0.74] })],
       [two(-14, { g: [-4, 119, 27], d: [-0.42, 0.80, -0.43], rl: 0.5 }), { g: [-31, 92, 16], d: [-0.44, -0.50, 0.75], ...belt }, two(-14, { g: [-1, 108, 33], d: [-0.26, 0.92, 0.30], rl: 0.6 })]);
-    use("pole", [two(35, { ...easyL, g: [-2, 95, 33], d: [0.12, 0.99, 0.03], rl: 1.2, sl: 2 }), two(47, { ...set, g: [-18, 90, 19], d: [0.45, 0.86, 0.25], rl: 1.1, sl: 10 }), two(33, { ...easyR, g: [-1, 103, 33], d: [0.09, 1, 0], rl: 1.3, sl: 9, s: [0.05, -0.03, -0.04] }), two(-38, { ...set, g: [-10, 130, 26], d: [-0.36, 0.93, -0.06], rl: 1.0, sl: 46 })],
+    use("pole", [two(56, { ...easyL, g: [-14, 78, 34], d: [0.56, 0.827, -0.05], el: -0.7, rl: 1.9, sl: -46 }), two(55, { ...set, g: [-15, 77, 34], d: [0.53, 0.846, -0.06], el: -0.7, rl: 2.0, sl: -47 }), two(56, { ...easyR, g: [-13, 79, 34], d: [0.58, 0.813, -0.07], el: -0.7, rl: 2.1, sl: -45 }), two(55, { ...set, g: [-14, 77, 34], d: [0.55, 0.834, -0.04], el: -0.7, rl: 1.8, sl: -46 })],
+      [two(-36, { g: [-8, 130, 19], d: [-0.37, 0.88, -0.30], rl: 1.0, sl: -56 }), two(48, { g: [-18, 93, 21], d: [0.43, 0.89, 0.17], rl: 1.1, sl: -40 }), two(36, { g: [-2, 100, 33], d: [0.11, 0.99, -0.10], rl: 1.2, sl: -62 })]);
+    M.pole.back = [two(60, { ...easyL, g: [-25, 88, 10], d: [0.40, 0.82, 0.41], rl: 1.1, sl: -46 }), two(58, { ...set, g: [-27, 84, 4], d: [0.42, 0.84, 0.34], rl: 1.1, sl: -48 }), two(60, { ...easyR, g: [-26, 90, 13], d: [0.34, 0.90, 0.28], rl: 1.2, sl: -44 }), two(56, { ...set, g: [-24, 86, 14], d: [0.45, 0.84, 0.30], rl: 1.0, sl: -46 })].map(K);
+    M.shaft = M.pole; use("shaft", [two(35, { ...easyL, g: [-2, 95, 33], d: [0.12, 0.99, 0.03], rl: 1.2, sl: 2 }), two(47, { ...set, g: [-18, 90, 19], d: [0.45, 0.86, 0.25], rl: 1.1, sl: 10 }), two(33, { ...easyR, g: [-1, 103, 33], d: [0.09, 1, 0], rl: 1.3, sl: 9, s: [0.05, -0.03, -0.04] }), two(-38, { ...set, g: [-10, 130, 26], d: [-0.36, 0.93, -0.06], rl: 1.0, sl: 46 })],
       [two(-36, { g: [-8, 130, 19], d: [-0.37, 0.88, -0.30], rl: 1.0, sl: -56 }), two(48, { g: [-18, 93, 21], d: [0.43, 0.89, 0.17], rl: 1.1, sl: -40 }), two(36, { g: [-2, 100, 33], d: [0.11, 0.99, -0.10], rl: 1.2, sl: -62 })]);
     use("pike", [two(36, { ...set, g: [-2, 96, 33], d: [0.08, 1, 0.02], sl: -27 }), two(34, { ...easyL, g: [-1, 104, 33], d: [0.06, 1, 0], sl: -19 }), two(33, { ...easyR, g: [-1, 106, 33], d: [0.05, 1, 0.01], sl: -16, s: [0.05, -0.04, 0.03] })],
       [two(36, { g: [-2, 99, 33], d: [0.08, 0.99, -0.10], sl: -86 }), two(-36, { g: [-8, 131, 20], d: [-0.33, 0.92, -0.20], sl: -78 }), two(36, { g: [-3, 100, 31], d: [0.11, 0.985, -0.14], sl: -82 })]);
@@ -58262,6 +58304,7 @@ ${ydWeather()}
       q.P.length === p.P.length ? big = q.P : knFault("piece " + piece.key + " (level " + level + ") has other corners when it is bold: " + p.P.length / 3 + " and " + q.P.length / 3);
     }
     for (let i = 0; i < p.P.length; i++) if (!(Math.abs(p.P[i]) < 2000)) { knFault("piece " + piece.key + " has a point that is not a number"), p.P[i] = 0; }
+    piece.girth ??= gvGirth(p.P, p.K);
     let g = p.geometry(piece.body === 2 || piece.body === 1 && !/^(body|worker)/.test(piece.key) ? knBodyAll : piece.body ? knBodyHead : null, !!piece.body || !!piece.beast || /^(shield|bow|xbow)/.test(piece.key));
     if (gear || piece.clean || /^(shield|falcon)/.test(piece.key)) { const e = g.attributes.extra.array; for (let i = 2; i < e.length; i += 4) e[i] *= 0.16; }
     const more = new Int8Array(p.P.length / 3 * 4);
@@ -58305,7 +58348,7 @@ ${ydWeather()}
     const look = knLook(c, seed), mount = look.mount, r = knRand(seed * 131 + 5), kind = te[c.kind], style = mount && knMoves["r-" + look.style] ? "r-" + look.style : look.style;
     const d = {
       kn: true, c, seed: Math.floor(r() * 9973), B: new Float32Array((mount ? knBones2 : knBones1) * 12), style: knMoves[style] ? style : mount ? "r-one" : "one", mount, wears: look.wears, spec: mount ? knBeast[look.wears?.mount || mount] : null,
-      big: mount ? 1 : look.big, wide: mount ? 1 : look.wide, cm: mount === "elephant" ? knScaleBeast : mount ? knScaleHorse : knScaleFoot, sway: look.sway, jp: look.jp, bearer: look.bearer, slung: look.back ? 1 : 0,
+      big: mount ? 1 : look.big, wide: mount ? 1 : look.wide, cm: mount === "elephant" ? knScaleBeast : mount ? knScaleHorse : knScaleFoot, sway: look.sway, jp: look.jp, bearer: look.bearer, slung: look.back ? mount ? 2 : 1 : 0,
       xbow: look.style === "xbow", gun: look.style === "gun", hipQuiver: look.hip, flag: look.style === "banner" ? 21 : look.bearer ? 22 : look.pennon ? 21 : 0, cape: 1,
       rest: Math.max(0.3, (kind?.interval || 1.2) - ja(c.kind) / zi), lift: 0, shot: 1, crest: 0, aim: 0, guard: null, fall: null, loose: null, carry: false, pieces: [], windX: 0, windZ: -1, cosA: 1, sinA: 0,
       stop: 0, behind: 0, ahead: 0, beside: 0, mark: 0, markX: 0, foe: 0, foeX: 0, foeAt: 0, met: 0, threat: -1, wait: null, hurtAt: -1, hurtX: 0, hurtZ: 0, hurtF: 0, recoilAt: 0, jolts: 0, jolted: 0, way: undefined, cuts: 0, layUp: 0, layOff: 0, beat: undefined, ownFlag: undefined, bearAt: null, bearUp: 0, bear: undefined, bearing: undefined, mood: undefined,
@@ -58534,6 +58577,7 @@ ${ydWeather()}
   function trBegin(view, ui, time) {
     const a = view.actors, span = view.view.span, px = view.gl.getContext().drawingBufferHeight / span, high = 1080 / span;
     a && (a.px = high);
+    knEye.on = true, knEye.x = Math.sin(view.view.angle + 3.58), knEye.z = Math.cos(view.view.angle + 3.58);
     knRoomBegin(time), knNow.value = time, knOpen.value = knClamp((span - 6) / 13, 0, 1), knCalm.value = knStep(70, 28, px), knPix.value = 152 / px, knBolden.value = 16 * knGrown(span), knPauseEnd(), knWeigh(view.quality), knFrameNo++;
     knMen += (knPosed - knMen) * 0.1, knPosed = 0;
     const crowd = knClamp((knMen - 220) / 180, 0, 1);
@@ -58804,6 +58848,220 @@ ${ydWeather()}
     return out;
   }
 
+  var gvMost = 8, gvYaws = [0, 9, -9, 18, -18, 30, -30, 45, -45].map((a) => a / 57.3), gvUps = [0, 10, 22, 38, 55].map((a) => a / 57.3), gvPost = new Float32Array(gvMost * 3 * 5), gvN = 0, gvU = new Float32Array(3);
+  function gvKnow(d) {
+    d.gvL = null, d.gvM = d.gvAsk = d.gvBeat = d.gvN = 0, d.gvBlow = d.gvFor = -1, d.gvKind = 0, d.gvX = d.gvZ = d.gvY = d.gvUp = d.gvToY = d.gvToUp = d.gvLean = 0, d.gvG = d.gvW = undefined, d.gvS = new Float32Array(18), d.gvT = new Float32Array(3), d.cross = null, d.away = -1, d.gvN = gvTurns++ & 3, d.gvBroad = d.pieces.some((q) => /^tack.*"(trapper|bard)":[1-9]/.test(q.piece.key)) ? 22.5 : 16.5; // (half as thick as the neck of his horse, with its cloth)
+  }
+  function gvLook(d, g, W, X, Z, i0, j0, game) {
+    const c = knCrowd, idle = (d.war || 0) < 0.05;
+    if ((c.tick + g.id) % (idle ? 20 : 8) === 0 || d.gvL === null) {
+      const L = d.gvL ??= new Float32Array(gvMost * 5), P = W.pos, far = Math.max(d.bar[1], -d.bar[0]) * d.cm + 0.45, r = far > 1.55 ? 2 : 1, aim = g.swing && !g.swing.spent ? g.swing.to : g.focus || g.target; let n = 0;
+      for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) for (let men = 1; men >= 0; men--) for (let e = (men ? W.men : W.mounts)[knCell(i, j)]; e >= 0; e = W.next[e]) {
+        if (W.id[e] === g.id) continue;
+        const ex = P[e * 4] - X, ez = P[e * 4 + 1] - Z, l2 = ex * ex + ez * ez; if (l2 > far * far || l2 < 0.02) continue;
+        const foe = W.team[e] !== g.team && !game.friendly(W.team[e], g.team); if (foe && (W.id[e] === aim || W.id[e] === d.markOf)) continue; // (him it is meant for)
+        let o = n; if (n === gvMost) { o = 0; let m = 0; for (let k = 0; k < n; k++) { const x = L[k * 5] - X, z = L[k * 5 + 1] - Z, q = x * x + z * z; q > m && (m = q, o = k); } if (l2 >= m) continue; } else n++;
+        o *= 5, L[o] = P[e * 4], L[o + 1] = P[e * 4 + 1], L[o + 2] = P[e * 4 + 2], L[o + 3] = P[e * 4 + 3], L[o + 4] = W.kind[e] + (foe ? 10 : 0);
+      }
+      d.gvM = n, d.gvAsk = 1;
+    }
+    d.gvX = X, d.gvZ = Z;
+  }
+  function gvPosts(d) {
+    const L = d.gvL, P = gvPost, c = d.cosA, s = d.sinA, k = 1 / (d.cm * d.big * d.wide); gvN = 0;
+    for (let i = 0; i < d.gvM; i++) {
+      const o = i * 5, foe = L[o + 4] > 9, kind = L[o + 4] - (foe ? 10 : 0), D = knDisc[kind];
+      for (let u = 0; u < D.length; u += 2) {
+        const x = L[o] + L[o + 2] * D[u] - d.gvX, z = L[o + 1] + L[o + 3] * D[u] - d.gvZ, q = gvN++ * 5;
+        P[q] = (x * c - z * s) * k, P[q + 1] = (x * s + z * c) * k, P[q + 2] = (kind ? D[u + 1] * k * 0.95 : 21) + (d.xbow ? 9 : 0) /* (its bow is broad) */, P[q + 3] = kind ? kind === 3 ? 330 : u === 2 ? 268 : 172 : 181, P[q + 4] = foe ? 0.5 : 1;
+      }
+    }
+  }
+  function gvInside(gx, gy, gz, x, y, z, lo, hi, floor) {
+    const P = gvPost, a = x * x + z * z; let sum = 0;
+    for (let i = 0; i < gvN; i++) {
+      const o = i * 5, px = P[o] - gx, pz = P[o + 1] - gz, r = P[o + 2], b = px * x + pz * z, c = px * px + pz * pz - r * r, q = b * b - a * c;
+      if (q <= 0) { if (a > 1e-6 || c > 0) continue; }
+      const w = a > 1e-6 ? Math.sqrt(q) : 1e6, i0 = a > 1e-6 ? (b - w) / a : lo, i1 = a > 1e-6 ? (b + w) / a : hi; let t0 = i0 > lo ? i0 : lo, t1 = i1 < hi ? i1 : hi;
+      const top = P[o + 3] - gy; if (y > 0.01) t1 = Math.min(t1, top / y); else if (y < -0.01) t0 = Math.max(t0, top / y); else if (top < 0) continue;
+      t1 > t0 && (sum += (t1 - t0) * P[o + 4]);
+    }
+    const low = Math.min(gy + y * lo, gy + y * hi); return low < floor ? sum + (floor - low) * 0.6 : sum;
+  }
+  function gvAim(o, D, yaw, up) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), x = D[0] * c + D[2] * s, z = D[2] * c - D[0] * s, h = Math.sqrt(x * x + z * z);
+    if (h < 1e-3 || up === 0) return o[0] = x, o[1] = D[1], o[2] = z, o;
+    const e = Math.min(Math.atan2(D[1], h) + up, Math.max(1.42, Math.atan2(D[1], h))), k = Math.cos(e) / h; return o[0] = x * k, o[1] = Math.sin(e), o[2] = z * k, o;
+  }
+  function gvTurn(d, G, D, slid, aims) { // aims: a gun or a crossbow at the shoulder points at its mark and nowhere else
+    const live = d.dt > 0, still = !d.gvM || aims || d.style === "banner" || d.march > 0.6 || d.meets > 0.6 || d.mainBack, long = d.bar[1] - d.bar[0] > 120; // (spear, pike and halberd look twice as often in a blow, dodge faster and sooner; a sword that dodges like that misses its man)
+    let yaw = d.gvY, up = d.gvUp;
+    if (still) d.gvToY = d.gvToUp = 0;
+    else if (live && (d.gvAsk || d.blow !== d.gvBlow || d.lastB >= 0 && (d.gvBeat = d.gvBeat + 1) % (long ? 2 : 4) === 0)) {
+      d.gvAsk = 0, d.gvBlow = d.blow, gvPosts(d);
+      const lo = d.bar[0] - slid, hi = d.bar[1] - slid, floor = Math.min(1, G[1] + D[1] * lo, G[1] + D[1] * hi), o = gvU, hits = d.lastB < 0 ? long ? 0.62 : 1 : long ? 0.75 : 2.2, all = gvInside(G[0], G[1], G[2], D[0], D[1], D[2], lo, hi, floor);
+      let best = all, a = 0, b = 0;
+      if (all > 3) for (const u of gvUps) for (const y of gvYaws) {
+        const toll = ((y < 0 ? -y : y) * 16 + u * 13) * hits - (y === d.gvToY && u === d.gvToUp ? 5 : 0); if (toll >= best || !u && !y) continue;
+        gvAim(o, D, y, u); const q = gvInside(G[0], G[1], G[2], o[0], o[1], o[2], lo, hi, floor) + toll; q < best && (best = q, a = y, b = u);
+      }
+      d.gvToY = a, d.gvToUp = b;
+    }
+    if (yaw === 0 && up === 0 && !d.gvToY && !d.gvToUp) return;
+    const e = live ? knEase(d.dt, d.lastB >= 0 ? long ? 20 : 12 : long ? 9 : 7) : 0; yaw += (d.gvToY - yaw) * e, up += (d.gvToUp - up) * e;
+    !d.gvToY && !d.gvToUp && Math.abs(yaw) + up < 0.004 && (yaw = up = 0), d.gvY = yaw, d.gvUp = up;
+    gvAim(gvU, D, yaw, up), D[0] = gvU[0], D[1] = gvU[1], D[2] = gvU[2];
+  }
+  var gvTimes = [-0.3, -0.05, 0.12, 0.27, 0.38, 0.5];
+  function gvPick(d, n, k) {
+    if (d.gvFor === n) return d.gvKind;
+    d.gvFor = n, d.gvKind = k; if (!d.gvM || !d.bar || d.spec || d.blows.length < 2 || d.bar[1] - d.bar[0] < 120) return k;
+    gvPosts(d); const S = d.fight, end = S.after ?? knGuardOf(d, n); let best = 1e9, pick = k;
+    for (const i of d.blows) {
+      const T = knBlowTable(S, i, d.onGuard, end); let sum = i === k ? 0 : 25;
+      for (const t of gvTimes) { const a = Math.round((t + knBefore) / (1 + knBefore) * (knRowsOf - 1)) * knN, h = d.haft + T[a + 43]; sum += gvInside(T[a] + T[a + 22], T[a + 1] + T[a + 23], T[a + 2] + T[a + 24], T[a + 25], T[a + 26], T[a + 27], d.bar[0] - h, d.bar[1] - h, -99); }
+      sum < best && (best = sum, pick = i);
+    }
+    return d.gvKind = pick;
+  }
+  function gvGirth(P, K) {
+    const O = new Float32Array(30); let any = 0;
+    for (let v = 0, n = P.length / 3; v < n; v++) {
+      const b = K[v * 4 + 2] > 0.5 ? K[v * 4 + 1] : K[v * 4]; if (b !== 17 && b !== 18) continue;
+      const i = Math.round(P[v * 3 + 1] / 10) - 1; if (i < 0 || i > 9) continue; const x = Math.abs(P[v * 3]), z = P[v * 3 + 2], o = i * 3; any = 1;
+      x > O[o] && (O[o] = x), z > O[o + 1] && (O[o + 1] = z), -z > O[o + 2] && (O[o + 2] = -z);
+    }
+    if (!any) return null;
+    for (let i = 8; i >= 0; i--) if (!O[i * 3] && O[i * 3 + 3]) { let j = i - 1; while (j >= 0 && !O[j * 3]) j--; if (j >= 0) for (let c = 0; c < 3; c++) O[i * 3 + c] = O[i * 3 + 3 + c]; } // (a row between two rings of the cloth)
+    return O;
+  }
+  var gvWay = new Float32Array(3), gvLegs = [[11, 11, 94, 50, 10.4, 8.6], [12, 11, 50, 10, 8.4, 6], [14, -11, 94, 50, 10.4, 8.6], [15, -11, 50, 10, 8.4, 6]];
+  function gvDeep(d, x, y, z) {
+    const B = d.B, O = d.gvG, W = gvWay; let deep = 0;
+    if (O) for (let b = 17; b < 19; b++) {
+      const k = b * 12, a = x - B[k + 3], e = y - B[k + 7], c = z - B[k + 11], v = B[k + 1] * a + B[k + 5] * e + B[k + 9] * c; if (v < 8 || v > 99) continue;
+      const u = B[k] * a + B[k + 4] * e + B[k + 8] * c, w = B[k + 2] * a + B[k + 6] * e + B[k + 10] * c; if (b === 17 ? w < 0 : w > 0) continue;
+      const f = v / 10 - 1, i = f < 0 ? 0 : f | 0, j = Math.min(9, i + 1), t = f < 0 ? 0 : f - i, s = b - 16, p = O[i * 3], q = O[j * 3]; if (!p || !q) continue;
+      const rx = p + (q - p) * t + 2.4, rz = O[i * 3 + s] + (O[j * 3 + s] - O[i * 3 + s]) * t + 2.4, l = Math.sqrt(u * u / (rx * rx) + w * w / (rz * rz)); if (l >= 1) continue;
+      let nx = u / (rx * rx), nz = w / (rz * rz); const m = Math.sqrt(nx * nx + nz * nz); if (m < 1e-5) continue; nx /= m, nz /= m;
+      const far = l > 0.05 ? (1 - l) / l * Math.sqrt(u * u + w * w) : Math.min(rx, rz); if (far > deep) deep = far, W[0] = B[k] * nx + B[k + 2] * nz, W[1] = 0, W[2] = B[k + 8] * nx + B[k + 10] * nz;
+    }
+    if (deep === 0) for (const [b, ax, hi, lo, r1, r0] of gvLegs) {
+      const k = b * 12, a = x - B[k + 3], e = y - B[k + 7], c = z - B[k + 11], v = B[k + 1] * a + B[k + 5] * e + B[k + 9] * c; if (v < lo || v > hi) continue;
+      const u = B[k] * a + B[k + 4] * e + B[k + 8] * c - ax, w = B[k + 2] * a + B[k + 6] * e + B[k + 10] * c, r = r0 + (r1 - r0) * (v - lo) / (hi - lo) + 1.5, l = Math.sqrt(u * u + w * w);
+      if (l < r && r - l > deep && l > 0.05) deep = r - l, W[0] = (B[k] * u + B[k + 2] * w) / l, W[1] = (B[k + 4] * u + B[k + 6] * w) / l, W[2] = (B[k + 8] * u + B[k + 10] * w) / l;
+    }
+    return deep;
+  }
+  function gvOwn(d, G, D, slid) {
+    if (d.gvG === undefined) for (const q of d.pieces) if (q.piece.girth !== undefined && (q.piece.girth || /^(body|worker)/.test(q.piece.key))) { d.gvG = q.piece.girth; break; }
+    if (d.gvG === undefined || d.B[17 * 12 + 5] === 0) return;
+    const S = d.gvS, still = !(d.dt > 0), turn = d.gvN = d.gvN + 1 & 3;
+    if (still || (knCoarse ? turn === 0 : (turn & 1) === 0)) {
+      for (let i = 0; i < 3; i++) gvG[i] = G[i], gvD[i] = D[i]; gvOut(d, gvG, gvD, slid); for (let i = 0; i < 3; i++) S[i] = gvG[i] - G[i], S[i + 3] = (gvD[i] - D[i]) * 60;
+    }
+    if (still) for (let i = 0; i < 6; i++) S[i + 6] = S[i], S[i + 12] = 0;
+    else { const w = d.lastB >= 0 ? 24 : 9, t = Math.min(d.dt, 0.034); for (let i = 0; i < 6; i++) { const f = 1 + w * t; S[i + 12] = (S[i + 12] + w * w * t * (S[i] - S[i + 6])) / (f * f), S[i + 6] += S[i + 12] * t, Math.abs(S[i + 6]) < 1e-3 && !S[i] && Math.abs(S[i + 12]) < 1e-2 && (S[i + 6] = S[i + 12] = 0); } }
+    if (S[6] || S[7] || S[8] || S[9] || S[10] || S[11]) { for (let i = 0; i < 3; i++) G[i] += S[i + 6], D[i] += S[i + 9] / 60; knUnit(D); }
+  }
+  var gvG = new Float32Array(3), gvD = new Float32Array(3), gvTurns = 0;
+  function gvOut(d, G, D, slid) {
+    const lo = d.bar[0] - slid + 2, hi = d.bar[1] - slid - 2;
+    for (let round = 0; round < 3; round++) {
+      let deep = 0.3, at = 0, wx = 0, wy = 0, wz = 0;
+      for (let s = lo; s <= hi; s += 9) { const y = G[1] + D[1] * s; if (y > 104 || y < 2 || s > -7 && s < 7) continue; const e = gvDeep(d, G[0] + D[0] * s, y, G[2] + D[2] * s); if (e > deep) deep = e, at = s, wx = gvWay[0], wy = gvWay[1], wz = gvWay[2]; }
+      if (!at) return;
+      const l = Math.abs(at), move = d.style === "banner" ? deep /* (a standard stays upright: it steps aside as a whole) */ : l < 40 ? deep * (1 - l / 60) : deep * 0.33, k = (deep - move) / at; // (a third of it the hand does even far away: the turn of the wrist stays small)
+      G[0] += wx * move, G[1] += wy * move, G[2] += wz * move, D[0] += wx * k, D[1] += wy * k, D[2] += wz * k, knUnit(D);
+    }
+  }
+  function gvCuff(d, G, D, E, slid) {
+    const T = d.gvT, B = d.B, lo = Math.max(d.bar[0] - slid, -32); let deep = 0, x = 0, y = 0, z = 0;
+    if (d.lastB < 0) {
+      const a = knJoint[9], b = knJoint[10], W = gvG, U = gvU; let l = 0;
+      for (let r = 0; r < 3; r++) { const o = 108 + r * 4, q = o + 12; W[r] = B[q] * b[0] + B[q + 1] * b[1] + B[q + 2] * b[2] + B[q + 3], U[r] = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3] - W[r], l += U[r] * U[r]; }
+      l = Math.sqrt(l) || 1; for (let r = 0; r < 3; r++) U[r] /= l;
+      for (let s = lo; s < -6; s += 5) {
+        const px = G[0] + D[0] * s - W[0], py = G[1] + D[1] * s - W[1], pz = G[2] + D[2] * s - W[2], t = px * U[0] + py * U[1] + pz * U[2], vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (8.4 - m) * knStep(-4, 1, t) / -s;
+        if (t < l && m > 0.2 && e > deep) deep = e, x = -vx / m, y = -vy / m, z = -vz / m;
+      }
+      if (d.cross ??= /sword|sacred|saber/.test(d.c.prop) ? 1 : 0) { // (its arm over the wrist: the sword stands up until that is clear)
+        const k = knDot(E, U) > 0 ? 9.5 : -9.5, px = G[0] + D[0] * 6 + E[0] * k - W[0], py = G[1] + D[1] * 6 + E[1] * k - W[1], pz = G[2] + D[2] * 6 + E[2] * k - W[2], t = px * U[0] + py * U[1] + pz * U[2], vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (8 - m) * knStep(-5, 0, t) * Math.abs(knDot(E, U)) / 9.5;
+        if (e > deep) { const q = k > 0 ? -1 : 1; deep = e, x = E[0] * q, y = E[1] * q, z = E[2] * q; }
+      }
+      const c = knJoint[8], hi = Math.min(d.bar[1] - slid, 78); l = 0; // (the upper arm: W the elbow, U up to the shoulder)
+      for (let r = 0; r < 3; r++) { const o = 96 + r * 4; W[r] = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3], U[r] = B[o] * c[0] + B[o + 1] * c[1] + B[o + 2] * c[2] + B[o + 3] - W[r], l += U[r] * U[r]; }
+      l = Math.sqrt(l) || 1; for (let r = 0; r < 3; r++) U[r] /= l;
+      for (let s = 14; s < hi; s += 8) {
+        const px = G[0] + D[0] * s - W[0], py = G[1] + D[1] * s - W[1], pz = G[2] + D[2] * s - W[2], t = knClamp((px * U[0] + py * U[1] + pz * U[2]) / l) * l, vx = px - U[0] * t, vy = py - U[1] * t, vz = pz - U[2] * t, m = Math.sqrt(vx * vx + vy * vy + vz * vz), e = (7.4 + 3.4 * t / l - m) / s;
+        if (m > 0.2 && e > deep) deep = e, x = vx / m, y = vy / m, z = vz / m;
+      }
+      deep = Math.min(deep, 0.45 - 0.2 * (d.war || 0));
+    }
+    const e = d.dt > 0 ? knEase(d.dt, 8) : 1; T[0] += (x * deep - T[0]) * e, T[1] += (y * deep - T[1]) * e, T[2] += (z * deep - T[2]) * e;
+    if (Math.abs(T[0]) + Math.abs(T[1]) + Math.abs(T[2]) < 1e-3) return;
+    for (let r = 0; r < 3; r++) D[r] += T[r]; knUnit(D); const q = knDot(E, D); for (let r = 0; r < 3; r++) E[r] -= D[r] * q; knUnit(E);
+  }
+  function gvWood(d) { if (d.gvW !== undefined) return d.gvW; const slung = d.slung; d.slung = false; try { return d.gvW = knWoodOf(d); } finally { d.slung = slung; } }
+  var gvR = [new Float32Array(9), new Float32Array(9)], gvP = [new Float32Array(3), new Float32Array(3)];
+  function gvOnBack(d, R, p2, R2, cape) { // R: how the cloak hangs; p2, R2: the chest
+    const [T, M] = gvR, [X, P] = gvP, W = gvWood(d), h = W === null ? 30 : (W[2] - W[3]) / 2; knEuler(T, 0, Math.PI, 0.12), X[0] = 0, X[1] = 124, X[2] = -14;
+    if (cape) X[2] -= 4 + h * Math.max(0, R[3] * R2[6] + R[4] * R2[7] + R[5] * R2[8]); // (its upper rim stays behind the shoulders, however far the cloak stands off)
+    knMul(M, R, T), knGo(P, p2, R2, X, knJoint[2]), knPut(d.B, 22, M, P, knJoint[22]);
+  }
+  function gvOnArm(d, R2) {
+    const B = d.B, [, M] = gvR, [N, P] = gvP, Y = gvU, a = knJoint[5], b = knJoint[6]; let q = 0;
+    for (let r = 0; r < 3; r++) { const o = 60 + r * 4, s = B[o] * a[0] + B[o + 1] * a[1] + B[o + 2] * a[2] + B[o + 3], e = B[o] * b[0] + B[o + 1] * b[1] + B[o + 2] * b[2] + B[o + 3]; Y[r] = s - e, P[r] = s + (e - s) * 0.42, N[r] = R2[r] * 0.95 - R2[6 + r] * 0.30; }
+    knUnit(Y), q = knDot(N, Y); for (let r = 0; r < 3; r++) N[r] -= Y[r] * q; knUnit(N);
+    const X = gvG; knCross(X, Y, N); for (let r = 0; r < 3; r++) P[r] += N[r] * 5; knPut(B, 22, knCols(M, X, Y, N), P, knJoint[22]);
+  }
+  var gvRing = Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.6283), Math.sin(i * 0.6283)]);
+  function gvNeck(d, C, X, U, N, w) {
+    const W = d.bow ? null : gvWood(d), B = d.B, L = d.seatR, J = d.spec.joint; let most = 0;
+    if ((W !== null || d.bow) && w > 0 && B[knH.neck * 12 + 5] !== 0) {
+      const E = gvEnds; for (let i = 0; i < 4; i++) { const b = i === 0 ? knH.fore : knH.neck + i - 1, o = b * 12, j = J[b - knBones1]; for (let r = 0; r < 3; r++) E[i * 3 + r] = B[o + r * 4] * j[0] + B[o + r * 4 + 1] * j[1] + B[o + r * 4 + 2] * j[2] + B[o + r * 4 + 3]; }
+      const deep = W === null ? 0 : 7, wide = W === null ? 0 : W[1] * 0.96, tall = W === null ? 58 : (W[2] - W[3]) * 0.48;
+      for (const [c, s] of gvRing) {
+        const px = C[0] + N[0] * deep + X[0] * c * wide + U[0] * s * tall, py = C[1] + N[1] * deep + X[1] * c * wide + U[1] * s * tall, pz = C[2] + N[2] * deep + X[2] * c * wide + U[2] * s * tall;
+        for (let i = 0; i < 9; i += 3) {
+          const ux = E[i + 3] - E[i], uy = E[i + 4] - E[i + 1], uz = E[i + 5] - E[i + 2], t = knClamp(((px - E[i]) * ux + (py - E[i + 1]) * uy + (pz - E[i + 2]) * uz) / (ux * ux + uy * uy + uz * uz || 1)), x = px - E[i] - ux * t, y = py - E[i + 1] - uy * t, z = pz - E[i + 2] - uz * t, a = x * L[0] + y * L[1] + z * L[2], q = 1 - (x * x + y * y + z * z - a * a) / (d.gvBroad * d.gvBroad * 2.4); // (narrow and tall)
+          if (q > 0) most = Math.max(most, d.gvBroad * Math.sqrt(q) - a);
+        }
+      }
+      most = Math.min(most, 24) * w;
+    }
+    const e = d.dt > 0 ? knEase(d.dt, 10) : 1, m = d.gvLean += (most - d.gvLean) * e; if (m > 0.05) for (let r = 0; r < 3; r++) C[r] += L[r] * m;
+  }
+  var gvLimbs = [[11, 12, 10.6, 8.6], [12, 13, 8.4, 6], [14, 15, 10.6, 8.6], [15, 16, 8.4, 6], [0, 2, 14, 16], [2, 3, 16, 11], [3, 4, 10, 11], [5, 6, 6.6, 6], [6, 7, 6, 5], [8, 9, 6.6, 6], [9, 10, 6, 5]], gvEnds = new Float32Array(26 * 3), gvSpots = new Float32Array(28 * 3);
+  var gvPad = 4.8; // (coat and greaves over the limb)
+  function gvSlips(d, s, bone) {
+    const B = d.B, E = gvEnds, Q = gvSpots, b = bone * 12; let n = 0;
+    const add = (x, y) => { for (let r = 0; r < 3; r++) Q[n * 3 + r] = B[b + r * 4] * x + B[b + r * 4 + 1] * y + B[b + r * 4 + 3]; n++; };
+    if (bone === 22 && d.bow) for (let i = 0; i < 20; i++) add(0, i * 7.6 - 72); else if (bone === 22) { const W = d.round || d.strap ? gvWood(d) : null; if (W === null) return; const h = (W[2] + W[3]) / 2, v = (W[2] - W[3]) / 2; if (d.round && v < W[1] * 1.2) { add(W[0], h); for (let i = 0; i < 16; i++) { const k = i & 1 ? 0.95 : 0.55; add(W[0] + W[1] * k * Math.cos(i * 0.3927), h + v * k * Math.sin(i * 0.3927)); } } else for (let i = 0; i < 25; i++) add(W[0] + W[1] * 0.46 * (i % 5 - 2), h + v * 0.48 * ((i / 5 | 0) - 2)); }
+    else { const bar = d.bar || knBars[d.c.prop]; if (!bar) return; for (let i = 0; i < 20; i++) add(0, bar[0] + (bar[1] - bar[0]) * i / 19); if (d.xbow) for (let i = -2; i < 3; i++) add(i * 14, bar[1] - 9 - Math.abs(i) * 3); }
+    for (const [i, j] of gvLimbs) for (const k of [i, j]) { const J = knJoint[k], o = k * 12; for (let r = 0; r < 3; r++) E[k * 3 + r] = B[o + r * 4] * J[0] + B[o + r * 4 + 1] * J[1] + B[o + r * 4 + 2] * J[2] + B[o + r * 4 + 3]; }
+    const O = s["o" + bone] ??= new Float32Array(3), mx = Q[(n >> 1) * 3], mz = Q[(n >> 1) * 3 + 2];
+    for (let round = 0; round < 10; round++) {
+      let deep = 0.4, x = 0, y = 0, z = 0;
+      for (const [i, j, r0, r1] of gvLimbs) {
+        if (s.held > 0.02 && (bone === 22 ? i === 5 || i === 6 : i === 9 || i === 8 && !d.long)) continue; // (the arm that holds it still)
+        const a = i * 3, c = j * 3, ux = E[c] - E[a], uy = E[c + 1] - E[a + 1], uz = E[c + 2] - E[a + 2], l2 = ux * ux + uy * uy + uz * uz || 1;
+        for (let k = 0; k < n; k++) {
+          const px = Q[k * 3] + O[0] - E[a], py = Q[k * 3 + 1] + O[1] - E[a + 1], pz = Q[k * 3 + 2] + O[2] - E[a + 2], t = knClamp((px * ux + py * uy + pz * uz) / l2); let vx = px - ux * t, vy = py - uy * t, vz = pz - uz * t; const r = r0 + (r1 - r0) * t + gvPad, l = Math.sqrt(vx * vx + vy * vy + vz * vz), e = r - l; if (e <= deep) continue;
+          deep = e; if (vy < 0 || l < 1) { // (never down into the grass: aside, away from the limb)
+            vx = mx + O[0] - (E[a] + E[c]) / 2, vy = 0, vz = mz + O[2] - (E[a + 2] + E[c + 2]) / 2; }
+          const m = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; x = vx / m, y = vy / m, z = vz / m;
+        }
+      }
+      if (d.gvG && (bone === 22 || s.held < 0.3)) for (let k = 0; k < n; k++) { const e = gvDeep(d, Q[k * 3] + O[0], Q[k * 3 + 1] + O[1], Q[k * 3 + 2] + O[2]); if (e <= deep) continue; const m = Math.sqrt(gvWay[0] * gvWay[0] + gvWay[2] * gvWay[2]); if (m < 0.1) continue; deep = e, x = gvWay[0] / m, y = 0, z = gvWay[2] / m; }
+      if (deep <= 0.4) break;
+      if (round > 4) { x = mx + O[0] - E[0], z = mz + O[2] - E[2], y = 0; const m = Math.sqrt(x * x + z * z) || 1; x /= m, z /= m; } // (caught between two limbs: straight away from the hips)
+      O[0] += x * deep, O[1] += y * deep, O[2] += z * deep;
+    }
+    if (O[1] > 0) O[1] *= 0.9; const far = Math.sqrt(O[0] * O[0] + O[2] * O[2]); if (far > 60) O[0] *= 60 / far, O[2] *= 60 / far;
+    const S = s["g" + bone] ??= new Float32Array(3), m = Math.sqrt((O[0] - S[0]) ** 2 + (O[1] - S[1]) ** 2 + (O[2] - S[2]) ** 2), v = s["v" + bone] = Math.min((s["v" + bone] || 0) + 5, 16), k = m > v ? v / m : 1; if (m < 1) s["v" + bone] = 2; for (let r = 0; r < 3; r++) S[r] += (O[r] - S[r]) * k, B[b + r * 4 + 3] += S[r];
+  }
+
   var knDisc = [ // man, horse, camel, elephant: places along the back and their radius, in pairs
     [0, 0.19], [-0.40, 0.24, 0.06, 0.25, 0.52, 0.18], [-0.42, 0.26, 0.06, 0.27, 0.56, 0.18], [-0.62, 0.46, 0, 0.5, 0.78, 0.44]].map((l) => Float32Array.from(l));
   var knNewCrowd = () => ({ n: 0, on: 0, id: new Int32Array(2048), team: new Int8Array(2048), kind: new Int8Array(2048), pos: new Float32Array(8192), next: new Int32Array(2048), men: new Int32Array(1024).fill(-1), mounts: new Int32Array(1024).fill(-1) });
@@ -58815,7 +59073,7 @@ ${ydWeather()}
   }
   function knRoom(actor, g, x, z, game) {
     const d = l0.get(actor), user = actor.userData;
-    if (!d?.kn || g.post || g.climb) { user.room && (user.room = null); return null; }
+    if (!d?.kn || g.post || g.climb) { user.room && (user.room = null); d?.gvM && (d.gvM = 0); return null; } // (up there nobody is in the way of his weapon: 04zy-berth.js)
     const back = d.cx && !d.cx[cxRest] ? cxBehind(d, g, x, z) : 0; if (back) x -= d.cx[cxX] * back, z -= d.cx[cxZ] * back; // (04yza-clash.js)
     const c = knCrowd, W = c.was, S = user.room ??= { x: 0, z: 0, back: 0 }, kind = d.roomKind ??= !d.spec ? 0 : d.spec.trunk ? 3 : d.spec.horse ? 1 : 2, a = actor.rotation.y, sn = Math.sin(a), cs = Math.cos(a), X = x + S.x, Z = z + S.z, i0 = Math.floor(X / 1.6), j0 = Math.floor(Z / 1.6);
     if (c.dt) {
@@ -58841,6 +59099,7 @@ ${ydWeather()}
         S.x += mx * k, S.z += mz * k;
         const far = Math.sqrt(S.x * S.x + S.z * S.z); far > 0.55 ? (S.x *= 0.55 / far, S.z *= 0.55 / far) : !deep && far < 0.002 && !wx && !wz && (S.x = S.z = 0);
       }
+      if (!kind && d.bar) gvLook(d, g, W, X, Z, i0, j0, game);
       if (!kind) d.long ? knPoint(d, g, W, X, Z, sn, cs, i0, j0, game) : d.cx && d.cx[cxTake] > 0 && (knPoint(d, g, W, X, Z, sn, cs, i0, j0, game), d.behind = d.stop = 0), (c.tick + g.id) % 14 && d.alarm != null || knWatch(d, g, W, X, Z, S, i0, j0, game), d.alert = (d.alert || 0) + ((d.alarm || 0) - (d.alert || 0)) * Math.min(1, c.dt * 2.2);
     }
     const N = c.now, n = N.n;
@@ -58904,7 +59163,7 @@ ${ydWeather()}
     }
     const far = Math.sqrt(wx * wx + wz * wz), k = far > 0.36 ? 0.36 / far : 1; d.wantX = wx * k, d.wantZ = wz * k;
   }
-  var knKeeps = { sword: 152, saber: 148, shortsword: 135, axe: 142, mace: 137, greatsword: 163, greataxe: 167, maul: 163, zweihander: 176, tool: 132, staff: 166, crozier: 166, spear: 206, glaive: 194, halberd: 192, bill: 192, pike: 262, javelin: 126, dart: 126 };
+  var knKeeps = { sword: 152, saber: 148, shortsword: 135, axe: 142, mace: 137, greatsword: 163, greataxe: 167, maul: 163, zweihander: 176, tool: 132, staff: 166, crozier: 166, spear: 206, glaive: 194, samurai: 208, halberd: 192, bill: 192, pike: 262, javelin: 126, dart: 126 };
   function knWatch(d, g, W, X, Z, S, i0, j0, game) {
     const P = W.pos, busy = (d.war || 0) > 0.2 && g.action !== "walk", reach = d.alert > 0.02 || (knCrowd.tick >> 4) + g.id & 1 ? 2 : 1; let best = 3.4, x = 0, z = 0, bx = 0, bz = 0, crowd = 0;
     for (let i = i0 - reach; i <= i0 + reach; i++) for (let j = j0 - reach; j <= j0 + reach; j++) for (let men = 1; men >= 0; men--) for (let e = (men ? W.men : W.mounts)[knCell(i, j)]; e >= 0; e = W.next[e]) {
@@ -58919,7 +59178,7 @@ ${ydWeather()}
     if (g.action === "walk" || g.action === "carry") { d.wantX = d.wantZ = 0; return; }
     let wx = 0, wz = 0;
     if (!d.alarm) { knStepOff(d, X - S.x, Z - S.z, 0, 0, game.time); return; }
-    if (busy && best < (d.style === "pike" ? 1.72 : 1.3)) { const more = ((knKeeps[d.c.prop] || 110) * d.cm - best) * 0.5; wx = S.x - x * more, wz = S.z - z * more; const a = wx * x + wz * z; a > 0 && (wx -= x * a, wz -= z * a); }
+    if (busy && best < (d.style === "pike" ? 1.72 : 1.3)) { const more = ((knKeeps[d.c.kind] || knKeeps[d.c.prop] || 110) * d.cm - best) * 0.5; wx = S.x - x * more, wz = S.z - z * more; const a = wx * x + wz * z; a > 0 && (wx -= x * a, wz -= z * a); }
     if (crowd) wx = (wx || S.x * 0.8) + bx, wz = (wz || S.z * 0.8) + bz;
     const far = Math.hypot(wx, wz), k = far > 0.25 ? 0.25 / far : 1; knStepOff(d, X - S.x, Z - S.z, wx * k, wz * k, game.time);
   }
@@ -61938,7 +62197,7 @@ const CVTownKit=(()=>{
     image(e, t, n = 0) {
       let s = [e, t.faction, t.id, Me[e] || e === "villager" ? t.age : 0, n].join("_");
       if (this.map.has(s)) return this.map.get(s);
-      let r = Me[e]||["oreHouse","freeCompany","silkHall","merchantWagon"].includes(e), o = E0(t), a = r ? Zl(e, t.faction, t.age, o) : knLoosen(ya(e, t.faction, o, t.age, n), 1 + t.id);
+      let r = Me[e]||["oreHouse","freeCompany","silkHall","merchantWagon"].includes(e), o = E0(t), a = r ? Zl(e, t.faction, t.age, o) : knLoosen(ya(e, t.faction, o, t.age, n, e === "samurai" && jo(t, e) ? 10 : 0), 1 + t.id);
       r || (to(a, "idle", 0.25, 0, 0), a.rotation.y = 0.35), r && twPosh(a), this.scene.add(a);
       const dusk = twGlow.value; twGlow.value = 0;
       let f = r ? new an().setFromObject(a) : knFrameBox(a, new an()), c = f.getCenter(new ie()), d = f.getSize(new ie()), u = this.camera;
@@ -62200,8 +62459,8 @@ const CVTownKit=(()=>{
           T && (T.visible = false);
           continue;
         }
-        let v = r.teams[g.team], S = (g.kind === "villager" ? v.age : 1) + 10 * (g.vrk || 0);
-        (!T || S !== T.userData.stage) && (T && T.removeFromParent(), T = ya(g.kind, v.faction, E0(v), S % 10, g.variant, g.vrk || 0, g.kind==="villager"&&workerFemale(r.options.seed,g.id), g.id), this.actors || knLoosen(T, 1 + g.team), T.userData.stage = S, T.traverse((de) => {
+        let v = r.teams[g.team], S = (g.kind === "villager" ? v.age : 1) + 10 * vLook(r, g);
+        (!T || S !== T.userData.stage) && (T && T.removeFromParent(), T = ya(g.kind, v.faction, E0(v), S % 10, g.variant, vLook(r, g), g.kind==="villager"&&workerFemale(r.options.seed,g.id), g.id), this.actors || knLoosen(T, 1 + g.team), T.userData.stage = S, T.traverse((de) => {
           de.isMesh && (de.castShadow = true, de.receiveShadow = true);
         }), T.userData.entity = g.id, T.rotation.y = g.angle, this.actors || this.scene.add(T), this.models.set(g.id, T)), T.visible = true;
         let I = T.userData.motion ??= { tick: -1, previous: 0, locomotion: 0, aimUp: null, aimOff: 0 }, P = g.x - g.px, k = g.z - g.pz, L = Math.hypot(P, k), F = te[g.kind].mounted, D = te[g.kind].role === "Siege", U = g.action === "walk" || g.action === "carry", H = Ie(L / (te[g.kind].speed * 0.088), 0, 1), q = U && (!g.post || Jt(g.kind)) ? Ie(L / 0.035, 0, 1) * (0.52 + 0.48 * H) : 0, Y = I.tick < 0 || Math.abs(r.ticks - I.tick) > 3;
@@ -69753,7 +70012,8 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
   var ngSiegeTown = [[-8.6, ["house", "keep", "house", "abbey", "house", "smith", "house"]], [-2.7, ["house", "barracks", "house", "hall", "house", "market", "house"]], [3.0, ["house", "workshop", "house", "smith", "house", "stable", "house"]], [8.3, ["house", "barracks", "house", "house", "stable", "house", "house", "house"]]];
   var ngBy = (day) => day ? "dusk" : "dawn", ngName = (day) => day ? "The siege" : "The night siege";
   function ngField(o = {}) {
-    const g = new Bs({ players: 2, alliances: 2, map: o.map || "bloom", seed: o.seed ?? 7, faction: o.army || "france", enemy: o.town || "vale", realms: [o.army || "france", o.town || "vale"] }), W = roadW, H = g.height, [us, them] = g.teams;
+    const army = o.army || "france", town = o.town || "vale", both = o.hold ? [town, army] : [army, town]; // hold: the town is the player's (07o-hold.js)
+    const g = new Bs({ players: 2, alliances: 2, map: o.map || "bloom", seed: o.seed ?? 7, faction: both[0], enemy: both[1], realms: both }), W = roadW, H = g.height, [us, them] = o.hold ? [g.teams[1], g.teams[0]] : g.teams;
     let C = null;
     for (let z = 24; z < H - 56; z += 2) for (let x = 30; x < W - 30; x += 2) {
       let n = 0; for (let b = -18; b <= 46; b += 2) for (let a = -24; a <= 24; a += 2) { const i = (z + b) * W + x + a; g.grid[i] ? n += 14 : g.nav.occ[i] && n++; }
@@ -69774,8 +70034,9 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
     const s = { g, C, TW, TD, homes, us, them, base: TD + 13.6, day: !!o.day, camp: [], line: [], bows: [], guard: [], lanes: [], fires: ngCampFires.map(([x, z]) => [C.x + x, C.z + TD + 13.6 + z]), cover: [-13, -10.6, -4.2, -2.0, 3.4, 5.6, 11.8, 14.2] }, keep = homes.find((b) => b.kind === "keep");
     g.trial = { siege: s, tower: keep.id, wave: 0, from: ngDusk, ends: ngDusk + ngNight, update: ngTide, aims: {}, home: ["Camp", "Flag", "Back to the camp \xB7 H"], place: "before the walls", idle: () => [ngName(s.day), '<div class="readout">' + g.armies[0].length + " men</div>", "Bring down the keep before " + ngBy(s.day)] };
     them.hall = homes.find((b) => b.kind === "hall").id, g.time = ngDusk, g.refresh(), g.sight();
-    for (const [x, z, w, d] of ngTentPlan()) for (let a = Math.ceil(-w); a <= w; a++) for (let b = Math.ceil(-d); b <= d; b++) g.nav.mark({ type: "building", kind: "wall", x: C.x + x + a, z: C.z + s.base + z + b, size: 1, team: 0 }, false);
+    for (const [x, z, w, d] of ngTentPlan()) for (let a = Math.ceil(-w); a <= w; a++) for (let b = Math.ceil(-d); b <= d; b++) g.nav.mark({ type: "building", kind: "wall", x: C.x + x + a, z: C.z + s.base + z + b, size: 1, team: us.id }, false);
     const near = (b) => Math.abs(b.z - C.z - TD) < 1.6; s.front = homes.filter((b) => ["wall", "tower", "gate"].includes(b.kind) && near(b)), s.roofs = homes.filter((b) => b.size >= 2 && !["tower", "gate", "keep"].includes(b.kind) && b.z - C.z > 5);
+    if (o.hold) return s;
     ngArmies(s, o.men ?? 1), g.refresh(), g.sight(), g.events = [], g.logs = [];
     Object.assign(g.trial, { men: g.armies[0].length, foes: g.armies[1].length });
     return s;
@@ -69837,7 +70098,7 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
     return out;
   }
   function ngCamp(view, s) {
-    const S = ngNow, { C, TD } = s, base = s.base, dye = view.game.me.color || "#2871c4", own = Object.assign(twPen(false, 11), { realm: s.us.faction }), at = (x, z, turn, fn) => own.at(C.x + x, 0, C.z + base + z, turn, fn);
+    const S = ngNow, { C, TD } = s, base = s.base, dye = s.us.color || "#2871c4", own = Object.assign(twPen(false, 11), { realm: s.us.faction }), at = (x, z, turn, fn) => own.at(C.x + x, 0, C.z + base + z, turn, fn);
     const fire = (kind, x, y, z, more) => S.props.push(ngFireAt(kind, C.x + x, y, C.z + base + z, more));
     for (const [x, z, pot] of ngCampFires) at(x, z, x, () => ngPit(own, { pot, wood: 1 })), fire("camp", x, 0.08, z, { size: 0.72 + 0.16 * ngRot(x) });
     for (const [x, z] of [[-4.4, 1.2], [9.9, 1.4], [-14.6, 3.2], [15.2, 3.0], [-0.6, 10.4]]) at(x, z, 0, () => ngTripod(own)), fire("basket", x, 0.76, z, { size: 0.8 + 0.15 * ngRot(z) }), S.stands.push({ x: C.x + x, z: C.z + base + z, w: 0.05, h: 0.6 });
@@ -69869,6 +70130,210 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
     install(app) { const h = typeof location !== "undefined" ? location.hash : ""; if (/nightsiege/.test(h)) setTimeout(() => { ngOpen(ngSiege(app, { day: /-day/.test(h) })), app.paused = false; }, 60); else if (/-night/.test(h)) ngSet(true, app.view); },
     leaving(app) { ngNow.siege && ngStrike(app.view); },
     loaded(app) { app.game.trial?.siege && ngPitch(app.view, app.game.trial.siege); },
+  });
+
+  var hdCalm = 45, hdNight = 5;
+  var hdPlan = [
+    { name: "Raiders and a ram", text: "Light foot and one ram, straight for the south gate.", bands: [["ram", 1, "south"], ["foot", 32, "south"]] },
+    { name: "Ladders", text: "Ladders against the towers of the south wall, bowmen behind them.", bands: [["ladder", 18, "south", 0], ["ladder", 18, "south", 1], ["ladder", 16, "south", 2], ["bow", 18, "south"]] },
+    { name: "Two gates", text: "Siege towers full of bowmen roll up to the south wall. A second ram comes round to the east gate.", bands: [["belfry", 2, "south"], ["foot", 22, "south"], ["bow", 12, "south"], ["ram", 1, "east"], ["foot", 16, "east"]] },
+    { name: "Stone throwers", text: "Heavy engines break the south wall from afar while ladders go up in the east. Riders stop them.", bands: [["thrower", 3, "south"], ["foot", 46, "south"], ["bow", 20, "south"], ["ladder", 26, "east", 0]] },
+    { name: "The marshal", text: "Their marshal leads everybody he has against both gates. If he falls, they lose heart.", bands: [["marshal", 1, "south"], ["ram", 1, "south"], ["thrower", 2, "south"], ["foot", 52, "south"], ["bow", 20, "south"], ["ram", 1, "east"], ["foot", 32, "east"], ["horse", 14, "east"]] },
+  ];
+  var hdLords = { vale: ["Lord Aldric", "Lord Corwin"], fjord: ["Jarl Sigrun", "Jarl Hakon"], dune: ["Emir Rashid", "Emir Khalil"], jade: ["General Zhao", "General Lin"], japan: ["Lord Kagemori", "Lord Naotora"], france: ["Sire Gaucher", "Sire Enguerrand"], spain: ["Don Rodrigo", "Don Alvaro"], rome: ["Strategos Bardas", "Strategos Leon"] };
+  var hdPerks = {
+    masons: { name: "Night masons", icon: "Hammer", text: "After every wave all breaches are closed and all walls made whole, for no stone. Two more masons.", give: (s) => hdSend(s, "villager", 2, 4) },
+    sally: { name: "Riders in the yard", icon: "Horseshoe", text: "Ten riders wait by the south gate. Open it when their engines stand alone.", many: 2, give: (s) => hdSend(s, hdKind(s.them, "horse"), 10, 3) },
+    relief: { name: "A relief column", icon: "Horn", text: "A minute into the next wave twenty-six men come out of the west and fall on their flank.", many: 3, give: (s, H) => H.relief++ },
+    water: { name: "Boiling water", icon: "Drop", text: "Kettles on every manned wall and tower. Whoever stands at the foot or on a ladder is scalded.", give: () => 0 },
+    oak: { name: "Iron on the gates", icon: "ShieldPlus", text: "Gates, walls and towers bear 45% more.", give: (s, H) => { H.iron = 1.45; for (const b of s.g.towns[s.them.id]) hdHard(s, b); } },
+    mail: { name: "Better mail", icon: "Shield", text: "Every man on foot and in the saddle wears chain mail and leather.", give: (s) => hdLearn(s, "leather", "mail") },
+    points: { name: "Bodkin points", icon: "Target", text: "Bowmen and towers shoot farther, and their arrows go through mail.", give: (s) => hdLearn(s, "fletch", "bodkin", "murderholes") },
+    healers: { name: "The infirmary", icon: "Heart", text: "Wounded men inside the walls heal, even while the fight goes on.", give: () => 0 },
+    militia: { name: "Arm the town", icon: "Swords", text: "Twenty-two townspeople take up spears.", many: 2, give: (s) => hdSend(s, "spearman", 22, 3) },
+    slits: { name: "Arrow galleries", icon: "BowArrow", text: "Every tower shoots four arrows instead of one.", give: (s) => { for (const b of s.g.towns[s.them.id]) b.kind === "tower" && !b.upgrade && (b.upgrade = "arrows"); s.g.version++; } },
+    own: { name: "", icon: "Crown", text: "", many: 2, give: (s) => { const [k, n] = hdOwn[s.them.faction]; hdSend(s, k, n, te[k].range > 2 ? 1 : 3); } },
+  };
+  var hdOwn = {
+    vale: ["yeoman", 14, "Yeomen of the vale", "Fourteen longbows, the best of eight villages."], fjord: ["berserker", 10, "Bearshirts", "Ten berserkers for the breach."], dune: ["windbow", 9, "Riders of the wind", "Nine mounted archers. They shoot while they ride."], jade: ["repeater", 14, "Repeating crossbows", "Fourteen men who never seem to load."],
+    japan: ["samurai", 10, "House samurai", "Ten samurai with naginatas hold a gate by themselves."], france: ["gendarme", 8, "Gendarmes", "Eight heavy lances. Their first charge breaks a company."], spain: ["conquistador", 8, "Mounted guns", "Eight riders with handguns. No mail stops them."], rome: ["legionary", 12, "The old legion", "Twelve heavy shields, made to stand in a breach."],
+  };
+  function hdName(key, realm) { return key === "own" ? hdOwn[realm][2] : hdPerks[key].name; }
+  function hdText(key, realm) { return key === "own" ? hdOwn[realm][3] : hdPerks[key].text; }
+  var hdHas = (H, key) => (H.perks[key] || 0) > 0;
+  function hdLearn(s, ...keys) { for (const k of keys) s.them.tech.includes(k) || s.them.tech.push(k); rsChanged(s.g, s.them), s.g.version++;
+    for (const b of s.g.towns[s.them.id]) b.iron = 0, hdHard(s, b); // a new skill sets walls back to their usual strength
+  }
+  function hdHard(s, b) { const k = s.g.trial.hold.iron; k && !b.iron && ["wall", "gate", "tower"].includes(b.kind) && (b.iron = 1, b.hp *= k, b.max *= k); }
+  function hdKind(t, role, i = 0) {
+    const roster = [...Ht[t.faction].roster], pick = role === "horse" ? roster.filter((k) => te[k].role === "Cavalry" && te[k].range < 2 && !te[k].large) : role === "bow" ? roster.filter((k) => gwRole(k) === "bow") : roster.filter((k) => ["foot", "spear", "shock"].includes(gwRole(k)) && te[k].damage > 0);
+    return pick.length ? pick[i % pick.length] : role === "horse" ? "lancer" : role === "bow" ? "archer" : "spearman";
+  }
+  function hdSend(s, kind, n, group, p = { x: s.C.x + 1, z: s.C.z + 0.4 }) {
+    const { g } = s, ids = [];
+    for (let i = 0; i < n; i++) { const u = g.spawn(s.them, kind, p.x + (i % 6 - 2.5) * 0.8, p.z + Math.floor(i / 6) * 0.8); if (!u) break; ids.push(u.id), kind === "villager" ? s.masons.push(u.id) : hdStay(g, u); }
+    s.fresh.push({ ids, group }); return ids;
+  }
+  function hdStay(g, u) { g.command(u, "guard", { x: u.x, z: u.z }), u.manual = true; }
+
+  function hdField(o = {}) {
+    const s = ngField({ town: o.realm, army: o.foe, map: o.map, seed: o.seed, day: o.day, hold: true }), { g, C, TW, TD, them } = s, T = g.trial, r = ngRot;
+    Object.assign(s, { masons: [], fresh: [], bands: [], guard: [], watch: [], foot: [], away: [], gone: 0 });
+    const piece = (b) => ({ id: b.id, kind: b.kind, x: b.x, z: b.z, rot: b.rot }), forts = s.homes.filter((b) => ["wall", "tower", "gate"].includes(b.kind));
+    s.pieces = forts.map((b) => ({ ...piece(b), side: Math.abs(b.z - C.z - TD) < 1.6 ? "south" : Math.abs(b.x - C.x - TW) < 1.6 ? "east" : "" }));
+    const H = T.hold = { n: 0, phase: "calm", until: g.time + 40, since: 0, perks: {}, offer: null, picks: 0, host: o.host || 1, seed: (o.dice ?? 11) >>> 0, slain: 0, last: 0, relief: 0, lord: "", endless: false, iron: 0 };
+    Object.assign(them.res, { food: 0, wood: 420, gold: 120, stone: 420 });
+    Object.assign(T, { update: hdTide, home: ["Keep", "Castle", "Back to the keep \xB7 H"], place: "in the town", idle: () => [Ht[them.faction].short + " holds", '<div class="readout">' + g.armies[0].length + " men</div>", "The keep must not fall"] });
+    const bow = [0, 1, 2].map((i) => hdKind(them, "bow", i)).sort((a, b) => te[a].range - te[b].range);
+    for (const p of s.pieces) if (p.side) for (let i = 0; i < (p.kind === "tower" ? 2 : 1); i++) {
+      if (p.kind === "wall" && (p.side === "east" ? Math.round(p.z) % 5 : Math.round(p.x) % 3)) continue;
+      const b = g.get(p.id), u = g.spawn(them, bow[(i + p.id) % bow.length], p.x, p.z); if (u) Wf(g, b, u, [b.id]), u.order = "posted", u.angle = u.front = p.side === "east" ? Math.PI / 2 : 0, u.manual = true, s.watch.push(u);
+    }
+    const block = (list, kind, cx, cz, cols, rows, turn) => { for (let i = 0; i < cols * rows; i++) { const u = g.spawn(them, kind, C.x + cx + (i % cols - (cols - 1) / 2) * 0.86, C.z + cz + (Math.floor(i / cols) - (rows - 1) / 2) * 0.86); u && (hdStay(g, u), u.angle = u.front = turn, list.push(u)); } };
+    block(s.foot, hdKind(them, "foot", 0), 0.5, 5.6, 9, 2, 0), block(s.foot, hdKind(them, "foot", 1), 13.6, 0.4, 2, 6, Math.PI / 2), block(s.guard, hdKind(them, "foot", 2), -6, 0.2, 7, 2, 0), block(s.guard, hdKind(them, "horse"), 7.4, 0.2, 5, 1, 0);
+    for (let i = 0; i < 6; i++) { const u = g.spawn(them, "villager", C.x - 9 + i * 0.9, C.z + 5.4); u && s.masons.push(u.id); }
+    hdMuster(s, 1), g.refresh(), g.sight(), g.events = [], g.logs = [], T.men = g.armies[0].length, T.foes = 0;
+    return s;
+  }
+
+  function hdTide(g) {
+    if (g.ticks % 10 || g.winner !== null) return;
+    const T = g.trial, s = T.siege, H = T.hold, { C, TD } = s, keep = g.get(T.tower), men = g.armies[0];
+    if (!keep) return T.end = `The keep fell in wave ${H.n}.`, g.winner = 1, void g.event("defeat", { x: C.x, z: C.z });
+    if (!men.some((u) => u.hp > 0)) return T.end = `Nobody was left to hold the walls in wave ${H.n}.`, g.winner = 1, void g.event("defeat", keep);
+    const inside = (u) => Math.abs(u.x - C.x) < s.TW && Math.abs(u.z - C.z) < TD;
+    const calm = H.phase !== "fight";
+    if (calm || hdHas(H, "healers")) for (const u of men) u.hp < u.max && (u.post || inside(u)) && (u.hp = Math.min(u.max, u.hp + (calm ? 0.022 * u.max : 0) + (hdHas(H, "healers") ? 1.6 : 0)));
+    hdMend(s, H);
+    if (H.phase === "calm") return void ((g.time >= H.until || s.bands.some((c) => c.ids.some((id) => { const u = g.get(id); return !u || u.hp < u.max; }))) && hdCall(g));
+    if (H.phase !== "fight") return;
+    const all = s.bands.flatMap((c) => c.ids).map((id) => g.get(id)).filter((u) => u && u.hp > 0), fit = all.filter((u) => te[u.kind].role !== "Siege" && !u.post);
+    if (hdHas(H, "water")) hdPour(s, all);
+    const lord = H.lord && g.get(H.lordId); lord && (lord.xp = 0); // a new rank would set his health back to an ordinary man's
+    if (H.lord && !lord) H.heart = 0.45, g.log(H.lord + " has fallen. Their courage goes with the banner.", "Flag"), g.event("horn", keep), H.lord = "";
+    if (H.relief && H.eased !== H.n && g.time - H.since > 60) H.relief--, H.eased = H.n, hdRelief(s);
+    if (fit.length <= Math.max(1, H.men * (H.heart || 0.1))) return hdWon(s, H, all);
+    if (g.ticks % 20 === 0) for (const c of s.bands) hdDrive(s, H, c);
+  }
+  function hdCall(g) {
+    const T = g.trial, s = T.siege, H = T.hold; if (H.phase !== "calm") return;
+    H.phase = "fight", H.n++, H.since = g.time, H.heart = 0;
+    const all = s.bands.flatMap((c) => c.ids).filter((id) => g.get(id)); H.men = all.filter((id) => te[g.get(id).kind].role !== "Siege" && !g.get(id).post).length, T.foes = all.length;
+    const lead = s.bands.find((c) => c.role === "marshal"); H.lord = lead ? H.next : "", H.lordId = lead?.ids[0] || 0;
+    for (const c of s.bands) hdDrive(s, H, c);
+    g.log(`Wave ${H.n}. ${hdWave(H.n).name}.`, "Swords", s.C.x, s.C.z + s.TD + 8), g.event("horn", { x: s.C.x, z: s.C.z + s.TD + 8 });
+  }
+  function hdWave(n) { const w = hdPlan[(n - 1) % hdPlan.length], k = n <= hdNight ? 1 : 1 + 0.25 * (n - hdNight); return { ...w, k }; }
+  function hdMuster(s, n) {
+    const { g, C, us } = s, H = g.trial.hold, w = hdWave(n), B = C.z + s.base, row = { south: 0, east: 0 }; s.bands = [];
+    if (w.bands.some((b) => b[0] === "marshal")) { const l = hdLords[us.faction]; H.next = l[Math.floor(n / hdPlan.length - 1) % l.length]; }
+    const crew = [];
+    for (const [role, many, side, k = 0] of w.bands) {
+      const machine = ["ram", "belfry", "thrower"].includes(role), count = role === "marshal" ? 1 : Math.max(1, Math.round(many * (machine ? 1 + (w.k - 1) * 0.6 : w.k * H.host))), ids = [], i = row[side]++;
+      const kind = role === "ram" ? "ram" : role === "belfry" ? "siegeTower" : role === "thrower" ? "onager" : role === "marshal" ? "marshal" : hdKind(us, role === "ladder" ? "foot" : role, n + i);
+      const at = side === "south" ? { x: C.x + [-12, 0.5, 12, -6, 7][i % 5], z: B + (i > 2 ? 4.4 : 0.2) } : { x: C.x + 19.5, z: B + 1 + i * 4.2 }, from = side === "south" ? { x: at.x * 0.7 + C.x * 0.3, z: B + 19 } : { x: C.x + 18, z: B + 17 };
+      for (let j = 0; j < count; j++) { const u = g.spawn(us, kind, from.x + (j % 7 - 3) * 0.86, from.z + Math.floor(j / 7) * 0.86); if (!u) continue; u.manual = true, (role === "marshal" || role === "thrower") && (u.max *= 3, u.hp = u.max), role === "belfry" && crew.push(...hdCrew(s, u, n, side)), ids.push(u.id); }
+      s.bands.push({ role, side, k, ids, at }), hdGo(g, ids.map((id) => g.get(id)), at, "move");
+    }
+    s.bands.push(...crew);
+  }
+  function hdCrew(s, h, n, side) {
+    const { g, us } = s, ids = [];
+    for (let i = 0; i < 6; i++) { const u = g.spawn(us, hdKind(us, i < 4 ? "bow" : "foot", n), h.x + Math.cos(i * 1.05), h.z + Math.sin(i * 1.05)); u && (sbBoard(g, u, h), u.manual = true, ids.push(u.id)); }
+    return ids.length ? [{ role: "crew", side, k: 0, ids, at: { x: h.x, z: h.z } }] : [];
+  }
+  function hdGo(g, men, p, how = "march") { men.length > 1 ? g.formation(men, p, how, true, { shape: "block" }) : men[0] && g.command(men[0], how, p); }
+  function hdDrive(s, H, c) {
+    const { g, C, TW, TD } = s, live = c.ids.map((id) => g.get(id)).filter((u) => u && u.hp > 0), men = live.filter((u) => !u.post); c.ids = live.map((u) => u.id); if (!men.length) return;
+    const keep = g.get(g.trial.tower), mine = s.pieces.filter((p) => p.side === c.side), up = (p) => { const b = g.get(p.id); return b?.done ? b : null; }, m = Mi(men), near = (a, b) => $(a, m) - $(b, m), t = g.time - H.since;
+    const hole = s.pieces.filter((p) => p.side && !up(p)).sort((a, b) => (a.side !== c.side) - (b.side !== c.side) || near(a, b))[0], gate = mine.filter((p) => p.kind === "gate").map(up).find(Boolean), towers = mine.filter((p) => p.kind === "tower" && up(p)).sort((a, b) => a.x - b.x || a.z - b.z);
+    const at = (list, b) => { for (const u of list) u.climb && !u.climb.out && u.climb.fort === b.id || u.order === "attack" && u.target === b.id || g.command(u, "attack", b); };
+    if (c.role === "ram") return at(men, gate || (hole ? keep : up(mine.filter(up).sort(near)[0] || {}) || keep));
+    if (c.role === "belfry") return men.forEach((u, i) => {
+      const inner = towers.map(up).sort((a, b) => Math.abs(a.x - C.x) + Math.abs(a.z - C.z) - Math.abs(b.x - C.x) - Math.abs(b.z - C.z)), b = inner[i % Math.max(1, inner.length)]; if (!b) return at([u], gate || keep);
+      const out = b.size / 2 + 1.5, p = c.side === "south" ? { x: b.x, z: b.z + out } : { x: b.x + out, z: b.z }, there = $(u, p) < 0.7 ** 2;
+      if (there && !g.get(c.dock)) c.dock = b.id; if (there || t > 50) at([u], b); else if (u.order !== "move" || !u.destination || $(u.destination, p) > 1) g.command(u, "move", p);
+    });
+    if (c.role === "thrower") {
+      const wall = mine.filter((p) => p.kind === "wall" && up(p) && Math.abs(p.x - C.x) < 7).sort((a, b) => Math.abs(a.x - C.x - 3) - Math.abs(b.x - C.x - 3)), gone = mine.filter((p) => !up(p)).length;
+      return men.forEach((u, i) => { const now = g.get(u.target); u.order === "attack" && now?.type === "building" && now.hp > 0 || at([u], gone < 6 && wall.length ? up(wall[(i * 3) % wall.length]) : up(towers[i % Math.max(1, towers.length)] || {}) || gate || keep); });
+    }
+    if (c.role === "marshal" && !c.rode) {
+      const van = s.bands.filter((b) => b.side === c.side && b.role === "foot").flatMap((b) => b.ids).map((id) => g.get(id)).filter((u) => u && u.hp > 0), inn = van.filter((u) => !u.climb && Math.abs(u.x - C.x) < TW && u.z < C.z + TD - 1).length;
+      if (hole && (inn > 9 || van.length < 10) || t > 150) c.rode = true; else return void ($(m, c.at) > 9 && hdGo(g, men, c.at, "move"));
+    }
+    if (!hole || c.role === "ladder" && men.some((u) => u.climb)) {
+      const dock = g.get(s.bands.find((b) => b.role === "belfry" && b.side === c.side && b.ids.length)?.dock); if (dock && c.role === "foot") return at(men, dock);
+      if ((c.role === "ladder" || t > 80 && !["bow", "marshal"].includes(c.role)) && towers.length) return at(men, up(towers[c.k % towers.length]));
+      if (c.role === "bow") { const b = towers.map(up).sort(near)[0] || gate; return b ? at(men, b) : 0; }
+      const stage = c.side === "south" ? { x: c.at.x * 0.6 + C.x * 0.4, z: C.z + TD + (c.role === "marshal" ? 12 : 9.5) } : { x: C.x + TW + 5.4, z: C.z + 8 }; if ($(m, stage) > 9 && !(c.stage > g.time)) c.stage = g.time + 8, hdGo(g, men, stage); return;
+    }
+    const door = men.filter((u) => !u.focus && !u.climb && Vt(u, keep) < 5), rest = men.filter((u) => !door.includes(u) && !u.focus && !u.climb && (u.order !== "march" && u.order !== "attack" || $(u, u.destination || u) < 4));
+    at(door, keep), (c.next || 0) > g.time || !rest.length || (c.next = g.time + 5, hdGo(g, rest, { x: keep.x, z: keep.z }));
+  }
+  function hdPour(s, all) {
+    const { g } = s, walls = s.pieces.filter((p) => p.side).map((p) => g.get(p.id)).filter((b) => b && b.done && b.seats.length);
+    for (const u of all) { const wet = u.climb ? u.climb.rise < 1 && !u.climb.wait : walls.some((b) => Math.abs(u.x - b.x) < b.size / 2 + 1 && Math.abs(u.z - b.z) < b.size / 2 + 1); wet && g.hurt(u, te[u.kind].role === "Siege" ? 1.5 : u.climb ? 7 : 4, s.them.id, null); }
+  }
+  function hdRelief(s) {
+    const { g, C, them } = s, p = { x: C.x - s.TW - 5, z: C.z + s.TD + 9 }, a = hdSend(s, hdKind(them, "foot", 0), 18, 3, p), b = hdSend(s, hdKind(them, "horse"), 8, 3, p);
+    hdGo(g, [...a, ...b].map((id) => g.get(id)).filter(Boolean), { x: C.x + 1, z: C.z + s.TD + 7 }), g.log("The relief column is here, from the west!", "Flag", p.x, p.z), g.event("horn", p);
+  }
+  function hdWon(s, H, all) {
+    const { g, C, them } = s, T = g.trial;
+    for (const u of all) te[u.kind].role === "Siege" ? g.hurt(u, u.hp + 1, them.id, null) : (u.climb && $o(g, u), g.command(u, "move", { x: C.x, z: C.z + s.base + 20 }), s.away.push(u.id)); s.gone = g.time + 26;
+    H.phase = "calm", H.until = g.time + hdCalm, H.slain += T.foes, H.last = g.time - H.since, H.lord = "", them.res.stone += 90, them.res.wood += 70;
+    if (hdHas(H, "masons")) hdWhole(s);
+    const n = Math.min(24, 6 + 2 * H.n + Math.round(0.2 * Math.max(0, T.men - g.armies[0].length))), bows = Math.round(n * 0.4); hdSend(s, hdKind(them, "foot", H.n), n - bows, 2), hdSend(s, hdKind(them, "bow", H.n), bows, 1), H.came = n; const hands = s.masons.filter((id) => g.get(id)).length; hands < 6 && hdSend(s, "villager", Math.min(2, 6 - hands), 4);
+    g.log(`Wave ${H.n} is beaten. ${n} men come in through the postern.`, "Flag", C.x, C.z), g.event("complete", { x: C.x, z: C.z }, "", 0), g.event("horn", { x: C.x, z: C.z });
+    hdMuster(s, H.n + 1);
+    if (H.n === hdNight && !H.endless) return void (H.phase = "dawn");
+    hdDraw(s, H);
+  }
+  function hdOn(g) { const H = g.trial.hold; H.phase === "dawn" && (H.endless = true, H.dawned = false, H.phase = "calm", H.until = g.time + hdCalm - 2, hdDraw(g.trial.siege, H)); }
+  function hdDraw(s, H) {
+    const pool = Object.keys(hdPerks).filter((k) => (H.perks[k] || 0) < (hdPerks[k].many || 1)), out = [];
+    while (out.length < 3 && pool.length) H.seed = Math.imul(H.seed, 1664525) + 1013904223 >>> 0, out.push(pool.splice((H.seed >>> 8) % pool.length, 1)[0]);
+    H.offer = out.length ? out : null;
+  }
+  function hdPick(g, key) {
+    const s = g.trial.siege, H = g.trial.hold; if (!H.offer?.includes(key)) return false;
+    H.perks[key] = (H.perks[key] || 0) + 1, H.offer = null, H.picks++, hdPerks[key].give(s, H), key === "masons" && hdWhole(s);
+    return g.log(hdName(key, s.them.faction) + ".", hdPerks[key].icon), g.event("complete", { x: s.C.x, z: s.C.z }, "", 0), true;
+  }
+
+  var hdCost = { wall: 9, gate: 20, tower: 45 };
+  function hdRaise(s, p, done) { const { g, them } = s, b = g.structure(them, p.kind, p.x, p.z, p.rot, done); return b.age = 3, p.id = b.id, hdHard(s, b), hdHas(g.trial.hold, "slits") && b.kind === "tower" && (b.upgrade = "arrows"), b; }
+  function hdFree(g, p) { const r = Me[p.kind].size / 2 + 0.35; let busy = false; return g.nearby(p, r + 1.2, (e) => { e.type === "unit" && Math.abs(e.x - p.x) < r && Math.abs(e.z - p.z) < r && (busy = true); }), !busy; }
+  function hdWhole(s) { const { g } = s; for (const p of s.pieces) { const b = g.get(p.id); b ? (b.done || (b.done = true, b.progress = 1), b.hp = b.max) : hdRoom(s, p) && hdRaise(s, p, true); } g.version++; }
+  function hdRoom(s, p) {
+    if (hdFree(s.g, p)) return true;
+    const r = Me[p.kind].size / 2 + 0.6, dx = s.C.x - p.x, dz = s.C.z - p.z, east = Math.abs(dx) - s.TW > Math.abs(dz) - s.TD, back = r + 1.4;
+    for (const u of s.g.armies[0]) if (u.hp > 0 && !u.post && !u.focus && Math.abs(u.x - p.x) < r && Math.abs(u.z - p.z) < r && u.order !== "move") { const q = east ? { x: p.x + Math.sign(dx) * back, z: u.z } : { x: u.x, z: p.z + Math.sign(dz) * back }; s.g.command(u, "move", q), u.manual = true; }
+    return false;
+  }
+  function hdMend(s, H) {
+    const { g, them } = s; if (s.away.length && (g.time > s.gone || s.away.every((id) => !g.get(id)))) { for (const id of s.away) { const u = g.get(id); u && (u.hp = 0, g.objects.delete(id), g.dirty = true); } s.away = []; }
+    if (g.ticks % 20) return;
+    const rest = s.rest ??= new Map(); for (const id of s.masons) { const u = g.get(id); if (!u?.manual || u.order !== "idle") rest.delete(id); else if (!rest.has(id)) rest.set(id, g.time); else if (g.time - rest.get(id) > 5) u.manual = false, rest.delete(id); }
+    const calm = H.phase !== "fight"; if (calm && hdHas(H, "masons")) for (const p of s.pieces) g.get(p.id) || hdRoom(s, p) && hdRaise(s, p, true);
+    const idle = s.masons.map((id) => g.get(id)).filter((u) => u && u.hp > 0 && !u.manual), foes = g.armies[s.us.id].filter((u) => u.hp > 0), close = (p, r) => foes.some((u) => $(u, p) < r * r);
+    const within = foes.some((u) => !u.climb && Math.abs(u.x - s.C.x) < s.TW - 0.6 && Math.abs(u.z - s.C.z) < s.TD - 0.6), den = { x: s.C.x - s.TW + 3, z: s.C.z - s.TD + 2 };
+    g.trial.wave = within ? 3 : 0; // 03zq-shade.js: whoever is hidden shows through the roofs once they are in the streets
+    if (within) return idle.forEach((u) => $(u, den) > 9 && u.order !== "move" && g.command(u, "move", den, false)); // the enemy is in the streets: into the far corner
+    const free = idle.filter((u) => u.order === "idle"); if (!free.length) return;
+    if (calm) for (const p of s.pieces) if (!g.get(p.id) && them.res.stone >= hdCost[p.kind] && !close(p, 6) && hdRoom(s, p)) { them.res.stone -= hdCost[p.kind], hdRaise(s, p, false); break; }
+    const work = s.pieces.map((p) => g.get(p.id)).filter((b) => b && (!b.done || b.hp < b.max * 0.92) && !close(b, 5.5)), taken = (b) => s.masons.reduce((n, id) => n + (g.get(id)?.target === b.id ? 1 : 0), 0);
+    for (const u of free) { const b = work.sort((x, y) => x.done - y.done || taken(x) - taken(y) || x.hp / x.max - y.hp / y.max)[0]; b && g.command(u, b.done ? "repair" : "build", b, false); }
+  }
+  function hdSiege(app, o = {}) {
+    const s = hdField(o), { g, C, TD } = s, ids = (list) => list.map((u) => u.id);
+    app.loadGame({ groups: { 1: ids(s.watch), 2: ids(s.foot), 3: ids(s.guard), 4: [...s.masons] }, speed: 1, view: { x: C.x, z: C.z + TD - 2, pitch: 0.765, span: 25, angle: 0.53 } }, g), app.autosaveAt = 1 / 0, app.paused = true, app.selected = [];
+    g.ticks = Math.round(ngDusk / 0.1), g.trial.hold.until = g.time + 40; // as in ngSiege(): only now
+    return s;
+  }
+  typeof document === "undefined" || gwOn("holdtown", {
+    install(app) { const h = typeof location !== "undefined" ? location.hash : ""; if (/holdtown/.test(h)) setTimeout(() => { hdSiege(app, { day: /-day/.test(h) }), app.paused = false; }, 60); },
   });
 
   var Gm = [["path", { d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" }]];
@@ -70240,7 +70705,7 @@ function yb(i,e){let w=roadW;try{roadUse(roadWidth(e));return roadChart(i,e)}fin
           return $e("resource:" + l, Ir(l, 31) + `<span><strong>${RA(t.res[l])}</strong><small class="${A > 0 ? "mint" : A < 0 ? "foodLoss" : ""}">${A || p ? (A > 0 ? "+" : "") + A + "/m" : Kl[l]}</small></span>`, l === "food" ? `Food \xB7 ${h} gathering|${Math.round(t.income.food)}/min received, ${p}/min upkeep. Villagers use ${u.length * za}/min and troops use ${p - u.length * za}/min. Select food gatherers.` : Kl[l] + " \xB7 " + h + " gathering|Select workers gathering " + l + ". Income shows the last 30 seconds as a per-minute rate.", "stat");
         }) + $e("villagers", Ir("pop", 31) + `<span><strong>${Math.ceil(t.pop)}<b class="popMax"> / ${t.cap}</b></strong><small>Population</small></span>`, `Population \xB7 ${t.reserved} queued|${u.length} villagers and ${e.armies[0].length} soldiers. Two villagers share a slot. Siege and elephants need two each. Ceiling ${t.limit}, including ${t.roadHousing??t.limit-co} from towns. Select all villagers.`, "stat"));
       }
-      let r = e.trial ? Math.ceil((e.trial.ends ?? L0) - e.time) : e.time, o = Go(r) + n.paused + n.speed + n.muted;
+      let r = e.trial && !e.trial.hold ? Math.ceil((e.trial.ends ?? L0) - e.time) : e.time - (e.trial?.from || 0), o = Go(r) + n.paused + n.speed + n.muted;
       if (o !== this.lastClock && (Yi("clock", `<div id="time">${De("Clock3", 16)}${Go(r)}</div><span class="divider"></span>` + En("pause", n.paused ? "Play" : "Pause", n.paused ? "Resume \xB7 Space" : "Pause \xB7 Space", 18) + $e("speed", n.speed + "\xD7", "Game speed|Cycle through 1\xD7, 2\xD7, 4\xD7 and \xBD\xD7.", "ico") + '<span class="divider"></span>' + En("sound", n.muted ? "VolumeX" : "Volume2", n.muted ? "Turn sound on" : "Mute sound") + En("menu", "Menu", e.trial ? "Trial menu \xB7 Esc" : "Game menu \xB7 Esc|Save, load, try Hold the Ford or start a new skirmish.", 21)), this.lastClock = o), Bt("pauseflag").hidden = !n.paused || !!this.modal, Bt("pauseflag").hidden || Yi("pauseflag", De("Pause", 18) + "<strong>Paused</strong>" + $e("pause", "Resume", "Resume \xB7 Space", "prime")), e.trial) {
         this.selection(), this.message(), this.minimap();
         return;
@@ -72220,6 +72685,7 @@ p.frWarn{padding:9px 12px;margin:0 0 12px;border:1px solid #ff9b8255;border-radi
     let best = "", near = 26;
     const far = (p) => Math.hypot(p.x - x, p.z - z);
     for (const s of g.sites) { const d = far(s); d < near && (near = d, best = (d < 9 ? "at " : "near ") + s.name); }
+    if (g.trial?.siege) return g.trial.place; // the realms' own Halls are not on this field
     for (const t of g.teams) if (!t.out) { const d = far(t.home) - 4; d < near && (near = d, best = t.id === 0 ? (d < 9 ? "at our Hall" : "near our Hall") : "near the " + Ht[t.faction].short + " Hall"); }
     if (g.camps) for (const s of g.camps) { const d = far(s) + 3; d < near && (near = d, best = "near " + rdName(s)); }
     if (best || g.trial) return best || g.trial.place || "at the ford";
@@ -73208,12 +73674,123 @@ body.wkOn #epoch{margin-top:var(--wkH,0px)}
       document.head.append(css);
       app.hud.fordHUD = function () { this.g.trial.siege ? ngPanels(this) : was.call(this); };
     },
-    dialog(hud, name, el) { return name === "end" && !!hud.g.trial?.siege && frPage(hud.app, "ford", el); },
+    dialog(hud, name, el) { return name === "end" && !!hud.g.trial?.siege && !hud.g.trial.hold && frPage(hud.app, "ford", el); },
     act(app, name) {
       const T = app.game.trial, s = T?.siege; if (!s) return;
-      if (name === "home") { const b = app.view.view; return app.cancel(), Object.assign(b, { x: s.C.x, z: s.C.z + s.TD + 9, span: 21.4, angle: 0.53, pitch: 0.765 }), app.view.syncCamera(), true; }
+      if (name === "home") { const b = app.view.view; return app.cancel(), Object.assign(b, { x: s.C.x, z: s.C.z + (T.hold ? 3 : s.TD + 9), span: T.hold ? 27 : 21.4, angle: 0.53, pitch: 0.765 }), app.view.syncCamera(), true; }
       if (name === "ngKeep") { const k = app.game.get(T.tower); return k && app.view.focus(k), true; }
     },
+  });
+
+  var hdWar = { realm: "vale", foe: "france", day: false, host: 1 }, hdBest = () => j0("hold") || { n: 0 };
+  bb.Drop = [["path", { d: "M12 3c3.6 4.3 6 7.7 6 11a6 6 0 0 1-12 0c0-3.3 2.4-6.7 6-11z" }], ["path", { d: "M9 14.5a3 3 0 0 0 3 3" }]];
+  bb.Horn = [["path", { d: "M3 6c0 8 5 13 12 13h6v-7h-5c-4 0-7-2-7-6z" }], ["path", { d: "M3 6h6" }], ["path", { d: "M17 12v7" }]];
+  bb.Horseshoe = [["path", { d: "M5 4v7a7 7 0 0 0 14 0V4h-3.5v7a3.5 3.5 0 0 1-7 0V4z" }], ["path", { d: "M6.7 8.5v.01M17.3 8.5v.01M8.4 15.4v.01M15.6 15.4v.01" }]];
+  {
+    const list = Object.entries(frFields), at = list.findIndex(([k]) => k === "night") + 1;
+    for (const [k] of list) delete frFields[k];
+    list.splice(at, 0, ["hold", { name: "Siege Survival", tag: "Hold the town, wave after wave", art: "fordArt nightArt holdArt", act: "startHold", text: "Now the town is yours. Five waves until dawn, and a perk to choose after each. The keep must not fall.", brief: [["1", "The walls", "Bowmen on walls and towers. They shoot by themselves."], ["2", "The gates", "Two companies on foot, behind the south and the east gate."], ["3", "Reserve", "Men and riders. Send them where the wall breaks."], ["4", "Masons", "They mend by themselves, and close breaches between the waves."]] }]);
+    for (const [k, f] of list) frFields[k] = f;
+  }
+  var hdHosts = [[0.75, "Modest"], [1, "Strong"], [1.3, "Vast"]];
+  function hdChoice() {
+    const row = (what, name) => `<div role="group" aria-label="${name}"><small>${name}</small>${Tt(Object.keys(Ht), (k) => `<button data-act="hdSet:${what}:${k}" aria-pressed="${hdWar[what] === k}" aria-label="${Ht[k].name}" data-tip="${Ht[k].name}|${what === "realm" ? hdOwn[k][2] + ": " + hdOwn[k][3] : frRealms[k]}">${nr(k)}</button>`)}<b>${Ht[hdWar[what]].name}</b></div>`;
+    const pick = (name, list) => `<div role="group" aria-label="${name}"><small>${name}</small>${Tt(list, ([act, n, on]) => `<button data-act="hdSet:${act}" class="ngHour" aria-pressed="${on}">${n}</button>`)}</div>`;
+    return `<div class="ngPick">${row("realm", "Your town")}${row("foe", "Their army")}${pick("Their host", hdHosts.map(([k, n], i) => ["host:" + i, n, hdWar.host === k]))}${pick("The hour", [["hour:night", "Night", !hdWar.day], ["hour:day", "Day", hdWar.day]])}</div>`;
+  }
+  function hdEnter(app) {
+    const scene = app.game.frScene, war = !app.game.trial && app.game.winner === null;
+    war && app.saveGame("auto");
+    frGo(app, "To the walls", () => {
+      app.game.trial || (app.stowed = { game: app.game, view: { ...app.view.view }, groups: app.groups, speed: app.speed, selected: app.selected, company: app.company, tactics: app.tactics, shape: app.shape, acc: app.acc });
+      hdSiege(app, { ...hdWar, dice: Math.floor(Math.random() * 4294967296) }), scene && (app.stowed = null), app.audio.play("horn"), app.hud.notice("The first wave gathers below the south wall. Press Space to begin.", "Flag");
+    });
+  }
+  Object.assign(frActs, {
+    startHold: (app) => hdEnter(app),
+    hdSet(app, what, value) { what === "hour" ? hdWar.day = value === "day" : what === "host" ? hdWar.host = hdHosts[+value]?.[0] || 1 : (what === "realm" || what === "foe") && Object.hasOwn(Ht, value) && (hdWar[what] = value), app.hud.dialog("battles", true); },
+    hdTake(app, key) { const T = app.game.trial; T?.hold && hdPick(app.game, key) && (app.hud.dialog(""), app.audio.play("horn")); },
+    hdMore(app) { app.game.trial?.hold && (hdOn(app.game), app.hud.dialog("")); },
+    hdCall(app) { app.game.trial?.hold && hdCall(app.game); },
+    hdDawn(app) { app.game.trial?.hold?.phase === "dawn" && app.hud.dialog("holdDawn"); },
+    hdOffer(app) { app.game.trial?.hold?.offer && app.hud.dialog("holdPerk"); },
+  });
+  function hdKeepBest(H, realm) { const n = H.phase === "fight" ? H.n - 1 : H.n, was = hdBest(); H.best = Math.max(was.n || 0, n), n > (was.n || 0) && Tb("hold", { n, realm }); }
+  {
+    const { battles, ford } = frPages, exit = (app) => app.stowed ? frBtn("leaveFord", "Undo2", "Return to your war") : frBtn("title", "House", "Main menu"), gap = `<span class="flex"></span>`;
+    const stats = (list) => `<div class="frStats">${Tt(list, ([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`)}</div>`;
+    frPages.battles = (app) => {
+      const p = battles(app); if (frUi.battle !== "hold") return p;
+      const live = !frUi.on && !app.game.trial, best = hdBest();
+      return { ...p, h: 740, html: p.html.replace("</article>", hdChoice() + "</article>").replace("until dawn", hdWar.day ? "until dusk" : "until dawn"), foot: `<p class="frSum"><span>${best.n ? `Your best: ${best.n} ${best.n === 1 ? "wave" : "waves"} beaten${Ht[best.realm] ? " with " + Ht[best.realm].short : ""}. ` : ""}${live ? "Your war waits. You return to it afterwards." : ""}</span></p>` + frBtn("startHold", "Flag", "Take command", "prime") };
+    };
+    frPages.ford = (app) => {
+      const g = app.game, T = g.trial, H = T?.hold; if (!H) return ford(app);
+      const over = g.winner !== null, beaten = H.phase === "fight" ? H.n - 1 : H.n;
+      return {
+        title: over ? "The keep has fallen" : "Siege Survival", sub: over ? T.end : H.phase === "fight" ? `Wave ${H.n}: ${hdWave(H.n).name}.` : `Next: ${hdWave(H.n + 1).name}.`, crest: nr(T.siege.them.faction), w: 800,
+        html: over ? stats([["Waves beaten", beaten], ["Enemies slain", g.me.totals.kills], ["Your best", Math.max(H.best || 0, beaten)]]) : frBrief(frFields.hold.brief),
+        foot: exit(app) + gap + frBtn("battles", "Swords", "Other battles") + frBtn("startHold", "RotateCcw", "Try again", over ? "prime" : "second") + (over ? "" : frBtn("close", "Play", "Back to the walls", "prime")),
+      };
+    };
+    frPages.holdPerk = (app) => {
+      const H = app.game.trial.hold, realm = app.game.trial.siege.them.faction, next = hdWave(H.n + 1);
+      return {
+        title: `Wave ${H.n} is beaten`, sub: `${H.came} men have come in through the postern. Choose one thing for the town.`, crest: nr(realm), w: 940,
+        html: `<div class="hdPerks">${Tt(H.offer || [], (k, i) => `<button data-act="hdTake:${k}" ${i ? "" : "data-first"}><i>${De(hdPerks[k].icon, 34)}</i><b>${hdName(k, realm)}</b><span>${hdText(k, realm)}</span></button>`)}</div><p class="hdNext">${De("Eye", 17)}<span><b>Next: ${next.name}.</b> ${next.text}</span></p>`,
+        foot: `<p class="frSum"><span>${Object.keys(H.perks).length ? "Chosen so far: " + Object.entries(H.perks).map(([k, n]) => hdName(k, realm) + (n > 1 ? " \xD7" + n : "")).join(", ") + "." : ""}</span></p>` + frBtn("close", "Eye", "Look at the walls first"),
+      };
+    };
+    frPages.holdDawn = (app) => {
+      const g = app.game, H = g.trial.hold, s = g.trial.siege;
+      return {
+        title: s.day ? "Dusk, and the town stands" : "Dawn, and the town stands", sub: `Five waves are broken before the walls of ${Ht[s.them.faction].short}.`, crest: nr(s.them.faction), w: 860,
+        html: stats([["Your men still standing", g.armies[0].length], ["Enemies slain", g.me.totals.kills], ["Your best", Math.max(H.best || 0, H.n)]]) + `<p class="hdNext">${De("Swords", 17)}<span>They have not gone home. From now on every wave is stronger than the one before.</span></p>`,
+        foot: exit(app) + gap + frBtn("close", "Eye", "Look at the town") + frBtn("startHold", "RotateCcw", "Another siege") + frBtn("hdMore", "Swords", "Hold on: wave " + (H.n + 1), "prime"),
+      };
+    };
+  }
+
+  function hdTell(hud) {
+    const T = hud.g.trial, H = T.hold; if (hud.modal || frUi.on || frUi.busy || hud.g.winner !== null || H.phase === "fight" || H.until - hud.g.time > hdCalm - 2) return;
+    if (H.offer && H.shown !== H.n) H.shown = H.n, hdKeepBest(H, T.siege.them.faction), hud.dialog("holdPerk");
+    else if (H.phase === "dawn" && !H.dawned) H.dawned = true, hdKeepBest(H, T.siege.them.faction), T.siege.day || ngSet(false, hud.app.view), hud.dialog("holdDawn");
+  }
+
+  var hdHorn = "Call them on|Do not wait: the next wave comes at once.";
+  function hdPanels(hud) {
+    const g = hud.g, T = g.trial, s = T.siege, H = T.hold, app = hud.app, keep = g.get(T.tower), hp = Math.max(0, Math.ceil(keep?.hp || 0)), realm = s.them.faction, fight = H.phase === "fight", next = hdWave(fight ? H.n : H.n + 1), left = s.bands.reduce((n, c) => n + c.ids.reduce((m, id) => m + (g.get(id) ? 1 : 0), 0), 0), wait = Math.max(0, H.until - g.time);
+    for (const f of s.fresh.splice(0)) app.groups[f.group] = [...(app.groups[f.group] || []), ...f.ids];
+    Yi("realm", $e("ford", nr(realm) + `<span><strong>Siege Survival</strong><small>${Ht[realm].short} against a host of ${Ht[s.us.faction].short}</small></span>` + De("ChevronDown", 16), "Orders and menu \xB7 Esc"));
+    Yi("stock", $e("ngKeep", De("Castle", 25) + `<div class="towerHP"><b>Your keep</b>${Br(hp / (keep?.max || 1))}</div><b>${hp} HP</b>`, "Your keep|Show the keep. If it falls, all is lost.", "stat") + $e("ford", De("Swords", 21) + `<span><b>${g.armies[0].length} men</b><small>${left} before the walls</small></span>`, "Battle orders", "stat") + $e("group:4", De("BrickWall", 21) + `<span><b>${Math.floor(s.them.res.stone)} stone</b><small>${Math.floor(s.them.res.wood)} wood</small></span>`, "Stores|The masons mend with them. More comes in after every wave.", "stat"));
+    Yi("mission", H.phase === "dawn" ? $e("hdDawn", De("Flag", 16) + "<span>The town stands. What now?</span>", "Go on, or leave", "councilLink") : H.offer ? $e("hdOffer", De("Crown", 16) + `<span>Choose a perk${fight ? "" : " \xB7 " + Go(wait)}</span>`, "Open the choice|The clock runs on while you look around.", "councilLink") : fight ? $e("ngKeep", De("Flag", 16) + `<span>Wave ${H.n}${H.endless || H.n > hdNight ? "" : " of " + hdNight}: ${next.name}${H.lord ? " \xB7 " + H.lord : ""}</span>`, "Show the keep", "councilLink") : $e("hdCall", De("Hourglass", 16) + `<span>Wave ${H.n + 1} in ${Go(wait)}</span>`, hdHorn, "councilLink"));
+    Bt("steward").hidden = false, Bt("steward").classList.toggle("compact", hud.compact);
+    const list = Object.entries(H.perks), open = s.pieces.filter((p) => p.side && !g.get(p.id)).length;
+    Yi("steward", $e("collapse", `<div class="headshot ${realm}"></div><span class="flex"><h3>${fight ? "Wave " + H.n : H.phase === "dawn" ? s.day ? "Dusk" : "Dawn" : "The calm"}</h3><small>${fight ? open ? open === 1 ? "A breach in the wall" : open + " breaches in the wall" : "The walls hold" : H.phase === "dawn" ? "Five waves are broken" : "Next: " + next.name}</small></span>` + De(hud.compact ? "ChevronDown" : "ChevronUp", 14), "Toggle hints", "advisor") + (hud.compact ? "" : `<div class="rule"></div><p>${fight && open ? "Send the reserve (3) into the breach: X, then a click. Riders are for their engines outside." : H.phase === "dawn" ? "Walk the walls, or go on for as long as they last." : !fight && hp < (keep?.max || 1) * 0.9 ? "The keep is hurt and nobody mends it by himself. Select the masons (4) and right-click it." : next.text}</p>` + (fight || H.offer || H.phase === "dawn" ? "" : $e("hdCall", De("Flag", 15) + "<span>Sound the horn now</span>", hdHorn, "hdHorn")) + (list.length ? `<p class="hdHave">${Tt(list, ([k, n]) => `<span data-tip="${hdName(k, realm)}|${hdText(k, realm)}">${De(hdPerks[k].icon, 17)}${n > 1 ? "<small>" + n + "</small>" : ""}</span>`)}</p>` : "")));
+    Yi("commands", Tt([["Walls", "BowArrow"], ["Gates", "Shield"], ["Reserve", "Swords"], ["Masons", "Hammer"]], ([l, icon], p) => {
+      const A = (app.groups[p + 1] || []).filter((x) => g.get(x)), on = A.length && A.every((x) => app.selected.includes(x));
+      return $e("group:" + (p + 1), De(icon, 18) + l + '<span class="count">' + A.length + "</span><kbd>" + (p + 1) + "</kbd>", "Select " + l + " \xB7 " + (p + 1), on ? "active" : "");
+    }));
+  }
+  typeof document === "undefined" || gwOn("holdmenu", {
+    install(app) {
+      const css = document.createElement("style"), was = app.hud.fordHUD;
+      css.textContent = `
+.hdPerks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.frWin .hdPerks button{display:grid;justify-items:center;align-content:start;gap:9px;padding:22px 18px 20px;min-height:212px;white-space:normal;text-align:center;border:1px solid #d3b67b44;border-radius:10px;background:#0f1b1f8c}
+.frWin .hdPerks button:is(:hover,:focus-visible){border-color:#e8c080;background:#e8c0801f}
+.hdPerks i{display:grid;place-items:center;width:62px;height:62px;border-radius:12px;color:#ffe3ab;background:#d3b67b1f;box-shadow:inset 0 0 0 1px #d3b67b55}
+.hdPerks b{font:600 19px/1.2 var(--serif);color:#fbeccb}
+.hdPerks span{font-size:13.5px;line-height:1.45;color:#ccd3c8}
+.frWin .hdNext{display:flex;gap:10px;align-items:center;margin:18px 2px 0;color:#ccd3c8;font-size:14px;line-height:1.4}
+.hdNext b{color:#fbeccb}.hdNext svg{flex:none;color:#ecc689}
+#steward .hdHorn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:8px 12px;border:1px solid #d3b67b66;border-radius:7px;color:#ffe3ab;background:#d3b67b1a;font-weight:600}
+#steward .hdHorn:hover{background:#e8c08033;border-color:#e8c080}
+.hdHave{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;color:#ffe3ab}
+.hdHave span{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;border-radius:6px;background:#d3b67b1f}`;
+      document.head.append(css), app.hud.fordHUD = function () { this.g.trial.hold ? (hdPanels(this), hdTell(this)) : was.call(this); };
+    },
+    dialog(hud, name, el) { return name === "end" && !!hud.g.trial?.hold && (hdKeepBest(hud.g.trial.hold, hud.g.trial.siege.them.faction), frPage(hud.app, "ford", el)); },
   });
 
 
