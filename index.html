@@ -57519,7 +57519,7 @@ ${ydWeather()}
         for (let i = 0; i < 3; i++) p3[i] = SL[i] + (p3[i] + N[i] * (s - a)) * w, C[i] = p3[i] - y[i] * (knArm2 + knPalm);
         knSame(p4, U), knArm(B, 1, SL, C, U, 0, R2, { strap: 1, at: p3 });
         q = knDot(N, y), N[0] -= y[0] * q, N[1] -= y[1] * q, N[2] -= y[2] * q, knUnit(N), knCross(X, N, y);
-        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i] * 2.8;
+        for (let i = 0; i < 3; i++) U[i] = X[i] * cb - y[i] * sb, C[i] += y[i] * 3 + N[i] * 2.1;
         knCross(X, U, N);
         knCross(E, y, N), knDot(E, U) < 0 && (E[0] = -E[0], E[1] = -E[1], E[2] = -E[2]), knHand(B, 1, knHt_, y, E);
       } else joins || knArm(B, 1, SL, C, U, F[40], R2, d.fall ? knLimp(d.fall.eL, d.fall.held, R2) : d.offItem === 0 && !bow ? knLoose : knFist), d.fall && knLimped(d.fall.eL, R2), knCross(X, U, N);
