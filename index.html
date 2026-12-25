@@ -5108,7 +5108,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
     });
   }
   var zs = (i) => te[i]?.role === nn, co = 240, za = 4, fo = (i, e) => Math.max(0, i - 2) * rsOf({ faction: e, age: i }).r.eat, Os = (i, e) => e * za + (i.pop - e * te.villager.pop) * Math.max(0, i.age - 2) * rsOf(i).r.eat, Ui = ["#326ee4", "#dc3e36", "#53a544", "#a643ca", "#0db9c4", "#ee822e", "#dd559a", "#efbf52"];
-  var ht = Object.fromEntries(Object.values(te).map((i) => [i.key, i.large ? 0.63 : i.role === "Siege" ? 0.54 : i.mounted ? 0.39 : 0.25])), Nt = (i) => i === "villager" ? 0.208 : Math.min(0.44, ht[i]), ho = 128 / 2 + 2, _0 = (i, e) => (i >> 1) + 1 + ((e >> 1) + 1) * ho;
+  var ht = Object.fromEntries(Object.values(te).map((i) => [i.key, i.large ? 0.63 : i.role === "Siege" ? 0.54 : i.mounted ? 0.39 : 0.25])), ntAll = {}, Nt = (i) => ntAll[i] ||= i === "villager" ? 0.208 : Math.min(0.44, ht[i]), ho = 128 / 2 + 2, _0 = (i, e) => (i >> 1) + 1 + ((e >> 1) + 1) * ho;
   function HA(i, e) {
     return i.band && i.band === e.band && (i.forming && e.forming || !(i.manual && (i.order === "march" || i.order === "attack")));
   }
@@ -5323,7 +5323,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
       return null;
     }
     steer(e, t, n, s, r, o) {
-      let { nav: a, units: f } = this, c = Nt(e.kind), d = ht[e.kind], u = 0, l = 0, right = false, follow = 9, slim = Math.max(0, this.ticks - 50), thin = e.ways.slimAt > slim, reach = d + 0.67 + s * 2.9;
+      let { nav: a, units: f } = this, c = Nt(e.kind), d = ht[e.kind], u = 0, l = 0, right = false, follow = 9, slim = Math.max(0, this.ticks - 50), thin = e.ways.slimAt > slim, through = e.ways.through > this.ticks && !te[e.kind].mounted, reach = d + 0.67 + s * 2.9;
       const work = e.kind === "villager";
       const eager = e.focus && !ou(e.kind), press = e.ways.nowAt && this.ticks - e.ways.nowAt < 30 ? 2 : o?.late || eager ? 1 : 0;
       if (!work && ptWaits(e, this.ticks, o, press)) return;
@@ -5334,7 +5334,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
           if (!b || b === e) continue;
           let w = b.px - e.px, y = b.pz - e.pz, T = w * t + y * n;
           if (T < 1e-3 || T > reach || b.post || b.climb || b.hp <= 0 || b === o) continue;
-          if ((thin || b.ways.slimAt > slim) && krPast(a, e, b, this.ticks, slim)) continue;
+          if ((thin || b.ways.slimAt > slim) && krPast(a, e, b, this.ticks, slim) || through && !(b.ways.through > this.ticks) && a.friendly(e.team, b.team) && !te[b.kind].mounted) continue;
           const sharing = work && cvHarvestPair(e, b), g = (d + ht[b.kind]) * (sharing ? .8 : !work && krMeet(e, b, this.ticks) && a.friendly(e.team, b.team) ? krT.thin : 1) + 0.038;
           if (T > g + s * 2.9) continue;
           let v = w * n - y * t;
@@ -5395,15 +5395,17 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
         let p = f[h];
         if (p.post || p.climb || p.hp <= 0) continue;
         let A = _0(p.x, p.z), m = ht[p.kind];
+        const flees = p.rout > 0, sent = p.ways.through > e.ticks, row = p.ways.line || -1;
         a[h] = Ib(p), wide[h] = m;
         for (let x = -ho; x <= ho; x += ho) for (let b = A + x - 1; b <= A + x + 1; b++) for (let w = r[b]; w !== -1; w = o[w]) {
           let y = f[w], g = p.x - y.x, T = p.z - y.z;
           const far = g * g + T * T, both = m + wide[w];
           if (far >= (both + 0.22) * (both + 0.22)) continue;
+          const slip = (flees !== y.rout > 0 || sent !== y.ways.through > e.ticks) && rkPass(e, p, y), line = row === y.ways.line;
           const past = p.ways.slimAt > slim || y.ways.slimAt > slim ? krPast(e.nav, p, y, e.ticks, slim) : 0;
-          let body = past ? past === 2 ? 0 : both * 0.45 : p.kind === "villager" ? cvCrowdBody(p, y) : krMeet(p, y, e.ticks) && e.nav.friendly(p.team, y.team) ? both * krT.thin : both, v = body + 0.22;
+          let body = past ? past === 2 ? 0 : both * 0.45 : p.kind === "villager" ? cvCrowdBody(p, y) : slip ? both * 0.6 : line ? both * (p.ways.turns > e.ticks || y.ways.turns > e.ticks ? 0.5 : 0.84) : krMeet(p, y, e.ticks) && e.nav.friendly(p.team, y.team) ? both * krT.thin : both, v = body + 0.22;
           if(far<v*v){
-            const soft=!n && (a[h]||a[w]) && e.nav.friendly(p.team,y.team) &&
+            const soft=!n && !slip && !line && (a[h]||a[w]) && e.nav.friendly(p.team,y.team) &&
               p.kind!=="villager" && y.kind!=="villager" &&
               (p.focus||y.focus||p.order==="attack"||y.order==="attack"||p.order==="idle"&&y.order==="idle")
             gaps[c>>1]=body+(soft?.2:0)
@@ -5732,8 +5734,8 @@ function sbValidate(t,objects){
     return au(kind) || (kind === "samurai" && team?.faction === "japan");
   }
   function jA(i, e) {
-    let t = Math.hypot(i.vx || 0, i.vz || 0), n = i.rxUntil>e || i.order === "hold" || i.deploy && i.atSlot || i.guard && $(i, i.guard) < 0.22;
-    if (n && t < 0.04 ? (i.steady || (i.front = i.rxUntil>e ? i.front : (i.facing ?? i.angle)), i.steady = Math.min(8, (i.steady || 0) + (i.rxUntil>e ? 2 : 1))) : i.steady = 0, !(!ou(i.kind) || i.swing && !i.swing.spent)) {
+    let t = Math.hypot(i.vx || 0, i.vz || 0), n = i.rxUntil>e || i.ways.set > e || i.order === "hold" || i.deploy && i.atSlot || i.guard && $(i, i.guard) < 0.22;
+    if (n && t < (i.ways.set > e ? 0.09 : 0.04) ? (i.steady || (i.front = i.rxUntil>e ? i.front : (i.facing ?? i.angle)), i.steady = Math.min(8, (i.steady || 0) + (i.rxUntil>e ? 2 : 1))) : i.steady = 0, !(!ou(i.kind) || i.swing && !i.swing.spent)) {
       if (n || i.soTurn?.until>e || e < i.recover || i.rxRelief?.phase==="withdraw") {
         i.momentum = 0;
         return;
@@ -5746,7 +5748,7 @@ function sbValidate(t,objects){
   }
   function QA(i, e, t, n = true) {
     let s = 1, r = t.steady ? t.front : t.angle, o = YA(t, e, r), a = o < -0.42 && !(t.rout > 0) && (t.steady || t.focus || t.order === "attack" || i.time - t.lastSwing < 1.8);
-    return Ko(e) && YA(e, t, e.runAngle) > 0.62 && (n && (e.recover = i.time + 4 * rsOf(i.teams[e.team]).r.recharge), ps(t,i) && o >= 0.42 ? (s = 0.42, n && (e.cd += 0.72, e.recoil = i.time, i.event("brace", t, "", t.team, e), moBlow(i, e, t, "brace"))) : (s = ru(i.teams[e.team]), n && (t.recoil = i.time, t.cd = Math.max(t.cd, 0.4), i.event("charge", t, "", e.team, e), moBlow(i, e, t, "charge"), rsCharged(i, e)))), a && (s *= 1.35, n && (i.event("flank", t, "", e.team, e), moBlow(i, e, t, "flank"))), n && (e.momentum = 0, e.lastSwing = i.time), s;
+    return Ko(e) && YA(e, t, e.runAngle) > 0.62 && (n && (e.recover = i.time + 4 * rsOf(i.teams[e.team]).r.recharge), ps(t,i) && o >= 0.42 ? (s = 0.42, n && (e.cd += 0.72, e.recoil = i.time, i.event("brace", t, "", t.team, e), moBlow(i, e, t, "brace"))) : t.ways?.set > i.time && o >= 0.42 ? s = 1 : (s = ru(i.teams[e.team]), n && (t.recoil = i.time, t.cd = Math.max(t.cd, 0.4), i.event("charge", t, "", e.team, e), moBlow(i, e, t, "charge"), rsCharged(i, e)))), a && (s *= 1.35, n && (i.event("flank", t, "", e.team, e), moBlow(i, e, t, "flank"))), n && (e.momentum = 0, e.lastSwing = i.time), s;
   }
   var Pb = { 2: [[45, 87], [83, 41]], 3: [[64, 90], [99, 40], [29, 40]], 4: [[34, 90], [94, 90], [94, 38], [34, 38]], 5: [[28, 89], [64, 105], [100, 89], [88, 34], [40, 34]], 6: [[22, 89], [64, 105], [106, 89], [106, 39], [64, 23], [22, 39]], 7: [[17, 88], [47, 103], [81, 103], [111, 88], [106, 39], [64, 23], [22, 39]], 8: [[17, 88], [47, 103], [81, 103], [111, 88], [111, 40], [81, 25], [47, 25], [17, 40]] }, tc = (i = 2) => Ie(Math.floor(Number(i) || 2), 2, 8), lu = (i, e) => Ie(tc(e), 2, tc(i));
   function qf(i, e) {
@@ -7520,10 +7522,11 @@ function Vs(i) {
     let f = o[0].team, c = r.shape;
     !c && !s && (o.filter((y) => te[y.kind].mounted).length >= o.length * 0.5 ? c = "wedge" : c = n === "guard" ? "line" : i.teams[f].counter === "Siege" ? "loose" : "block");
     let d = Nr(i.nav, o, a, r.victim ? "march" : n, c, r.angle, i.units, r.ranks, r.continuing), u = ++i.nextBand, l = d.slots.slice().sort((y, g) => g.depth - y.depth || Math.abs(y.side) - Math.abs(g.side));
+    i.sameAs = s && n === "march" ? ptSameAll(i, d.slots, n) : void 0;
     if (d.slots = d.slots.filter((y) => {
       let g = i.get(y.id);
-      return y.blocked || !i.command(g, n, r.victim || y, s) ? false : (r.victim && (g.destination = { x: y.x, z: y.z }), g.band = u, g.rank = l.indexOf(y), g.shape = d.shape, g.facing = d.yaw + (y.face || 0), g.tactic = r.tactic || "", g.tactic === "flank" && n === "march" && r.mark && (g.target = r.mark), r.mission && (g.mission = r.mission), g.deploy = s && n === "move" && (o.length > 1 || r.angle != null) && g.kind !== "villager", true);
-    }), !d.slots.length) return null;
+      return y.blocked || !i.command(g, n, r.victim || y, s) ? false : (r.victim && (g.destination = { x: y.x, z: y.z }), g.band = g.ways.co = u, g.rank = l.indexOf(y), g.shape = d.shape, g.facing = d.yaw + (y.face || 0), g.tactic = r.tactic || "", g.tactic === "flank" && n === "march" && r.mark && (g.target = r.mark), r.mission && (g.mission = r.mission), g.deploy = s && n === "move" && (o.length > 1 || r.angle != null) && g.kind !== "villager", true);
+    }), i.sameAs = void 0, !d.slots.length) return null;
     let h = uu(s, n, r.tactic) ? [] : Ub(i.nav, d, a, f, r.victim ? "march" : n, r.forts), p = zb(i.nav, d, h, f), A = h.at(-1)?.end || 0, m = A ? d.yaw - Math.atan2(h.at(-1).fx, h.at(-1).fz) : 0, x = Math.atan2(Math.sin(m), Math.cos(m)), b = Math.min(A, h.at(-1) ? A - h.at(-1).start : 0, Math.max(3, Math.hypot(d.span, d.half) * Math.abs(x) * 1.25)), w = { id: u, point: a, shape: d.shape, yaw: d.yaw, ranks: d.ranks, slots: d.slots, manual: s, order: n, team: f, path: h, gates: p, tactic: r.tactic || "", mission: r.mission || 0, travel: 0, length: A, turn: b, rotation: x, span: d.span, target: r.victim?.id, total: A + p.reduce((y, g) => y + g.duration, 0), queue: r.queue || [] };
     return s && (i.bands = i.bands.filter((y) => y.slots.some((g) => i.get(g.id)?.band === y.id))), i.bands.push(w), w;
   }
@@ -7630,7 +7633,7 @@ function Vs(i) {
             }
             f > c.length * 0.2 && (p *= f > c.length * 0.6 ? 0.64 : 0.81);
           }
-          if (n.order === "march" && a >= Math.max(2, c.length * 0.24) && (p *= 0.7), n.waiting || (n.travel += r * e * p), n.travel < n.total) {
+          if (n.order === "march" && a >= Math.max(2, c.length * 0.24) && (p *= 0.7), n.waiting || i.ln?.halt.has(n.id) || (n.travel += r * e * p), n.travel < n.total) {
             for (let A of n.slots) {
               let m = i.get(A.id);
               if (m?.band !== n.id || !m.destination || m.focus || m.atSlot) continue;
@@ -7645,7 +7648,10 @@ function Vs(i) {
         }
         if (n.finish || (n.finish = i.time), o > (n.assembled || 0) && (n.assembled = o, n.progressAt = i.time), n.queue.length && (d ? l.length : o === c.length || o >= c.length * 0.65 && i.time - n.finish > 1)) {
           let h = n.queue[0], p = l || c, A = h.order === "attack" && i.get(h.target);
-          if (A?.hp > 0 && i.hostile(n.team, A.team) ? i.attackGroup(p, A, h.shape, n.manual, n.tactic, n.mission) : Xf(i, p, h.point, h.order === "attack" ? "march" : h.order, n.manual, { shape: h.shape, angle: h.angle, ranks: h.ranks, queue: n.queue.slice(1), mark: h.target, tactic: n.tactic, mission: n.mission, continuing: !!d })) {
+          n.manual && (n.ask || (ptClick(i), n.ask = ptAsk(i)), i.askAs = n.ask);
+          const sent = A?.hp > 0 && i.hostile(n.team, A.team) ? i.attackGroup(p, A, h.shape, n.manual, n.tactic, n.mission) : Xf(i, p, h.point, h.order === "attack" ? "march" : h.order, n.manual, { shape: h.shape, angle: h.angle, ranks: h.ranks, queue: n.queue.slice(1), mark: h.target, tactic: n.tactic, mission: n.mission, continuing: !!d });
+          i.askAs = 0;
+          if (sent) {
             p.length < c.length && i.bands.push(n);
             continue;
           }
@@ -7833,7 +7839,7 @@ if(roadW===224||roadW===288){
       u < a && (a = u, o = f);
     }, true), o;
   }
-  var Zb = Math.PI * 2, Dn = (i, e, t) => t + (e.type === "unit" ? Math.max(0.31, ht[e.kind]) : 0.23) + (t < 2 ? Math.max(0, ht[i.kind] - 0.39) : 0);
+  var Zb = Math.PI * 2, Dn = (i, e, t) => t < 2 && rkArm(i.kind) && rkArm(e.kind) ? rkReach(t) : t + (e.type === "unit" ? Math.max(0.31, ht[e.kind]) : 0.23) + (t < 2 ? Math.max(0, ht[i.kind] - 0.39) : 0);
   function Yb(i, e, t, n) {
     let s = [], r = (e.size || 0) * 0.5, o = Math.max(Nt(n.kind) + 0.04, t - 0.105), a = Math.max(12, Math.ceil((r * 8 + Zb * o) * 2.6)), f = 2 * r + Math.PI * 0.5 * o;
     for (let c = 0; c < a; c++) {
@@ -8072,10 +8078,11 @@ if(roadW===224||roadW===288){
   }
   var td = { villager: ["tool", 0, "", "straw"], militia: ["club", 0, "buckler", "cap"], spearman: ["spear", 0, "round"], swordsman: ["sword", 1, "kite"], pikeman: ["pike", 1], guard: ["sword", 2, "tower"], halberdier: ["halberd", 2], champion: ["greatsword", 3, "kite"], axeman: ["axe", 0, "round"], raider: ["axe", 1, "axe", "fur"], mauler: ["maul", 2], vanguard: ["glaive", 3, "round"], slinger: ["sling", 0, "buckler", "cap"], archer: ["bow", 0, "", "hood"], crossbow: ["crossbow", 1], longbow: ["longbow", 1, "", "hood"], arbalest: ["arbalest", 2], skirmisher: ["javelin", 0, "round", "cap"], scout: ["saber", 0, "buckler", "cap"], rider: ["saber", 1, "round"], lancer: ["lance", 1, "kite"], knight: ["sword", 3, "kite"], cataphract: ["glaive", 3, "tower"], horsebow: ["bow", 1, "", "hood"], dragoon: ["dragoon", 2], monk: ["staff", 0, "", "cowl"], herald: ["banner", 1, "buckler", "cap"], sunlance: ["sunlance", 3, "kite"], yeoman: ["longbow", 1, "", "feather"], huscarl: ["greataxe", 3, "round"], berserker: ["greataxe", 0, "axe", "fur"], camel: ["lance", 1, "round"], windbow: ["longbow", 1, "", "turban"], ironmonk: ["maul", 3, "", "beads"], repeater: ["repeater", 2], yumi: ["yumi", 1], samurai: ["odachi", 3], sergeant: ["mace", 1, "heater"], gendarme: ["lance", 3, "heater"], rodelero: ["sword", 1, "rodela"], conquistador: ["dragoon", 2], manatarms: ["mace", 1, "heater"], zweihander: ["zweihander", 2, "", "slashed"], legionary: ["shortsword", 3, "scutum"], billman: ["bill", 2, "", "kettle"], pathfinder: ["knife", 0, "", "hood"], falconer: ["falcon", 0, "", "feather"], pavise: ["arbalest", 1, "", "kettle"], handgunner: ["handgun", 1, "", "slashed"], javelineer: ["dart", 1, "buckler", "turban"], hussar: ["saber", 2, "", "furcap"], outrider: ["recurve", 0, "", "feather"], elephant: ["goad", 1, "round", "turban"], towerElephant: ["longbow", 2], paladin: ["sacred", 3, "heater"], abbot: ["crozier", 0, "", "mitre"], marshal: ["baton", 3, "buckler"] };
   var vSh = { buckler: 1, round: 1, heater: 2, kite: 2, rodela: 2, tower: 3, scutum: 3 }, vKC = /* @__PURE__ */ new Map(), vKit = (k, v) => {
-    let y = k + "/" + v;
-    if (vKC.has(y)) return vKC.get(y);
+    let y = vKC.get(k);
+    y || vKC.set(k, y = []);
+    if (y[v]) return y[v];
     let [p, t = 0, a = ""] = td[k] ?? [], c = nT[k]?.[v - 1] || p, h = k === "spearman" && v % 2 === 1 ? "" : a === "kite" && v === 1 ? "round" : a === "round" && v === 2 ? "heater" : a === "buckler" && v === 3 ? "round" : a, g = !!h && !K4.has(c) && !_4.has(c) && c !== "falcon" && c !== "odachi", r = { armor: t, missile: Math.floor(t / 2) + (g ? vSh[h] || 0 : 0), bare: k === "spearman" && !g };
-    return vKC.set(y, r), r;
+    return y[v] = r;
   }, VR = ["Recruit", "Veteran", "Elite", "Champion"], vEl = (i) => !!te[i] && te[i].role !== "Worker" && te[i].damage > 0, vCost = (i) => Math.max(50, ai.reduce((e, t) => e + (te[i].cost[t] || 0), 0)), vNext = (i, e) => vCost(i) * [2, 5, 10][e];
   var Ja = /* @__PURE__ */ new WeakMap(), Mu = /* @__PURE__ */ new WeakSet(), id = /* @__PURE__ */ new WeakMap(), sy = /* @__PURE__ */ new Set(["wall", "gate", "keep"]), fc = (i, e) => sy.has(e.kind) || e.kind === "tower" && (e.site || i.teams[e.team]?.age >= 2) || ["hall", "abbey", "smith"].includes(e.kind) && i.teams[e.team]?.age >= 3;
   function vu(i, e) {
@@ -11975,6 +11982,7 @@ function rlEligible(u,g){
 }
 function rlHit(g,u,shot){
  if(u.type!=='unit'||u.hp<=0||u.hp>u.max*.58||u.rxReady>g.time||!shot?.from)return
+ if(g.ln?.men.has(u.id))return rkRelief(g,u,shot)
  const k=te[u.kind]
  if(!k.damage||k.role==='Worker'||k.role==='Siege'||k.large||!rlEligible(u,g))return
  const foe=g.get(shot.from)
@@ -12082,6 +12090,7 @@ function rlAct(g,u){
   if(danger)u.angle=Math.atan2(foe.x-u.x,foe.z-u.z)
   return true
  }
+ if(r.phase==='cover'&&u.ways.line&&d<.45){void(u.rxRelief=undefined);return false}
  if(r.phase==='cover'&&d<.18){
   u.angle=Math.atan2(foe.x-u.x,foe.z-u.z)
   return true
@@ -12309,7 +12318,7 @@ function rxBlast(g,shot,target){
 }
 function rxPriority(g,u,c,kind){
  if(!kind||kind.range>=2||kind.role==='Siege'||u.manual||u.raidUntil||u.tactic==='flank')return 0
- if(kind.mounted)return ps(c,g)&&YA(c,u,c.front)>.42?14:0
+ if(kind.mounted)return c.type==='unit'&&moLance(c.kind)&&$(u,c)<100?-rkT.horse:ps(c,g)&&YA(c,u,c.front)>.42?14:0
  if(au(u.kind)&&ou(c.kind)&&c.momentum>1)return -10
  const ward=g.get(c.focus||c.target)
  if(!ward||ward.type!=='unit'||ward.team!==u.team||$(ward,c)>16)return 0
@@ -13559,7 +13568,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       this.teams = t?.teams || mo(this.options).map((a) => Dy(a, s)), lcInit(this,t,e), t && (this.me.fob && (!Number.isFinite(this.me.fob.x + this.me.fob.z) || !gi(this.me.fob.x, this.me.fob.z, this.height)) && delete this.me.fob, (typeof this.me.forwardStatus != "string" || !/^[a-z0-9 ·,/:]+$/i.test(this.me.forwardStatus)) && delete this.me.forwardStatus, Yf(this.me, this.me.campaignTempo), (!Number.isSafeInteger(this.me.pushHall) || !this.opponents().some((a) => a.hall === this.me.pushHall)) && delete this.me.pushHall, (!Number.isFinite(this.me.pushRest) || this.me.pushRest > t.ticks * 0.1 + 12.01) && delete this.me.pushRest, hc(this.me, "minVillagers", this.me.minVillagers), hc(this.me, "farmTarget", this.me.farmTarget));
       for (const a of this.teams) this.teams.some((b) => b !== a && b.faction === a.faction) ? a.twin = true : delete a.twin;
       let o = this.teams.map((a) => a.home);
-      if (this.grid = Xo(n, o, this.height), this.nav = new La(this.grid, this.teams.map((a) => a.alliance)), this.crowd = new Gf(this.nav), sg(this, o, t ? t.sites ?? [] : e.sites === false ? [] : void 0), this.guides = /* @__PURE__ */ new Map(), this.nextBand = t?.nextBand || 0, this.bands = t?.bands || [], this.fallen = t?.fallen || [], this.ruins = t?.ruins || [], this.sectors = Array.from({ length: roadW/8 * (this.height / 8) }, () => []), this.sidePlans = t?.sidePlans || Array.from({ length: this.options.alliances }, () => ({ target: -1, expires: 0, launch: 0 })), this.objects = /* @__PURE__ */ new Map(), this.units = [], this.buildings = [], this.nodes = [], this.events = [], this.logs = [], this.visible = new Uint8Array(this.grid.length), this.explored = new Uint8Array(this.grid.length), this.byRes = { food: [], wood: [], gold: [], stone: [] }, this.nextSectors = -1, this.id = 1, this.ticks = 0, this.time = 0, this.winner = null, this.version = 0, this.projectiles = [], this.shotId = 0, this.incoming = /* @__PURE__ */ new Map(), this.engaged = /* @__PURE__ */ new Map(), t) {
+      if (this.grid = Xo(n, o, this.height), this.nav = new La(this.grid, this.teams.map((a) => a.alliance)), this.crowd = new Gf(this.nav), sg(this, o, t ? t.sites ?? [] : e.sites === false ? [] : void 0), this.guides = /* @__PURE__ */ new Map(), this.nextBand = t?.nextBand || 0, this.clicks = t?.clicks || 0, this.clickAt = t?.clickAt ?? -1, this.bands = t?.bands || [], this.fallen = t?.fallen || [], this.ruins = t?.ruins || [], this.sectors = Array.from({ length: roadW/8 * (this.height / 8) }, () => []), this.sidePlans = t?.sidePlans || Array.from({ length: this.options.alliances }, () => ({ target: -1, expires: 0, launch: 0 })), this.objects = /* @__PURE__ */ new Map(), this.units = [], this.buildings = [], this.nodes = [], this.events = [], this.logs = [], this.visible = new Uint8Array(this.grid.length), this.explored = new Uint8Array(this.grid.length), this.byRes = { food: [], wood: [], gold: [], stone: [] }, this.nextSectors = -1, this.id = 1, this.ticks = 0, this.time = 0, this.winner = null, this.version = 0, this.projectiles = [], this.shotId = 0, this.incoming = /* @__PURE__ */ new Map(), this.engaged = /* @__PURE__ */ new Map(), t) {
         Object.assign(this, { teams: t.teams, id: t.id, logs: t.logs, ticks: t.ticks, time: t.ticks * Wt, winner: t.winner, projectiles: t.projectiles, shotId: t.shotId }), this.explored.set(t.explored);
         for (let a of t.entities) this.add(a);
         if(this.me.cvFlags!=null)cvFlagLoad(this);
@@ -13648,13 +13657,18 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
         this.nextSectors = this.ticks;
       }
       let o = t + (s ? 3 : 0) + 1, a = Math.max(0, e.x - o >> 3), f = Math.max(0, e.z - o >> 3), c = Math.min(roadW/8-1, e.x + o >> 3), d = Math.min(this.height / 8 - 1, e.z + o >> 3);
+      const near = t ** 2;
       for (let u = f; u <= d; u++) for (let l = a; l <= c; l++) {
         const cell=this.sectors[l+u*(roadW/8)]
         if(!cell.length||enemies&&cell.owner===e.team)continue
-        for (let h of cell) h.hp <= 0 || h.post || !r && h.climb || h === e || !s && h.type === "building" || $(h, e) <= (t + (h.size || 0) * 0.71) ** 2 && n(h);}
+        for (let h of cell) {
+          const q = $(h, e);
+          if (!(q <= near) && !(s && h.type === "building" && q <= (t + (h.size || 0) * 0.71) ** 2)) continue;
+          h.hp <= 0 || h.post || !r && h.climb || h === e || !s && h.type === "building" || n(h);
+        }}
     }
     pack() {
-      return { schema: 2,war:gwPack(this),camps:this.camps, ...this.sites.length ? { sites: this.sites.map(mu) } : {}, bands: this.bands, nextBand: this.nextBand, fallen: this.fallen, ruins: this.ruins, sidePlans: this.sidePlans, options: this.options, teams: this.teams, id: this.id, ticks: this.ticks, winner: this.winner, logs: this.logs, entities: [...this.objects.values()], explored: Array.from(this.explored), visible: Array.from(this.visible), projectiles: this.projectiles, shotId: this.shotId };
+      return { schema: 2,war:gwPack(this),camps:this.camps, ...this.sites.length ? { sites: this.sites.map(mu) } : {}, bands: this.bands, nextBand: this.nextBand, clicks: this.clicks, clickAt: this.clickAt, fallen: this.fallen, ruins: this.ruins, sidePlans: this.sidePlans, options: this.options, teams: this.teams, id: this.id, ticks: this.ticks, winner: this.winner, logs: this.logs, entities: [...this.objects.values()], explored: Array.from(this.explored), visible: Array.from(this.visible), projectiles: this.projectiles, shotId: this.shotId };
     }
     static load(e) {
       if (e?.schema !== 2 || !e.options || !Array.isArray(e.entities) || !e.teams?.length) throw Error("Invalid Crownvale save");
@@ -13725,12 +13739,13 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       if (e.type !== "unit") return s;
       {
         let a7 = te[e.kind], K = vKit(e.kind, e.variant || 0);
-        s = { ...s, armor: s.armor + Math.max(0, K.armor - a7.armor), missile: s.missile + Math.max(0, K.missile - Ag(a7)), interval: s.interval * (K.bare ? 0.85 : 1) };
+        s.armor += Math.max(0, K.armor - a7.armor), s.missile += Math.max(0, K.missile - Ag(a7)), s.interval *= K.bare ? 0.85 : 1;
       }
       if(sbCarrier(e)&&e.seats?.length){const c=Math.min(sbCap(e),e.seats.length);s.damage*=1+c*(e.kind==="ram"?.05:.03);s.speed*=1+c*(e.kind==="ram"?.04:.025);}
       if (!e.vrk) return s;
       let k = e.vrk, a = te[e.kind], m = 1 + 0.15 * k;
-      return { ...s, hp: Math.round(s.hp * m * (a.mounted && k >= 2 ? 1.1 : 1)), damage: s.damage * m, armor: s.armor + (k >= 1 ? 1 : 0) + (k >= 3 ? 1 : 0), missile: s.missile + (k >= 1 ? 1 : 0) + (k >= 3 ? 1 : 0), range: s.range + (k >= 2 && s.range > 2 ? 1 : 0) };
+      s.hp = Math.round(s.hp * m * (a.mounted && k >= 2 ? 1.1 : 1)), s.damage *= m, s.armor = s.armor + (k >= 1 ? 1 : 0) + (k >= 3 ? 1 : 0), s.missile = s.missile + (k >= 1 ? 1 : 0) + (k >= 3 ? 1 : 0), s.range += k >= 2 && s.range > 2 ? 1 : 0;
+      return s;
     }
     baseStats(e) {
       let t = this.teams[e.team], n = e.kind, S = rsOf(t), R = S.r;
@@ -14004,8 +14019,8 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
         else if (!Jo(this, e)) return false;
       }
       (s || t === "post") && (e.squad = "");
-      let o = e.order === "hold" ? e.steady : 0, a = !s && t === "guard" && e.guard && e.swing;
-      if(s&&e.rd)void(e.rd=undefined);s&&ptNow(e,this.ticks);if (this.idle(e), a && (e.swing = a), e.manual = s, t === "hold") return e.steady = o, e.order = e.post ? "posted" : "hold", true;
+      let on = s && (t === "attack" || t === "march"), o = e.order === "hold" ? e.steady : 0, a = (on || !s && t === "guard" && e.guard) && e.swing, rl = on && e.rxRelief;
+      if(s&&e.rd)void(e.rd=undefined);s&&(ptNow(e,this,on&&ptSame(this,e,t,n)),on&&this.ln?.out.delete(e.id));if (rl && (e.rxRelief = undefined), this.idle(e), rl && (e.rxRelief = rl), a && (e.swing = a), e.manual = s, t === "hold") return e.steady = o, e.order = e.post ? "posted" : "hold", true;
       if (["move", "march", "guard"].includes(t)) {
         let f = this.nav.open(n, e.team, 14);
         if (!f) return false;
@@ -14160,7 +14175,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
         this.incoming.clear();
         for (let e of this.projectiles) e.field && this.incoming.set(e.to, (this.incoming.get(e.to) || 0) + e.damage);
         for (let e of this.buildings) e.hp > 0 && e.done && this.runBuilding(e);
-        this.crowd.begin(this), this.ticks % 5 === 0 && ug(this), ig(this, Wt);
+        this.crowd.begin(this), this.ticks % 5 === 0 && ug(this), ig(this, Wt), rkTick(this), rwTick(this);
         for (let e of this.units) e.hp > 0 && this.runUnit(e);
         if (this.ticks % 10 === 0) for (let e of this.units) e.vrk >= 2 && !(e.hungry >= 45) && e.hp > 0 && e.hp < e.max && (e.hp = Math.min(e.max, e.hp + e.max * (this.time - e.hit > 5 ? 0.015 : 4e-3)));
         this.crowd.finish(this), jg(this, Wt), this.dirty && this.prune(), this.trial?.update(this);
@@ -14336,7 +14351,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     }
     beginStrike(e, t, n = false) {
       let s = Ko(e) ? 0.2 : po(this, e) ? 0.4 : ja(e.kind);
-      e.swing = { at: this.time, delay: s, to: t?.id || 0, mobile: n, spent: false }, e.ways.rush && rhBlow(e);
+      e.swing = { at: this.time, delay: s, to: t?.id || 0, mobile: n, spent: false }, e.ways.rush && rhBlow(this, e);
     }
     resolveSwing(e) {
       let t = e.swing, n = this.time - t.at;
@@ -14347,8 +14362,8 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       t.spent = true;
       let r = this.stats(e);
       if (t.to) {
-        let o = Dn(e, s, r.range) + (r.range > 2 ? 0.55 : 0.16);
-        Vt(e, s) <= o ? (t.mobile && (r.damage *= rsUnit(rsOf(this.teams[e.team]), e.kind).ride || 0.6), t.clash && (r.damage *= rhClash(this, e, s)), this.strike(e, s, r)) : (e.momentum = 0, e.cd = r.interval * 0.68, this.event("miss", s, "", e.team));
+        let o = Dn(e, s, r.range) + (r.range > 2 ? 0.55 : 0.16) + (t.over || 0);
+        Vt(e, s) <= o ? (t.part && (r.part = t.part), t.mobile && !t.clash && (r.damage *= rsUnit(rsOf(this.teams[e.team]), e.kind).ride || 0.6), t.clash && (r.damage *= rhClash(this, e, s)), this.strike(e, s, r)) : (e.momentum = 0, e.cd = r.interval * 0.68, this.event("miss", s, "", e.team));
       } else {
         let o = te[e.kind], a = { id: ++this.shotId, team: e.team, from: e.id, to: 0, damage: 0, splash: o.splash, x: e.x, z: e.z, tx: s.x, tz: s.z, high: e.post ? mxDeck(this.get(e.post)) + 0.65 : 0.65, ty: 0.05, big: true, power: r.damage * 0.8, volley: !!o.volley };
         Zu(this, a, s, Wt), e.cd = r.interval, this.event("siege", e, "", e.team);
@@ -14358,7 +14373,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     runUnit(e) {
       const carrier=sbHost(this,e);if(carrier)return sbRide(this,e,carrier);
       if(e.kind==="guildCart")return opDrive(this,e);if(e.post&&e.kind==="villager"){e.action="gather";return}if(e.kind==="villager"&&e.rd&&e.order!=="post")void(e.rd=undefined); if(e.sentry!=null&&$(e,this.camps[e.sentry])>81&&e.order!=="move")this.command(e,"move",this.camps[e.sentry],true);if(e.sentry!=null&&e.order==="idle")this.command(e,"guard",this.camps[e.sentry],true);
-      jA(e, this.time), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(e.rushAt||e.braceAt||e.clashAt||e.shockAt)rhTend(this,e);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e))return;
+      jA(e, this.time), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(e.rushAt||e.braceAt||e.clashAt||e.shockAt)rhTend(this,e);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e)||rkRest(this,e))return;
       let t = this.teams[e.team];
       if(e.kind==="trebuchet"&&huntShots.has(e)&&(e.setup!==1||!huntVisible(this,e)||huntShots.get(e).until<=this.time))huntShots.delete(e)
       if (e.kind === "trebuchet" && (e.setting = 0, e.battery && !bo(e, e.battery > 0, rsPace(this, e)) || e.battery === -1)) return;
@@ -14462,7 +14477,8 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
           L?.hp > 0 && (!Fr(this, e) || this.seen(L)) && !L.post && !L.climb && !_o(this, e, L) && this.hostile(e.team, L.team) && Vt(e, L) <= Dn(e, L, f.range) + 1e-3 && (n = L, e.breach = 0);
         } else Vt(e, n) > k && (n = rn(this.towns[n.team], e, (L) => L.done && (L.kind === "tower" || L.kind === "keep") && (!Fr(this, e) || this.seen(L)) && Vt(e, L) < Math.min(9, Vt(e, n))) || n);
       }
-      if (!d && (e.rxRelief&&rlAct(this,e) || rxStep(this,e,c,f)))return;
+      if (!d && (e.rxRelief&&rlAct(this,e) || (this.ln.bows.size && this.ln.bows.has(e.id) ? rqBow(this,e,f) : rxStep(this,e,c,f))))return;
+      if (!d && (this.ln.men.size || this.ln.free.size) && rkMan(this, e, f)) return;
       if (c.heal) {
         let k = null;
         this.nearby(e, f.range, (L) => {
@@ -14486,16 +14502,18 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       a && e.pursuit && ($(e, e.pursuit) > 7.5 ** 2 || l && $(l, e.pursuit) > 10 ** 2) && (e.pursuit = null, e.resumeUntil = this.time + 2, e.focus = 0, l = null, e.detour = e.route = null);
       let S = e.detour?.[0]?.fight && e.ways.untilDetour > this.time;
       (!l || (e.forward || Fr(this, e) || stKnownOwned(this,e)) && !this.seen(l) || h && _o(this, e, l) || l.hp <= 0 || l.post || l.climb && f.range <= 2 || !this.hostile(e.team, l.team) || Vt(e, l) > (S ? 16 : T + 1.4) || w && e.focus !== e.breach) && (l = null, e.post && (e.tactic = ""), e.focus = 0, e.breach = 0), S && !l && !(l = ptHeir(this, e)) && (e.detour = e.route = null, S = false);
+      const goes = e.ways.through > this.ticks && e.manual && (p || m && !e.onWatch);
+      goes && l && (m || Vt(e, l) > Dn(e, l, f.range) + 1e-3) && (l = null, e.focus = 0);
       const w0 = m && !counter && (e.onWatch || r) && !x;
       let I = (e.order === "attack" || s) && n?.hp > 0 && !n.post;
       const cvContact=!d&&!rider&&!e.breach&&(cgReply(this,e,f)||cvCampaignContact(this,e,f,n));
       if(cvContact){if(cvContact!==l)e.route=e.detour=null,e.again=0; l=cvContact;e.focus=l.id;}
       else if(counter&&(!l||rider)){if(l!==counter)l=counter,e.focus=l.id,e.route=e.detour=null}else if (I && (!y || Vt(e, n) <= Dn(e, n, f.range)) && !e.breach) l = ptKeeps(this, e, l, n, f.range) || n;
-      else if (v && !S && (!e.breach || h) && !w && (h || A || !l || g && Vt(e, l) > Dn(e, l, f.range) + 0.15)) {
-        let k = this.findTarget(e, a && e.resumeUntil > this.time ? f.range : T, !a && !r && !e.regroup && (p || y || e.order === "guard"));
+      else if (v && !S && (!e.breach || h) && !w && !(goes && m) && (h || A || !l || g && Vt(e, l) > Dn(e, l, f.range) + 0.15)) {
+        let k = this.findTarget(e, goes || a && e.resumeUntil > this.time ? f.range : T, !a && !r && !e.regroup && (p || y || e.order === "guard"));
         k && k !== l && (!w0 || ptReach(this, e, k, b, f.range)) && (l = k, e.breach = 0, e.focus = l.id, e.detour = e.route = null, e.again = 0, f.range < 2 && this.engaged.set(l.id, (this.engaged.get(l.id) || 0) + 1));
       }
-      if(!rider&&scoutOverreach(this,e,l)){l=null;e.focus=0;e.detour=e.route=null}if (a && (l && !e.pursuit ? e.pursuit = { x: e.x, z: e.z } : l || (e.pursuit = null)), !l && I && (l = n), l && !d && f.range < 2 && Vt(e, l) > Dn(e, l, f.range) + 1e-3) {
+      if(!rider&&scoutOverreach(this,e,l)){l=null;e.focus=0;e.detour=e.route=null}if (a && (l && !e.pursuit ? e.pursuit = { x: e.x, z: e.z } : l || (e.pursuit = null)), !l && I && (l = n), l && !d && f.range < 2 && Vt(e, l) > Dn(e, l, f.range) + 1e-3 && !(e.manual && l === n && e.ways.through > this.ticks)) {
         let k = l.x - e.x, L = l.z - e.z, F = 1 / 0, D = null;
         this.nearby(e, f.range + 1, (U) => {
           if (!this.hostile(e.team, U.team) || stKnownOwned(this,e)&&!this.seen(U)) return;
@@ -14517,15 +14535,16 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       if(!d&&l&&e.team===0&&!e.manual&&duelLaneGun(this,e,l,f))return;
       if (l) {
         e.ways.foughtAt = this.ticks;
-        if(!d && ou(e.kind) && soWheel(this,e,l,f))return;
+        if(!d && ou(e.kind) && !this.rw.men.has(e.id) && soWheel(this,e,l,f))return;
         if(!d && rxBrace(this,e,l) && Vt(e,l)>Dn(e,l,f.range))return;
-        if (!d && l.type === "unit" && rhArm(e.kind) && Vt(e, l) > Dn(e, l, f.range) + 1e-3) { if (rhStands(this, e, l)) return; rhStart(this, e, l); }
+        if (!d && l.type === "unit" && rkArm(e.kind) && Vt(e, l) > Dn(e, l, f.range) + 1e-3) { if (rhStands(this, e, l)) return; rhStart(this, e, l); }
         let k = Dn(e, l, f.range), L = e.order === "attack" && fg(this, e, l, k);
         if (L && l.type === "building" && f.range < 2 && $(L, e) > 0.065) this.move(e, L, 0.05, true);
         else if (Vt(e, l) <= k + 1e-3) {
           if (e.angle = Math.atan2(l.x - e.x, l.z - e.z), e.detour = null, !bo(e, true, rsPace(this, e))) return;
           e.action = "attack", e.cd < 1e-4 && this.beginStrike(e, l);
         } else if (L) this.move(e, L, 0.055, true);
+        else if (e.manual && e.order === "attack" && l === n && f.range < 2 && e.ways.through > this.ticks && rkRound(this, e, l)) ;
         else if (e.order === "attack" && l === n && this.guides.has(e.id) && Vt(e, l) > k + 2.1) this.move(e, this.guides.get(e.id), 0.017, true, true);
         else if (!d && a && f.range < 2 && l.type === "unit") {
           let F = l.vx || 0, D = l.vz || 0, U = Ie(((e.x - l.x) * F + (e.z - l.z) * D) / (F * F + D * D || 1), 0, 16), H = { x: l.x + F * U, z: l.z + D * U };
@@ -14586,7 +14605,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       }
       let r = this.teams[e.team], o = te[e.kind] || {}, a = t.type === "building", f = s === -1, c = n.arrows > 1 ? e.size * 0.39 : 0;
       f || (e.cd = n.interval * (e.type === "unit" && (e.post || e.steady >= 8) ? rsUnit(rsOf(r), e.kind).hold : 1));
-      let { damage: d, stone: u, unblocked: l, shield: h } = ed(this, e, t, f?{...n,sbHeavy:true}:n, true), p = { id: ++this.shotId, team: e.team, from: e.id, to: t.id, damage: d, ...h ? { unblocked: l, block: h } : {}, splash: f ? n.splash || 0 : u ? 0 : o.splash || 0, stone: u, x: Ie(e.x + (u ? Math.sin(e.angle) * 0.35 : 0), 0.01, roadW - 0.01), z: Ie(e.z + (u ? Math.cos(e.angle) * 0.35 : 0), 0.01, this.height - 0.01), tx: t.x, tz: t.z, high: e.type === "building" ? mxDeck(e) || 2.5 : e.post ? mxDeck(this.get(e.post)) + (u ? 0.76 : 0.65) : 0.62, ty: a ? Math.min(1.75, t.size * 0.69) : 0.44, big: f || o.role === "Siege", power: n.damage * (o.role === "Siege" ? 0.8 : 1), volley: !!o.volley };
+      let { damage: d, stone: u, unblocked: l, shield: h } = ed(this, e, t, f?{...n,sbHeavy:true}:n, true), p = { id: ++this.shotId, team: e.team, from: e.id, to: t.id, damage: n.part ? Math.max(0.5, d * n.part) : d, ...h ? { unblocked: l, block: h } : {}, splash: f ? n.splash || 0 : u ? 0 : o.splash || 0, stone: u, x: Ie(e.x + (u ? Math.sin(e.angle) * 0.35 : 0), 0.01, roadW - 0.01), z: Ie(e.z + (u ? Math.cos(e.angle) * 0.35 : 0), 0.01, this.height - 0.01), tx: t.x, tz: t.z, high: e.type === "building" ? mxDeck(e) || 2.5 : e.post ? mxDeck(this.get(e.post)) + (u ? 0.76 : 0.65) : 0.62, ty: a ? Math.min(1.75, t.size * 0.69) : 0.44, big: f || o.role === "Siege", power: n.damage * (o.role === "Siege" ? 0.8 : 1), volley: !!o.volley };
       if (c && (p.x += s % 2 ? c : -c, p.z += s < 2 ? -c : c, p.high += 0.3), f) {
         e.upgrade === "ballista" && (p.flight = "bolt"), e.upgrade === "bombard" && (p.volley = true);
         let A = e.kind === "keep" ? 0.63 : 0;
@@ -14596,7 +14615,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     }
     impact(e, t) {
       this.hurt(t, e.damage, e.team, e), this.event(e.big ? "blast" : "hit", t, "", e.team), e.splash && this.nearby(t, e.splash, (n) => {
-        this.hostile(e.team, n.team) && this.hurt(n, e.power ? Xa(e.power * 0.55, this.stats(n).armor) : e.damage * 0.55, e.team, e);
+        this.hostile(e.team, n.team) && !rkCovered(this, n, e) && this.hurt(n, e.power ? Xa(e.power * 0.55, this.stats(n).armor) : e.damage * 0.55, e.team, e);
       });
     }
     vet(v, d, s) {
@@ -16003,13 +16022,13 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     for (const b of m.safe[side] || []) if (b.hp > 0 && $(b, u) < (r + b.size / 2) ** 2) return b;
     return null;
   }
-  function moNerve(g, u) {
+  function moNerve(g, u, shock) {
     const t = g.teams[u.team], m = g.mo;
-    return moKind(u.kind).nerve * rsUnit(rsOf(t), u.kind).nerve * (1 - 0.13 * (u.vrk || 0)) * (jo(t, u.kind) ? 0.86 : 1) * (u.steady >= 8 || u.order === "hold" ? 0.72 : 1) * (u.star ? 0.35 : m && moHeart(m, t.alliance, u) ? 0.78 : 1);
+    return moKind(u.kind).nerve * rsUnit(rsOf(t), u.kind).nerve * (1 - 0.13 * (u.vrk || 0)) * (jo(t, u.kind) ? 0.86 : 1) * (u.steady >= 8 || u.ways.set > g.time || u.order === "hold" || shock && rkFirm(g, u) ? 0.72 : 1) * (u.star ? 0.35 : m && moHeart(m, t.alliance, u) ? 0.78 : 1);
   }
-  function moDrop(g, u, amount) {
+  function moDrop(g, u, amount, bare) {
     if (!(g.teams[u.team]?.alliance >= 0)) return;
-    u.morale = Math.max(0, Math.round(10 * ((u.morale ?? 100) - (amount > 0 ? amount * moNerve(g, u) : amount))) / 10);
+    u.morale = Math.max(0, Math.round(10 * ((u.morale ?? 100) - (amount > 0 ? amount * moNerve(g, u, !bare) : amount))) / 10);
     u.morale >= 100 && (u.morale = undefined);
   }
   function moShock(g, x, z, radius, amount, side = -1) {
@@ -16017,7 +16036,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     g.nearby({ x, z }, radius, (u) => {
       const t = g.teams[u.team];
       if (!t || !moKind(u.kind).fight || side >= 0 && t.alliance !== side) return;
-      moDrop(g, u, amount * (1 - 0.6 * Math.sqrt((u.x - x) ** 2 + (u.z - z) ** 2) / radius)), n++;
+      moDrop(g, u, amount * (1 - 0.6 * Math.sqrt((u.x - x) ** 2 + (u.z - z) ** 2) / radius), true), n++;
     });
     return n;
   }
@@ -16141,14 +16160,13 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       const p = !safe && moRefuge(g, m, u, side);
       p && (run.x = p.x, run.z = p.z, run.there = 0);
     }
-    let near = null, gap = 3;
-    const deep = g.teams.some((t) => t.alliance !== side && moShelter(m, t.alliance, u, moT.ground));
+    let near = null, gap = 3, deep;
     g.nearby(u, 9, (v) => {
       if (!g.hostile(v.team, u.team)) return;
       const d = $(u, v), c = te[v.kind];
       c.range < 2 && c.damage && d < gap && (gap = d, near = v);
       if (v.focus !== u.id || c.range > 2 || v.manual && v.order === "attack" && v.target === u.id) return;
-      (c.mounted ? d > 36 || (u.x - run.fx) ** 2 + (u.z - run.fz) ** 2 > 14 ** 2 : d > (deep ? 25 : (Dn(v, u, c.range) + 0.25) ** 2)) && (v.focus = 0, v.route = v.detour = null);
+      (c.mounted ? d > 36 || (u.x - run.fx) ** 2 + (u.z - run.fz) ** 2 > 14 ** 2 : d > ((deep ??= g.teams.some((t) => t.alliance !== side && moShelter(m, t.alliance, u, moT.ground))) ? 25 : (Dn(v, u, c.range) + 0.25) ** 2)) && (v.focus = 0, v.route = v.detour = null);
     });
     near && Math.hypot(u.vx || 0, u.vz || 0) < 0.05 && (u.delay >= 3 || u.stuck) && (run.turn = Math.round(10 * (g.time + 2)) / 10, u.focus = near.id);
   }
@@ -16188,7 +16206,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       const m = moOf(g);
       m.gone = { n: (m.gone?.n || 0) + 1, at: g.time, x: u.x, z: u.z };
     }
-    delete g.war.morale.r[u.id];
+    delete g.war.morale.r[u.id], delete g.war.morale.s[u.id];
     u.hp = 0, g.objects.delete(u.id), g.dirty = true;
   }
   function moRally(g, m, u, run) {
@@ -16225,7 +16243,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
   }
   function moFit(g, m, v, d) {
     const k = moKind(v.kind);
-    if (!k.fight || k.lead || v.post || v.climb || v.rout || v.focus || v.swing || v.regroup || v.sentry != null || v.rd || v.breach || v.hp < v.max * 0.35 || (v.morale ?? 100) < 40 || m.act.has(v.id) || cgPosts.has(v) || huntOrders.has(v)) return false;
+    if (!k.fight || k.lead || v.post || v.climb || v.rout || v.focus || v.swing || v.regroup || v.sentry != null || v.rd || v.breach || v.hp < v.max * 0.35 || (v.morale ?? 100) < 40 || m.act.has(v.id) || g.rw?.men.has(v.id) || cgPosts.has(v) || huntOrders.has(v)) return false;
     return v.order === "idle" && d < (v.manual ? moT.helpIdle : moT.help);
   }
   function moAnswer(g, m, call) {
@@ -16269,6 +16287,10 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     if (a.t === "back") return u.focus || g.time - u.hit < 1 || g.move(u, a, 0.15) ? (m.act.delete(u.id), u.focus || (u.angle = a.a), false) : true;
     if (a.t === "out") {
       if (u.hp < u.max * 0.25) return m.act.delete(u.id), false;
+      if (a.next && (u.id + g.ticks) % 4 === 0) {
+        const met = g.findTarget(u, 5.5, false);
+        if (met?.type === "unit" && moLance(met.kind)) return m.act.delete(u.id), u.route = u.detour = null, u.focus = met.id, false;
+      }
       const q = (u.x - a.x) ** 2 + (u.z - a.z) ** 2;
       a.jam = Math.hypot(u.vx || 0, u.vz || 0) < 0.09 ? (a.jam || 0) + 1 : 0;
       if (a.jam > 5) return m.act.delete(u.id), false;
@@ -16309,6 +16331,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     });
     return pick;
   }
+  function moLance(kind) { const k = te[kind]; return !!k?.mounted && k.range < 2 && k.damage > 0; }
   function moMayRide(g, m, u) {
     return !u.post && !u.climb && !u.rout && !u.regroup && u.hp > u.max * 0.3 && (u.morale ?? 100) > 35 && !m.act.has(u.id) && !(m.rest.get(u.id) > g.time) && u.sentry == null && !u.raidUntil && u.tactic !== "escort" && u.tactic !== "patrol" &&
       !cgPosts.has(u) && !huntOrders.has(u) && (u.order === "march" || u.order === "idle" || !u.manual && (u.order === "guard" && !u.escort || u.order === "attack" && u.target !== u.focus));
@@ -16360,6 +16383,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       const w = (v.x - c.x) * fz - (v.z - c.z) * fx;
       canBrace(v.kind, g.teams[v.team]) && spears++, moKind(v.kind).soft && soft++, lo = Math.min(lo, w), hi = Math.max(hi, w);
     }
+    if (foes.some((v) => moLance(v.kind) && $(v, o) < 121)) return;
     if (spears + soft < 2 || spears > foes.length * 0.75 || foes.some((v) => $(v, o) < 30)) return;
     let own = 0;
     g.nearby(o, 9, (v) => { v.team === u.team && !te[v.kind].mounted && (own += (v.x - o.x) * fz - (v.z - o.z) * fx); });
@@ -16408,7 +16432,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     if (what === "charge") {
       moDrop(g, t, moT.charge), g.nearby(t, 2.8, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.chargeNear); });
     } else if (what === "brace") moDrop(g, a, moT.repel), moDrop(g, t, -6);
-    else if (what === "flank" && !(t.moRear > g.time)) moDrop(g, t, moT.rear), g.nearby(t, 2.2, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.rearNear); });
+    else if (what === "flank" && !(t.moRear > g.time)) te[a.kind].mounted && rkShaken(g, t), moDrop(g, t, moT.rear), g.nearby(t, 2.2, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.rearNear); });
   }
   function moPrey(g, e, c, k) {
     if (!(c.rout > 0) || e.manual && e.order === "attack" && e.target === c.id) return 0;
@@ -16455,7 +16479,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       if (g.trial) return;
       for (const u of g.units) (u.id + g.ticks) % 5 === 0 && u.hp > 0 && moFeel(g, m, u);
       g.ticks % 2 === 0 && m.riders.length && moSet(g, m);
-      for (const u of m.riders) (u.id + g.ticks) % 5 === 0 && u.hp > 0 && moWing(g, m, u);
+      for (const u of m.riders) (u.id + g.ticks) % 5 === 0 && u.hp > 0 && !g.rw?.men.has(u.id) && moWing(g, m, u);
       if (m.calls.size && g.ticks % 3 === 0) for (const [key, c] of m.calls) c.open ? moAnswer(g, m, c) : g.ticks - c.at > 10 && m.calls.delete(key);
     },
     second(g) {
@@ -16464,7 +16488,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       for (const [id, p] of m.home) {
         const u = g.get(id);
         if (!u || u.hp <= 0 || u.order !== "idle" || u.post || u.rout) { m.home.delete(id); continue; }
-        if (u.focus || m.act.has(id) || g.time - u.hit < 3) continue;
+        if (u.focus || m.act.has(id) || g.rw?.men.has(id) || g.time - u.hit < 3) continue;
         m.home.delete(id), $(u, p) > 2 && m.act.set(id, { t: "back", foe: 0, x: p.x, z: p.z, a: p.a, order: "idle", manual: u.manual, until: g.time + 12 });
       }
       for (const [id, at] of m.rest) at < g.time && m.rest.delete(id);
@@ -16494,14 +16518,14 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     hurt(g, e, amount, byTeam, shot) {
       if (e.type !== "unit" || g.trial || !g.teams[e.team]) return;
       const k = moKind(e.kind), from = k.fight && amount > 0 ? g.get(shot?.from) : null, far = !from || (te[from.kind]?.range ?? 9) > 2;
-      k.fight && amount > 0 && moDrop(g, e, moT.wound * amount / e.max * (far ? 0.6 : 1) + (!far && te[e.kind].range > 2 && !te[e.kind].mounted ? moT.caught : 0));
+      k.fight && amount > 0 && moDrop(g, e, moT.wound * amount / e.max * (far ? 0.6 : 1) + (!far && te[e.kind].range > 2 && !te[e.kind].mounted ? moT.caught : 0), far);
       if (shot?.big && !shot.moDone) shot.moDone = 1, moShock(g, e.x, e.z, (shot.splash || 1) + 2, moT.stone, g.teams[e.team].alliance);
-      amount > 0 && moCall(g, e, shot);
+      amount > 0 && (e.ways.shot = far ? g.ticks + 1 : 0), amount > 0 && moCall(g, e, shot);
     },
     death(g, e, byTeam) {
       const t = g.teams[e.team];
       if (e.type !== "unit" || !t) return;
-      delete g.war.morale.r[e.id];
+      delete g.war.morale.r[e.id], delete g.war.morale.s[e.id];
       const k = moKind(e.kind);
       if (byTeam === null || g.trial || !k.fight) return;
       const w = Ie(0.6 + k.worth * 0.35, 0.7, 1.5), m = moOf(g);
@@ -16509,7 +16533,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
       g.nearby(e, 6, (v) => {
         const f = 1 - Math.sqrt($(v, e)) / 9;
         if (v.rout > 0 || !moKind(v.kind).fight) return;
-        g.friendly(v.team, e.team) ? moDrop(g, v, moT.fall * w * f * (e.rout > 0 ? 0.5 : 1)) : g.hostile(v.team, e.team) && moDrop(g, v, -moT.kill * w * f);
+        g.friendly(v.team, e.team) ? moDrop(g, v, moT.fall * w * f * (e.rout > 0 ? 0.5 : 1), e.ways.shot >= g.ticks) : g.hostile(v.team, e.team) && moDrop(g, v, -moT.kill * w * f);
       });
       e.star && moShock(g, e.x, e.z, 13, moT.star, t.alliance);
     },
@@ -16518,7 +16542,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
 
   function ptWays(w) {
     const n = (k) => Number.isFinite(w?.[k]) ? w[k] : 0;
-    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), slimAt: n("slimAt"), running: n("running"), restStep: n("restStep"), evadingShot: n("evadingShot"), soScanned: n("soScanned"), ranAt: n("ranAt"), rush: n("rush"), aside: n("aside"), asideAt: n("asideAt") };
+    return { veer: n("veer"), veerAt: n("veerAt"), held: n("held"), heldAt: n("heldAt"), foughtAt: n("foughtAt"), wayAt: n("wayAt"), toldAt: n("toldAt"), backAt: n("backAt"), side: n("side"), sideAt: n("sideAt"), retryDetour: n("retryDetour"), untilDetour: n("untilDetour"), aimX: n("aimX"), aimZ: n("aimZ"), aimAt: n("aimAt"), aimBand: n("aimBand"), goX: n("goX"), goZ: n("goZ"), goAt: n("goAt"), nowAt: n("nowAt"), ask: n("ask") || n("nowAt") * 256, set: n("set"), slimAt: n("slimAt"), running: n("running"), restStep: n("restStep"), evadingShot: n("evadingShot"), soScanned: n("soScanned"), co: n("co"), ranAt: n("ranAt"), rush: n("rush"), aside: n("aside"), asideAt: n("asideAt"), through: n("through"), round: n("round"), turns: n("turns"), shot: n("shot"), line: 0 };
   }
 
   var ptPlace = { along: 0, lane: 0, wheel: 0 };
@@ -16600,7 +16624,19 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
   var ptTurns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2], ptSin = ptTurns.map(Math.sin), ptCos = ptTurns.map(Math.cos), ptAhead = 7, ptNear = new Float64Array(6 * 64);
   var ptStep = 1;
   function ptHold(e, tick) { e.ways.held = tick - e.ways.heldAt === 1 ? e.ways.held + 1 : 1, e.ways.heldAt = tick, ptStep = 0; }
-  function ptNow(e, tick) { const w = e.ways; w.nowAt = tick || 1; w.held = w.heldAt = w.goAt = w.foughtAt = w.toldAt = w.sideAt = w.retryDetour = 0; }
+  function ptNow(e, g, same) { const w = e.ways, tick = g.ticks; w.ask = g.askAs || ptAsk(g), w.nowAt = tick || 1, w.through = same ? 0 : w.line || w.foughtAt && w.foughtAt > tick - 40 ? tick + 80 : w.through > tick ? w.through : 0; w.held = w.heldAt = w.goAt = w.foughtAt = w.toldAt = w.sideAt = w.retryDetour = 0; }
+  function ptAsk(g) { return (g.ticks * 256 + (g.clickAt === g.ticks ? g.clicks % 256 : 0)) || 1; }
+  function ptClick(g) { g.clicks = g.clickAt === g.ticks ? g.clicks + 1 : 1, g.clickAt = g.ticks; }
+  function ptSame(g, e, t, n) {
+    if (!e.manual || e.order !== t || !n) return false;
+    if (t === "attack") return e.target === n.id;
+    return g.sameAs ?? (!!e.destination && $(e.destination, n) < 36);
+  }
+  function ptSameAll(g, slots, t) {
+    let n = 0, k = 0, x = 0, z = 0, met = 0, all = 0; const lines = new Set();
+    for (const y of slots) { const u = g.get(y.id); if (!u || y.blocked) continue; n++; const L = g.ln?.men.get(u.id)?.L; if (L && L.met > g.ticks - 20) { met++; if (!lines.has(L)) { lines.add(L); for (const f of L.files) all += f.men.length; } } if (u.manual && u.order === t && u.destination) k++, x += y.x - u.destination.x, z += y.z - u.destination.z; }
+    return met > 0 && met * 2 >= Math.max(n, all) || k * 2 >= n && k > 0 && x * x + z * z < 36 * k * k;
+  }
   function ptBodies(crowd, e, t, n, s, goal) {
     const tick = crowd.ticks, slim = Math.max(0, tick - 50), thin = e.ways.slimAt > slim, band = e.focus ? 0 : e.band, { units, first, next, nav } = crowd, own = ht[e.kind], c = _0(e.px, e.pz), march = !e.focus && !(e.order === "attack" && goal?.type === "unit");
     let count = 0;
@@ -16823,7 +16859,7 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     u.order === "attack" && !u.manual && !u.mission && g.get(u.target)?.type === "unit" ? u.target = id : u.focus = id;
   }
   function ptKeeps(g, u, foe, target, range) {
-    if (range >= 2 || target.type !== "unit" || !(u.ways.untilDetour > g.time) || Vt(u, target) < Dn(u, target, range) + 0.5) return null;
+    if (range >= 2 || target.type !== "unit" || !(u.ways.untilDetour > g.time) || u.manual && u.ways.through > g.ticks || Vt(u, target) < Dn(u, target, range) + 0.5) return null;
     if (foe && foe !== target && foe.type === "unit" && Vt(u, foe) < 2.5) return foe;
     if (u.detour) return null;
     const next = ptNearest(g, u, u, 4);
@@ -16886,12 +16922,19 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     (far || Math.cos(a - u.angle) > 0.25) && (u.angle = a);
   }
 
-  var rhT = { both: 6, one: 3.4, near: 2.2, run: 1.33, rest: 12, most: 2.6, blow: 1, held: 0.9, see: 4.6, wait: 1.6, breath: 0.4 };
-  var rhKinds = Object.create(null);
-  function rhArm(kind) {
-    return rhKinds[kind] ??= (() => { const d = te[kind]; return d && !d.mounted && !d.large && d.damage > 0 && d.range < 2 && (d.role === "Infantry" || d.role === "Shock") ? d.range >= 1.3 ? 2 : 1 : 0; })();
-  }
+  var rhT = { both: 6, one: 3.4, near: 2.2, run: 1.33, rest: 12, most: 2.6, blow: 1, held: 0.9, see: 4.6, wait: 1.6, breath: 0.4, lineBoth: 6.4, lineOne: 3, wave: 2, apart: 1.45, close: 0.72, eases: 25 };
+  function rhRuns(kind) { return rkArm(kind) > 0 && te[kind].range < 1.3; }
   function rhFoe(v) { const d = te[v.kind]; return v.type === "unit" && v.hp > 0 && !!d && !d.mounted && !d.large && d.damage > 0 && d.role !== "Siege" && d.role !== "Worker" && !v.post && !v.climb && !(v.rout > 0); }
+  function rhFit(e, t) { return !e.swing && !(e.hp < e.max * 0.35 || (e.morale ?? 100) < 45 || e.steady >= 8 || e.rxUntil > t || e.rxRelief || e.regroup || e.rout > 0 || e.ways.ranAt && t - e.ways.ranAt < rhT.rest); }
+  function rhGo(e, t) { e.rushAt = e.ways.ranAt = t, e.ways.rush = 1; }
+
+  function rhSet(g, v, e) {
+    const t = g.time;
+    if (!rkArm(v.kind) || v.hp <= 0 || v.swing || v.post || v.climb || v.rout > 0 || v.rushAt && t - v.rushAt < 3 || v.lastSwing > t - 3 || v.braceAt && t - v.braceAt < rhT.rest || yn(v.vx || 0, v.vz || 0) > 0.004) return;
+    const m = v.ways.line ? g.ln.men.get(v.id) : null, side = g.teams[v.team]?.alliance;
+    if (m ? !m.L.stand || m.at > 1 : !(v.order === "hold" || v.order === "idle" || v.order === "guard")) return;
+    side >= 0 && gwSees(g, side, e) && (v.braceAt = t);
+  }
 
   function rhFirst(g, e, to) {
     const m = g.mo, side = g.teams[e.team]?.alliance;
@@ -16900,35 +16943,53 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     g.nearby(e, rhT.both, (v) => { const q = $(v, e); q < low && g.hostile(e.team, v.team) && rhFoe(v) && (v.x - e.x) * (to.x - e.x) + (v.z - e.z) * (to.z - e.z) > 0 && gwSees(g, side, v) && (low = q, best = v); });
     return best;
   }
-
   function rhStart(g, e, foe) {
-    const W = e.ways, t = g.time;
-    if (W.rush || W.ranAt && t - W.ranAt < rhT.rest || (g.ticks + e.id) % 2 || e.swing || rhArm(e.kind) !== 1) return;
+    const t = g.time;
+    if (e.ways.rush || (g.ticks + e.id) % 2 || !rhRuns(e.kind) || !rhFit(e, t)) return;
     if (e.order === "attack" && $(foe, e) > rhT.one ** 2) foe = rhFirst(g, e, foe);
     if (!foe || !rhFoe(foe)) return;
     const vx = e.vx || 0, vz = e.vz || 0, x = foe.x - e.x, z = foe.z - e.z, q = x * x + z * z;
     if (q < rhT.near ** 2 || q > rhT.both ** 2 || vx * vx + vz * vz < 0.0025 || vx * x + vz * z <= 0) return;
     const comes = -((foe.vx || 0) * x + (foe.vz || 0) * z) / Math.sqrt(q);
-    if (comes < -0.03 || comes < 0.05 && q > rhT.one ** 2) return;
-    if (e.hp < e.max * 0.35 || (e.morale ?? 100) < 45 || e.steady >= 8 || e.rxUntil > t || e.rxRelief || e.regroup || e.rout > 0 || !g.nav.wide(e, foe, e.team, Nt(e.kind))) return;
-    e.rushAt = W.ranAt = t, W.rush = 1;
-    const side = (v) => g.teams[v.team]?.alliance;
-    g.nearby(e, rhT.see, (v) => {
-      if (v.type !== "unit" || !rhArm(v.kind) || !g.hostile(e.team, v.team) || !(v.order === "hold" || v.order === "idle" || v.order === "guard") || yn(v.vx || 0, v.vz || 0) > 0.004) return;
-      if (v.swing || v.post || v.climb || v.rout > 0 || v.lastSwing > t - 3 || v.braceAt && t - v.braceAt < rhT.rest || !(side(v) >= 0) || !gwSees(g, side(v), e)) return;
-      v.braceAt = t;
-    });
+    if (comes < -0.03 || comes < 0.05 && q > rhT.one ** 2 || !g.nav.wide(e, foe, e.team, Nt(e.kind))) return;
+    rhGo(e, t), g.nearby(e, rhT.see, (v) => { v.type === "unit" && g.hostile(e.team, v.team) && rhSet(g, v, e); });
   }
   function rhStands(g, e, foe) {
     if (!(e.braceAt && g.time - e.braceAt < rhT.wait) || !foe.ways?.rush || !(e.order === "idle" || e.order === "guard" || e.order === "hold")) return false;
     e.angle = Math.atan2(foe.x - e.x, foe.z - e.z);
     return true;
   }
-  function rhBlow(e) { e.ways.rush = 0, e.swing.clash = 1; }
+
+  function rhLine(g, L, gap, known) {
+    const now = g.ticks, t = g.time, F = L.files;
+    if (L.met || L.draw || known < 0 || gap > 9 || L.run && now - L.run > 4 + 5 * rhT.wave) return;
+    if (!L.run) {
+      let stand = 0, runs = 0, n = 0, sent = 0;
+      for (const f of F) { const u = f.men[0]?.u; if (!u) continue; n++, rhRuns(u.kind) && runs++, (u.order === "idle" || u.order === "guard" && u.onWatch) && stand++, u.order === "attack" && sent++; }
+      L.stand = (L.wall && sent * 2 < n || stand > n / 2) && L.come > 0.06 && gap < 7;
+      if (L.stand || runs * 2 < n || gap > (L.come > 0.05 ? rhT.lineBoth : rhT.lineOne)) return;
+      L.run = now;
+    }
+    const since = now - L.run, hot = (k) => F[k]?.b < 1e8;
+    for (let k = 0; k < F.length; k++) {
+      const f = F[k], far = f.b < 1e8 ? f.b - f.h : hot(k - 1) || hot(k + 1) ? gap : 99;
+      if (far > gap + 1.6) continue;
+      for (const m of f.men) {
+        if (since < m.at * rhT.wave) break;
+        const u = m.u;
+        !u.ways.rush && (m.at || far > 1.6) && rhRuns(u.kind) && rhFit(u, t) && rhGo(u, t);
+      }
+    }
+    if (since < 5) for (const v of L.foes) for (const f of F) if (f.men[0] && $(f.men[0].u, v) < 36) { rhSet(g, v, f.men[0].u); break; }
+  }
+
+  function rhTight(since) { return since < 12 ? rhT.close : Math.min(1, rhT.close + (1 - rhT.close) * (since - 12) / rhT.eases); }
+
+  function rhBlow(g, e) { e.ways.rush = 0, e.ways.line && g.ln.men.get(e.id)?.at || (e.swing.clash = 1); }
   function rhClash(g, e, foe) {
     const t = g.time, set = foe.braceAt && t - foe.braceAt < 5;
     e.clashAt = t;
-    if (foe.type !== "unit" || !rhArm(foe.kind)) return rhT.blow;
+    if (foe.type !== "unit" || !rkArm(foe.kind)) return rhT.blow;
     foe.shockAt = t, set || foe.rushAt && t - foe.rushAt < 4 || (foe.cd = Math.max(foe.cd, 0.25));
     return set ? rhT.blow * rhT.held : rhT.blow;
   }
@@ -16937,6 +16998,1139 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     if (W.rush ? t - e.rushAt > rhT.most || e.order === "move" || e.order === "hold" || e.rout > 0 || !e.focus && e.order !== "attack" && t - e.rushAt > 0.5 : e.rushAt && !e.swing && !(e.clashAt >= e.rushAt && t - e.clashAt < 1.2)) W.rush = 0, e.rushAt = 0;
     e.clashAt && t - e.clashAt > 3 && (e.clashAt = 0), e.shockAt && t - e.shockAt > 3 && (e.shockAt = 0), e.braceAt && t - e.braceAt > 8 && (e.braceAt = 0);
   }
+
+  var rkT = {
+    least: 4, sent: 6, foes: 2, sight: 9, files: 0.92, loose: 1.3, deep: 5, dress: 0.35,
+    depth: [0, 0.62, 1.25, 1.9, 2.55], aside: [0, 0.5, 0, 0.5, 0], over: [0, 0.72, 1.25], part: [1, 0.4, 0.27], works: 3,
+    waits: 20, stays: 25, turnIn: 14,
+    step: 0.8, lunge: 0.3, stepPart: 0.6,
+    push: 0.55, whole: 0.4, sway: 0.34, most: 0.4, press: 0.12,
+    opens: 0.42, brawl: 120, reform: 40, hooks: 3, strong: 0.3, hookEvery: 14, relief: 0.15, weak: 0.6, thin: 2.8, open: 2, bad: 4, round: 2, away: 80, horse: 40,
+    drawMen: 6, drawFoes: 3, drawFrom: 12, drawTo: 4.4, draw: 38, drawDeep: 3.5, drawRest: 300, drawJoin: 3,
+    post: 36, leash: 64,
+  };
+  var rkOf = (g) => g.ln ??= { lines: [], men: new Map(), rest: new Map(), free: new Map(), out: new Map(), bows: new Map(), sent: new Map(), halt: new Map(), drew: new Map(), busy: new Map(), next: 1 };
+  var rkMelee = Object.create(null);
+  function rkArm(kind) {
+    return rkMelee[kind] ??= (() => { const d = te[kind]; return d && !d.mounted && d.damage > 0 && d.range < 2 && (d.role === "Infantry" || d.role === "Shock") ? d.range >= 0.95 ? 2 : 1 : 0; })();
+  }
+  function rkFront(kind) { const d = te[kind]; return d.hp * (1 + d.armor * 0.2) * (rkArm(kind) === 1 ? 1.2 : 1); }
+  function rkReach(range) { return Math.max(range + 0.31, 0.9 + 0.35 * range); }
+  function rkRoom(range) { return range >= 1.3 ? 1.5 : range >= 0.95 ? 1.14 : rkReach(range) - 0.07; }
+
+  function rkDice(id, n) { let h = Math.imul(id + 1 ^ Math.imul(n + 7, 0x9e3779b1), 0x85ebca6b); h ^= h >>> 13, h = Math.imul(h, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+  function rkDepth(at) { return at < 5 ? rkT.depth[at] : rkT.depth[4] + (at - 4) * 0.7; }
+  function rkBack(L, at) { return rkDepth(at) * (L.met ? L.tight : rhT.apart); }
+  function rkLoose(m, n) {
+    const id = m.u.id, k = m.at ? 0.13 : 0.07;
+    m.js = (rkDice(id, n) * 2 - 1) * (m.at > 1 ? 0.24 : k), m.jw = m.at === 2 ? rkDice(id, n + 1e6) * 0.45 - 0.08 : (rkDice(id, n + 1e6) * 2 - 1) * (m.at > 2 ? 0.2 : k), m.ja = (rkDice(id, n + 2e6) * 2 - 1) * (m.at ? 0.5 : 0.1);
+  }
+  function rkTurned(e, m) { return m.at && !e.swing ? m.ja * 0.5 : 0; }
+  var rkSide = 0, rkFore = 0;
+  function rkPlace(L, f, m) {
+    const at = m.at;
+    if (!at) { const j = L.met ? 1 : 0; rkSide = f.s + m.js * j, rkFore = f.h + m.jw * j; return; }
+    if (m.step > L.now) { rkSide = f.s + rkT.aside[1] * L.sp * L.hand, rkFore = f.h - rkT.lunge; return; }
+    rkSide = f.s + (at < 5 ? rkT.aside[at] : 0) * L.sp * L.hand + m.js, rkFore = f.h - rkBack(L, at) + m.jw;
+  }
+
+  function rkFirm(g, u) {
+    const R = g.ln, q = R && (u.ways.line ? R.men.get(u.id) : R.free.get(u.id) || R.bows.get(u.id)), L = q ? q.L : null;
+    return !!L && !L.gone && L.met > g.ticks - 20 && !(u.ways.line && (L.shook > g.ticks || q.f.men.length < 3));
+  }
+  function rkShaken(g, u) {
+    const m = u.ways.line && g.ln ? g.ln.men.get(u.id) : null;
+    if (m) m.L.shook = g.ticks + 40;
+  }
+
+  function rkFit(g, u) {
+    if (u.hp <= 0 || !rkArm(u.kind) || u.post || u.climb || u.rout || u.sentry != null || u.breach || u.raidUntil > g.time || u.tactic === "breach" || u.tactic === "escort") return false;
+    const o = u.order, W = u.ways;
+    if (W.aside > 0 && !W.line && !u.focus && !krOld(W, g.ticks)) return false;
+    if (!(o === "march" || o === "idle" || o === "guard" || o === "attack" && g.get(u.target)?.type === "unit" && (!u.manual || rkSentAll(g, u)))) return false;
+    return !(u.guard && $(u, u.guard) > (o !== "guard" ? u.manual ? 1e9 : 480 : W.line ? rkT.leash : rkT.post));
+  }
+  function rkSentAll(g, u) { const S = g.ln.sent, k = u.ways.ask * 16 + u.team; S.has(k) || (rkCount(g, S), S.has(k) || S.set(k, 0)); return S.get(k) >= rkT.sent; }
+  function rkCount(g, S) {
+    let far = null; S.clear();
+    for (const u of g.units) if (u.order === "attack" && u.manual && u.hp > 0 && rkArm(u.kind)) {
+      const v = g.get(u.target), k = u.ways.ask * 16 + u.team;
+      if (v?.type === "unit") S.set(k, (S.get(k) || 0) + 1), rkArm(v.kind) || ((far ??= new Map()).set(k, u));
+    }
+    if (far) for (const [k, u] of far) { let n = 0; g.nearby(u, 12, (v) => { v.team === u.team && rkArm(v.kind) && !(v.rout > 0) && n++; }); n * 0.6 > S.get(k) && S.set(k, 0); }
+  }
+  function rkElse(g, u, x, z, sn, cs, them) {
+    if (u.order !== "attack" || !u.manual) return false;
+    const v = g.get(u.target); if (!v) return false;
+    const a = v.x - x, b = v.z - z;
+    return a * sn + b * cs < 0.6 * Math.sqrt(a * a + b * b) && !them.some((f) => $(f, v) < 9);
+  }
+  function rkStays(g, e, m) {
+    const L = m.L, F = L.files, o = e.order, p = o === "attack" ? g.get(e.target) : e.band && g.bands.find((b) => b.id === e.band)?.point || e.guard || e.destination;
+    if (!e.manual) return true;
+    const co = rkCo(e), ours = () => { if (co && co !== L.key && !L.also?.includes(co)) L.also = [L.key, ...L.also || []].slice(0, 4), L.key = co; return true; };
+    if (e.ways.through === 0) return ours();
+    if (!p || o === "attack" && !rkSentAll(g, e) || !(o === "attack" || o === "march" || o === "guard")) return false;
+    const x = p.x - L.x, z = p.z - L.z, s = x * L.cs - z * L.sn;
+    if (!(x * L.sn + z * L.cs > F[F.length >> 1].h - 0.8 && s > F[0].s - 3 && s < F[F.length - 1].s + 3)) return false;
+    return e.ways.through = 0, ours();
+  }
+  function rkGo(g, e, m) { rkLeave(g.ln, m), e.ways.rush = 0, g.ln.out.set(e.id, g.ticks + rkT.away); }
+  function rkFoe(g, side, team, v) {
+    return v.type === "unit" && v.hp > 0 && g.hostile(team, v.team) && !(v.rout > 0) && !v.post && !v.climb && v.kind !== "villager" && !v.wagon && te[v.kind].damage > 0 && gwSees(g, side, v);
+  }
+
+  function rkGather(g, R) {
+    const units = g.units, now = g.ticks, keys = new Map();
+    rkCount(g, R.sent);
+    for (const [id, q] of R.free) { const foe = q.foe && g.get(q.foe); (q.till <= now || q.foe && (!foe || foe.hp <= 0 || foe.rout > 0)) && R.free.delete(id); }
+    for (const [k, t] of R.rest) t <= now && R.rest.delete(k);
+    for (const [k, t] of R.out) t <= now && R.out.delete(k);
+    for (const [k, t] of R.halt) t <= now && R.halt.delete(k);
+    for (const [k, t] of R.drew) t <= now && R.drew.delete(k);
+    for (const [k, q] of R.bows) q.till <= now && R.bows.delete(k);
+    for (const u of units) {
+      if (!(u.focus || u.order === "march" || u.order === "attack") || !rkArm(u.kind) || R.men.has(u.id) || R.out.has(u.id)) continue;
+      const co = rkCo(u), key = co || -(1 + (u.x >> 3) + (u.z >> 3) * 64 + u.team * 4096);
+      let c = keys.get(key);
+      c || keys.set(key, c = { key, team: u.team, n: 0, x: 0, z: 0, hot: 0, hx: 0, hz: 0, to: null, head: null, low: 1e9, own: 0, may: co > 0 && !R.drew.has(key) && !R.rest.has(key) });
+      c.n++, c.x += u.x, c.z += u.z;
+      if (c.may) {
+        if (u.order !== "march" && u.order !== "attack") c.own++; else {
+          if (!c.to) { const aim = u.order === "attack" ? g.get(u.target) : u.destination; aim && (c.to = aim); }
+          if (c.to) { const x = u.x - c.to.x, z = u.z - c.to.z, d = x * x + z * z; d < c.low && (c.low = d, c.head = u); } else c.own++;
+        }
+      }
+      if (u.focus) { const f = g.get(u.focus); f?.type === "unit" && rkArm(f.kind) && $(u, f) < 60 && (c.hot++, c.hx += u.x, c.hz += u.z); }
+    }
+    R.busy.clear();
+    for (const L of R.lines) rkKeep(g, R, L);
+    if (R.busy.size) {
+      const all = new Map();
+      for (const u of units) u.band && u.hp > 0 && R.busy.has(u.band) && all.set(u.band, (all.get(u.band) || 0) + 1);
+      for (const [k, n] of R.busy) n * 4 >= (all.get(k) || 0) && R.halt.set(k, now + 12);
+    }
+    for (const c of keys.values()) {
+      if (c.n < rkT.least || R.rest.has(c.key)) continue;
+      const side = g.teams[c.team]?.alliance;
+      if (!(side >= 0)) continue;
+      const m = g.mo, at = c.hot ? { x: c.hx / c.hot, z: c.hz / c.hot } : { x: c.x / c.n, z: c.z / c.n };
+      if (rkDraws(g, R, c, side) && rkForm(g, R, c, { x: c.head.x, z: c.head.z }, side, true)) continue;
+      if (!c.hot && (!m || moNear(m, m.all, at.x, at.z) - moNear(m, m.own[side], at.x, at.z) < 0.3)) continue;
+      rkForm(g, R, c, at, side);
+    }
+    R.lines = R.lines.filter((L) => !L.gone);
+  }
+  function rkSame(key, u) { const co = rkCo(u); return key > 0 || key < -1e6 ? co === key : !co; }
+  function rkOurs(L, f) { f(L.key); if (L.also) for (const k of L.also) f(k); }
+  function rkMine(L, u) { return rkSame(L.key, u) || !!L.also && L.also.some((k) => rkSame(k, u)); }
+  function rkCo(u) { return u.band || u.ways.co || (u.manual && u.ways.ask ? -(1e6 + u.ways.ask * 16 + u.team) : 0); }
+  function rkDraws(g, R, c, side) {
+    if (!c.may || c.own * 4 > c.n || c.n < rkT.drawMen || !c.head) return false;
+    const m = g.mo, h = c.head, x = c.to.x - h.x, z = c.to.z - h.z, l = Math.sqrt(x * x + z * z) || 1, k = Math.min(6, l) / l, px = h.x + x * k, pz = h.z + z * k;
+    return !!m && moNear(m, m.all, px, pz) - moNear(m, m.own[side], px, pz) >= 0.3;
+  }
+  function rkDrawn(g, R, L) {
+    const now = g.ticks; let n = 0, there = 0, hp = 0;
+    for (const f of L.files) for (const m of f.men) n++, hp += m.u.hp, m.away < 0.9 && !m.fresh && there++;
+    if (now < L.draw && there < n * 0.7 && hp > L.hp - 1 && L.far > rkT.drawTo - 0.8) return void (L.hp = hp, rkOurs(L, (k) => R.halt.set(k, now + 7)));
+    L.draw = 0, L.born = now + 30;
+  }
+  function rkPair(g, R, L, men, foes) {
+    for (const M of R.lines) {
+      if (M.gone || !M.draw || M.met || M.team !== L.team || !M.files.length || Math.cos(M.a - L.a) < 0.5) continue;
+      const x = L.x - M.x, z = L.z - M.z, s = x * M.cs - z * M.sn;
+      if (Math.abs(x * M.sn + z * M.cs) > 5 || s < M.files[0].s - rkT.drawJoin || s > M.files[M.files.length - 1].s + rkT.drawJoin) continue;
+      for (const f of M.files) for (const m of f.men) R.men.get(m.u.id) === m && (R.men.delete(m.u.id), m.u.ways.line = 0, men.push(m.u));
+      for (const v of M.foes) foes.includes(v) || foes.push(v);
+      M.gone = true, L.also = [M.key, ...M.also || []], L.draw = M.draw + Math.min(8, g.ticks - M.born), L.born = M.born;
+      return true;
+    }
+    return false;
+  }
+  function rkBeside(R, L, foes, width, draw) {
+    for (const M of R.lines) {
+      if (M.gone || M.side !== L.side || !M.files.length || Math.cos(M.a - L.a) < 0.7) continue;
+      const x = L.x - M.x, z = L.z - M.z, s = x * M.cs - z * M.sn, w = x * M.sn + z * M.cs, a = M.files[0].s, b = M.files[M.files.length - 1].s;
+      if (Math.abs(w) > 9 || s < a - width - 1 || s > b + width + 1) continue;
+      let l = 0, r = 0;
+      for (const v of foes) { const p = (v.x - M.x) * M.cs - (v.z - M.z) * M.sn; p < a - 0.6 ? l++ : p > b + 0.6 && r++; }
+      if (draw && !M.met) return { M, left: s < (a + b) / 2 };
+      if (Math.max(l, r) < 2) continue;
+      return { M, left: l === r ? s < 0 : l > r };
+    }
+    return null;
+  }
+  function rkForm(g, R, c, at, side, draw) {
+    const men = [], foes = [], bows = [], team = c.team;
+    g.nearby(at, draw ? rkT.drawFrom + 1 : 11, (v) => {
+      if (v.team === team) { rkArm(v.kind) && !R.men.has(v.id) && !R.free.has(v.id) && !R.out.has(v.id) && (v.focus || rkSame(c.key, v)) && rkFit(g, v) ? men.push(v) : v.type === "unit" && rqMay(g, v) && bows.push(v); }
+      else rkArm(v.kind) && rkFoe(g, side, team, v) && foes.push(v);
+    });
+    if (men.length < rkT.least || foes.length < rkT.foes) return;
+    let near = 1e9, foe = null, man = null;
+    for (const u of men) for (const v of foes) { const d = $(u, v); d < near && (near = d, foe = v, man = u); }
+    if (near > (draw ? rkT.drawFrom : rkT.sight) ** 2) return;
+    if (draw && (near < rkT.drawTo ** 2 || men.length < rkT.drawMen || foes.length < rkT.drawFoes)) return near > (rkT.drawTo + 1) ** 2 && men.length >= rkT.drawMen;
+    const them = foes.filter((v) => $(v, foe) < 30);
+    if (them.length < rkT.foes) return;
+    const A = Mi(men), B = Mi(them), way = Math.atan2(B.x - A.x, B.z - A.z), sn = Math.sin(way), cs = Math.cos(way);
+    for (let i = men.length - 1; i >= 0; i--) rkElse(g, men[i], A.x, A.z, sn, cs, them) && men.splice(i, 1);
+    if (men.length < rkT.least) return;
+    men.includes(man) || (man = men.reduce((m, u) => $(u, foe) < $(m, foe) ? u : m));
+    let a = draw ? way : rkAxis(men, them);
+    if (!g.nav.wide(man, foe, team, 0.25)) return void R.rest.set(c.key, g.ticks + 20);
+    const L = { id: R.next++, key: c.key, team, side, a, sn: Math.sin(a), cs: Math.cos(a), x: man.x, z: man.z, sp: men[0].shape === "loose" ? rkT.loose : rkT.files, files: [], foes: them, near: [], mates: [], bows, hedge: null, wall: false, long: false, army: g.teams[team], n0: men.length, most: 0, wide: 0, v: 0.15, met: 0, first: 0, tight: 1, seen: g.ticks, born: g.ticks, now: g.ticks, hand: R.next & 1 ? 1 : -1, run: 0, go: 0, odds: 0, bad: 0, left: 0, right: 0, still: 0, grow: 0, gone: false, draw: draw ? g.ticks + rkT.draw : 0, drew: !!draw, hp: 0, far: 1e9 };
+    const pair = draw && rkPair(g, R, L, men, them), by = pair ? null : rkBeside(R, L, foes, Math.sqrt(men.length) * L.sp, draw);
+    if (pair) { const A = Mi(men), B = Mi(them); L.n0 = men.length, a = L.a = Math.atan2(B.x - A.x, B.z - A.z), L.sn = Math.sin(a), L.cs = Math.cos(a); }
+    by && (a = L.a = by.M.a, L.sn = by.M.sn, L.cs = by.M.cs);
+    const P = men.map((u) => { const x = u.x - L.x, z = u.z - L.z; return { u, s: x * L.cs - z * L.sn, w: x * L.sn + z * L.cs }; }).sort((p, q) => q.w - p.w || p.u.id - q.u.id);
+    const S = P.map((p) => p.s).sort((x, y) => x - y), n = P.length, cut = n > 12 ? 1 : 0, spread = S[n - 1 - cut] - S[cut], own = Math.round(spread / L.sp) + 1;
+    const deep = bows.length >= rqT.wall && men.filter((u) => canBrace(u.kind, g.teams[team])).length * 2 >= n;
+    const F = deep ? Math.max(Math.min(4, n), Math.min(own, Math.floor(n / 4))) : Math.max(1, Math.min(n, Math.max(draw ? Math.min(own, Math.ceil(n / 2)) : own, Math.ceil(n / (draw || by ? rkT.drawDeep : rkT.deep)))));
+    L.wide = F, L.most = Math.max(F, Math.min(Math.floor(F * 1.35), Math.floor(n / 3)));
+    let mid = (S[cut] + S[n - 1 - cut]) / 2;
+    if (by) {
+      const M = by.M, s = (M.x - L.x) * L.cs - (M.z - L.z) * L.sn, half = (F - 1) / 2 * L.sp + (M.sp + L.sp) / 2, to = by.left ? s + M.files[0].s - half : s + M.files[M.files.length - 1].s + half;
+      (by.left ? mid > to : mid < to) && (mid = Ie(to, mid - 6, mid + 6));
+    }
+    L.x += mid * L.cs, L.z -= mid * L.sn;
+    for (let i = 0; i < F; i++) L.files.push({ s: (i - (F - 1) / 2) * L.sp, h: 0, t: 0, b: 1e9, r: 1e9, foe: null, men: [], hook: 0, swap: 0, v: 0, back: -99, lost: 0, q: 1e9, odds: 0, push: 0 });
+    const all = P.slice(0, F).map((p) => p.w);
+    draw && P.sort((p, q) => rkFront(q.u.kind) - rkFront(p.u.kind) || q.w - p.w || p.u.id - q.u.id);
+    draw && P.splice(0, F).sort((p, q) => p.s - q.s || p.u.id - q.u.id).forEach((p, i) => rkJoin(R, L, L.files[i], p.u));
+    for (const p of P) { let to = L.files[0], low = 1e9; for (const f of L.files) { const c = 0.8 * f.men.length + 1.5 * Math.abs(p.s - mid - f.s); c < low && (low = c, to = f); } rkJoin(R, L, to, p.u); }
+    rkFill(L, n);
+    const W = (draw ? all : L.files.map((f) => f.men[0]).filter(Boolean).map((m) => (m.u.x - L.x) * L.sn + (m.u.z - L.z) * L.cs)).sort((x, y) => x - y), h = W[Math.floor(W.length * 0.85)];
+    for (const f of L.files) f.h = f.t = h;
+    if (!rkGround(g, L)) { rkOpen(R, L, 8); return; }
+    if (!draw) {
+      let way = 0;
+      for (const p of P) { const m = R.men.get(p.u.id); way += Math.sqrt((p.s - mid - m.f.s) ** 2 + (p.w - m.f.h + rkDepth(m.at)) ** 2); }
+      if (way > n * (F * 2 > n ? 1.6 : 3)) { rkOpen(R, L, 15); return; }
+    }
+    if (draw) { for (const u of men) L.hp += u.hp; R.drew.set(c.key, g.ticks + rkT.drawRest), R.halt.set(c.key, g.ticks + 7); }
+    R.lines.push(L), rqWall(g, L), rkLook(g, R, L);
+    return true;
+  }
+  function rkAxis(men, foes) {
+    const A = Mi(men), B = Mi(foes);
+    let xx = 0.5, xz = 0, zz = 0.5;
+    for (const [l, c] of [[men, A], [foes, B]]) for (const u of l) { const p = u.x - c.x, q = u.z - c.z; xx += p * p / l.length, xz += p * q / l.length, zz += q * q / l.length; }
+    const dx = B.x - A.x, dz = B.z - A.z;
+    return Math.atan2(zz * dx - xz * dz, xx * dz - xz * dx);
+  }
+  function rkJoin(R, L, f, u) {
+    const m = { u, L, f, at: f.men.length, foe: 0, pace: 0, away: 0, walk: true, busy: null, asked: u.ways.ask, fresh: true, stop: 0, till: 0, way: 0, jam: 0, js: 0, jw: 0, ja: 0, step: 0, turn: 0, seat: -1, came: 0 };
+    f.men.push(m), R.men.set(u.id, m), u.ways.line = L.id, rkLoose(m, 0);
+    return m;
+  }
+  function rkLeave(R, m) {
+    const l = m.f.men, i = l.indexOf(m);
+    i >= 0 && l.splice(i, 1);
+    for (let k = i; k >= 0 && k < l.length; k++) l[k].at = k;
+    R.men.get(m.u.id) === m && (R.men.delete(m.u.id), m.u.ways.line = 0);
+  }
+  function rkOpen(R, L, rest) {
+    for (const f of L.files) for (const m of f.men) {
+      if (R.men.get(m.u.id) !== m) continue;
+      R.men.delete(m.u.id), m.u.ways.line = 0;
+      L.met && m.at && m.u.hp > 0 && !m.u.rout && R.free.set(m.u.id, { till: (R.now || 0) + 8 + m.u.id % 5, foe: 0, asked: m.u.ways.ask });
+    }
+    L.gone = true, rest && rkOurs(L, (k) => R.rest.set(k, Math.max(R.rest.get(k) || 0, (R.now || 0) + rest)));
+  }
+  function rkGround(g, L) {
+    const F = L.files, n = F.length;
+    let run = 0, len = 0, end = 0, px = 0, pz = 0;
+    for (let i = 0; i < n; i++) {
+      const f = F[i], h = Math.min(f.h, f.t), x = L.x + f.s * L.cs + h * L.sn, z = L.z - f.s * L.sn + h * L.cs;
+      run = g.nav.fits(x, z, L.team, 0.25) ? run && g.nav.clear({ x: px, z: pz }, { x, z }, L.team) ? run + 1 : 1 : 0;
+      px = x, pz = z, run > len && (len = run, end = i + 1);
+    }
+    if (len === n) return true;
+    const men = F.reduce((k, f) => k + f.men.length, 0);
+    if (len < 3 || men > len * 7) return false;
+    const out = F.splice(end).concat(F.splice(0, end - len)), mid = (F[0].s + F[len - 1].s) / 2;
+    L.x += mid * L.cs, L.z -= mid * L.sn;
+    for (const f of F) f.s -= mid;
+    for (const f of out) for (const m of f.men) { const t = rkShort(L, m.u); m.f = t, m.at = t.men.length, t.men.push(m); }
+    return true;
+  }
+
+  function rkKeep(g, R, L) {
+    const now = g.ticks;
+    let n = 0, spirit = 0, x = 0, z = 0;
+    for (const f of L.files) for (let i = f.men.length - 1; i >= 0; i--) {
+      const m = f.men[i], u = m.u;
+      if (u.order === "attack" && u.hp > 0 && !(g.get(u.target)?.hp > 0)) g.idle(u);
+      if (!rkFit(g, u)) { rkLeave(R, m); continue; }
+      n++, spirit += u.morale ?? 100, x += u.x, z += u.z;
+    }
+    if (n < rkT.least - 1) return rkOpen(R, L, 0);
+    x /= n, z /= n, L.spirit = spirit / n / 100;
+    if (L.spirit < rkT.opens) return rkOpen(R, L, rkT.brawl);
+    const foes = [], mates = [], late = [], bows = [];
+    let foot = 0, lined = 0, A = 0, B = 0, them = null;
+    g.nearby({ x, z }, L.drew && !L.met ? 17 : 12, (v) => {
+      if (rkFoe(g, L.side, L.team, v)) { foes.push(v); if (rkArm(v.kind)) foot++, R.men.has(v.id) && lined++; }
+      else if (v.type === "unit" && v.team === L.team && rqMay(g, v)) bows.push(v);
+      else if (v.type === "unit" && rkArm(v.kind) && g.friendly(v.team, L.team)) {
+        const m = R.men.get(v.id);
+        if (m ? m.L !== L : v.action === "attack") mates.push(v);
+        if (!m && v.team === L.team) { const d = (v.x - x) ** 2 + (v.z - z) ** 2; d < 60 && !R.free.has(v.id) && !R.out.has(v.id) && (d < 25 && v.focus || rkMine(L, v)) && rkFit(g, v) && !rkElse(g, v, x, z, L.sn, L.cs, them ??= L.near.map((q) => q.v)) && late.push(v); }
+      }
+    });
+    L.foes = foes, L.mates = mates, L.bows = bows;
+    if (foot) L.seen = now;
+    if (foot < 2 && (foot < 1 || foes.length > 3 * foot) || now - Math.max(L.met, L.born) > 90) return rkOpen(R, L, foot ? 50 : 0);
+    for (const f of L.files) for (const m of f.men) A += moKind(m.u.kind).worth * (0.35 + 0.65 * m.u.hp / m.u.max) * (m.u.morale ?? 100);
+    for (const v of foes) rkArm(v.kind) && (B += moKind(v.kind).worth * (0.35 + 0.65 * v.hp / v.max) * (v.morale ?? 100));
+    L.odds = (A - B) / (A + B || 1);
+    if (L.met && !lined && L.odds > 0.7 && foot < 5) return rkOpen(R, L, rkT.reform);
+    if (rkGround(g, L)) L.bad = 0; else if (++L.bad > rkT.bad) return rkOpen(R, L, 15);
+    for (const u of late) {
+      const f = rkShort(L, u), x = u.x - L.x, z = u.z - L.z;
+      if (L.met && (x * L.sn + z * L.cs > f.h - 0.2 || Math.abs(x * L.cs - z * L.sn - f.s) > 1.6)) continue;
+      rkJoin(R, L, f, u), n++, L.n0 = Math.max(L.n0, n);
+    }
+    rkFill(L, n), rkWiden(g, L, n), rkTurn(g, L), rqGuard(g, R, L), rkOrder(g, L);
+    L.draw && rkDrawn(g, R, L), !L.hedge && rqClose(R, L, now);
+    now - L.met < 20 && rkOurs(L, (k) => k > 0 && R.busy.set(k, (R.busy.get(k) || 0) + n));
+  }
+  function rkTurns(L, l, i, now) {
+    const m = l[i], u = m?.u;
+    if (!m) return;
+    if (m.seat !== i) m.seat = i, m.came = now;
+    const struck = (u.lastSwing || 0) * 10;
+    if (u.swing && !u.swing.spent || u.rxRelief || struck < m.came || now - m.turn < rkT.stays || now - struck > rkT.turnIn) return;
+    let k = 0, most = rkT.waits;
+    for (let j = Math.min(l.length, rkT.deep) - 1; j > i; j--) {
+      const q = l[j], v = q.u, t = now - Math.max(L.first, (v.lastSwing || 0) * 10, q.turn || 0);
+      t >= most && rkArm(v.kind) === rkArm(u.kind) && !(v.swing && !v.swing.spent) && !v.rxRelief && v.hp > u.hp * 0.6 && $(u, v) < 5 && (most = t, k = j);
+    }
+    if (!k) return;
+    const q = l[k], v = q.u;
+    l[i] = q, l[k] = m, q.at = i, m.at = k, q.turn = m.turn = now, q.step = m.step = 0, u.ways.turns = v.ways.turns = now + 12, v.cd = Math.max(v.cd, u.cd, 0.3);
+  }
+  function rkOrder(g, L) {
+    const now = g.ticks, F = L.files, n = F.length;
+    for (const f of F) {
+      const l = f.men; let a = 0;
+      for (let i = 0; i < l.length; i++) {
+        const m = l[i], u = m.u;
+        i < rkT.works && (a += rkMight(u));
+        ((now / 5 | 0) + u.id) % 7 === 0 && rkLoose(m, now);
+        if (i === 1 && l.length > 2) {
+          const k = l.length > 3 && rkArm(l[2].u.kind) === 2 ? 3 : 2, q = l[k];
+          if (rkArm(u.kind) === 2 && rkArm(q.u.kind) !== 2 && m.step <= now && !u.swing && !q.u.swing && $(u, q.u) < (k > 2 ? 5 : 2.2)) l[1] = q, l[k] = m, q.at = 1, m.at = k, i++;
+        }
+      }
+      if (L.met && l.length > 2) for (let i = 1; i < rkT.works; i++) rkTurns(L, l, i, now);
+      f.a = a, f.e = 0;
+    }
+    if (!L.met) return;
+    for (const v of L.foes) {
+      if (!rkArm(v.kind) || v.hp <= 0) continue;
+      const x = v.x - L.x, z = v.z - L.z, k = Math.round((x * L.cs - z * L.sn - F[0].s) / L.sp);
+      if (k < 0 || k >= n || x * L.sn + z * L.cs - F[k].h > 3.4) continue;
+      F[k].e += rkMight(v);
+    }
+    for (let k = 0; k < n; k++) {
+      let a = 0, b = 0; for (let i = Math.max(0, k - 1); i <= Math.min(n - 1, k + 1); i++) a += F[i].a, b += F[i].e;
+      F[k].odds = b ? (a - b) / (a + b) : 0;
+    }
+  }
+  function rkMight(u) { return moKind(u.kind).worth * (0.35 + 0.65 * u.hp / u.max) * (0.4 + 0.006 * (u.morale ?? 100)); }
+  function rkSway(x, z, sn, cs, t) { return Math.sin(0.83 * x + 0.47 * z + 0.8 * t) * sn + Math.sin(0.79 * z - 0.52 * x + 0.67 * t + 2) * cs; }
+  function rkShort(L, u) {
+    const s = (u.x - L.x) * L.cs - (u.z - L.z) * L.sn;
+    let best = L.files[0], low = 1e9;
+    for (const f of L.files) { const c = 0.6 * f.men.length + 1.2 * Math.abs(f.s - s); c < low && (low = c, best = f); }
+    return best;
+  }
+  function rkFill(L, n) {
+    const F = L.files;
+    for (let turn = 0; turn < 4; turn++) {
+      let i = 0;
+      for (let k = 1; k < F.length; k++) if (F[k].men.length < F[i].men.length) i = k;
+      let from = -1, best = 1e9;
+      for (let k = 0; k < F.length; k++) if (F[k].men.length > F[i].men.length + 2 || !F[i].men.length && F[k].men.length > 1) { const c = Math.abs(k - i) - 1.5 * F[k].men.length; c < best && (best = c, from = k); }
+      if (from < 0) break;
+      const m = F[from].men.pop();
+      m.f = F[i], m.at = F[i].men.length, F[i].men.push(m);
+    }
+    for (let i = F.length - 1; i >= 0; i--) if (!F[i].men.length && F.length > 1) {
+      F.splice(i, 1);
+      const k = i < F.length / 2 ? -0.5 : 0.5;
+      L.x -= k * L.sp * L.cs, L.z += k * L.sp * L.sn;
+      for (const f of F) f.s += k * L.sp;
+    }
+  }
+  function rkWiden(g, L, n) {
+    const F = L.files, k = F.length;
+    const past = L.left + L.right > 1;
+    if (!L.met && !(past && L.gap < rkT.open) || L.met && g.ticks - L.met > 15 || g.ticks < L.grow) return;
+    if (past ? n < rkT.thin * (k + 1) : k >= (L.odds > rkT.strong ? L.most * 1.3 : L.most) || n < (L.odds < 0.1 ? 4 : L.odds > rkT.strong ? 2.2 : 3) * (k + 1)) return;
+    const left = F[0].b - F[0].h, right = F[k - 1].b - F[k - 1].h, a = past ? L.left === L.right ? k & 1 : L.left > L.right : left > 50 && right > 50 || left === right ? k & 1 : left > right, e = a ? F[0] : F[k - 1], s = e.s + (a ? -L.sp : L.sp);
+    L.grow = g.ticks + (past ? 5 : 15);
+    if (!g.nav.fits(L.x + s * L.cs + e.h * L.sn, L.z - s * L.sn + e.h * L.cs, L.team, 0.25)) return;
+    const f = { s, h: e.h - 0.3, t: e.h, b: 1e9, r: 1e9, foe: null, men: [], hook: 0, swap: 0, v: 0, back: -99, lost: 0, q: 1e9, odds: 0, push: 0 };
+    a ? F.unshift(f) : F.push(f);
+    const by = (a ? 0.5 : -0.5) * L.sp;
+    L.x -= by * L.cs, L.z += by * L.sn;
+    for (const q of F) q.s += by;
+    rkFill(L, n);
+  }
+  function rkTurn(g, L) {
+    const F = L.files; let h = 0;
+    for (const f of F) h += f.h;
+    h /= F.length;
+    L.x += h * L.sn, L.z += h * L.cs;
+    for (const f of F) f.h -= h, f.t -= h;
+    let n = 0, sx = 0, sy = 0, xx = 0, xy = 0;
+    for (const f of F) f.b < 50 && (n++, sx += f.s, sy += f.b, xx += f.s * f.s, xy += f.s * f.b);
+    if (n >= 3) {
+      const d = n * xx - sx * sx, slope = d > 0.1 ? (n * xy - sx * sy) / d : 0, turn = Ie(-Math.atan(slope) * 0.4, -0.09, 0.09);
+      if (Math.abs(turn) > 0.02) { for (const f of F) f.h += f.s * Math.tan(turn); L.a += turn, L.sn = Math.sin(L.a), L.cs = Math.cos(L.a); }
+    }
+  }
+  function rkLook(g, R, L) {
+    const F = L.files, sp = L.sp, n = F.length, now = g.ticks;
+    L.now = now;
+    for (const f of F) f.b = f.r = 1e9, f.foe = null, f.men.length && (f.arm = te[f.men[0].u.kind].range, f.room = rkRoom(f.arm));
+    const near = L.near; near.length = 0;
+    let gap = 1e9, come = 0, cn = 0, one = null, far = 1e9;
+    L.left = L.right = 0;
+    const lo = F[0].s, hi = F[n - 1].s;
+    for (const v of L.foes) {
+      if (v.hp <= 0 || v.rout > 0) continue;
+      const x = v.x - L.x, z = v.z - L.z, s = x * L.cs - z * L.sn, w = x * L.sn + z * L.cs, d = te[v.kind], horse = d.mounted, arm = rkArm(v.kind);
+      if (d.role === "Siege") continue;
+      const i = Ie(Math.round((s - lo) / sp), 0, n - 1), ahead = w - F[i].h;
+      if (ahead < -0.6 || horse && ahead > 2.4) continue;
+      ahead < 3.4 && near.push({ v, s });
+      const out = s < lo ? lo - s : s > hi ? s - hi : 0;
+      arm && out > sp * 0.6 && out < sp * 5 && ahead < (L.met ? 2.6 : rkT.open + 1) && (s < lo ? L.left++ : L.right++);
+      if (ahead + out < far) far = ahead + out, one = v, L.os = s, L.ow = w;
+      for (let k = i ? i - 1 : 0, end = Math.min(n - 1, i + 1); k <= end; k++) {
+        const f = F[k], ds = Math.abs(f.s - s), room = arm ? f.room : Math.min(f.room, f.arm + (horse ? 0.33 : 0.25));
+        if (ds >= 0.85) continue;
+        const b = w - Math.sqrt(Math.max(0.04, room * room - ds * ds));
+        b < f.b && (f.b = b, f.foe = v);
+        const r = w - Math.sqrt(Math.max(0.04, 0.74 - ds * ds));
+        r < f.r && (f.r = r);
+      }
+      if (ahead < 8 && !horse) cn++, come -= (v.vx || 0) * L.sn + (v.vz || 0) * L.cs;
+    }
+    L.one = one, L.far = far;
+    let shut = 0, by = null;
+    for (const f of F) f.max = 1e9;
+    for (const v of L.mates) {
+      if (v.hp <= 0) continue;
+      const x = v.x - L.x, z = v.z - L.z, s = x * L.cs - z * L.sn, w = x * L.sn + z * L.cs, i = Math.round((s - lo) / sp);
+      for (let k = Math.max(0, i - 1); k <= Math.min(n - 1, i + 1); k++) { const f = F[k]; Math.abs(f.s - s) < 0.55 && w > f.h + 0.2 && w - 0.8 < f.max && (f.max = w - 0.8, by = v); }
+    }
+    for (const f of F) {
+      f.q = f.b - f.h;
+      const b = f.b < f.h ? Math.max(f.b, Math.min(f.h, f.r)) : f.b;
+      f.t = Math.min(b, Math.max(f.h, f.max)), f.max < f.b && shut++, f.foe && f.max > f.b && (gap = Math.min(gap, f.b - f.h));
+    }
+    L.gap = gap, L.come = cn ? come / cn : 0;
+    if (shut > n * 0.6 && by && !L.draw) { if (++L.still > 5) { const m = R.men.get(by.id); if (m && m.L !== L && !m.L.draw && m.L.team === L.team && Math.cos(m.L.a - L.a) > 0.7) return rkMerge(R, L, m.L); } } else L.still = 0;
+    let known = -1;
+    for (let k = 0; k < n; k++) if (F[k].b < 1e8) { known = k; break; }
+    L.shift = 0;
+    if (known < 0) {
+      for (const f of F) f.t = one ? Math.max(f.h, L.ow - 1) : f.h;
+      one && (L.shift = Ie((L.os - Ie(L.os, lo, hi)) * 0.2, -0.12, 0.12));
+    } else {
+      for (let k = 1; k < n; k++) F[k].t = Math.min(F[k].t, F[k - 1].t < 1e8 ? F[k - 1].t + (F[k].b < 1e8 ? rkT.dress : 0) : 1e9);
+      for (let k = n - 2; k >= 0; k--) F[k].t = Math.min(F[k].t, F[k + 1].t < 1e8 ? F[k + 1].t + (F[k].b < 1e8 ? rkT.dress : 0) : 1e9);
+    }
+    if (gap < 0.2) { L.met || (L.first = now); L.met = now; }
+    if (L.met) {
+      const t = g.time;
+      for (const f of F) f.p = rkT.push * f.odds + rkT.whole * (L.odds || 0) + rkT.sway * rkSway(L.x + f.s * L.cs, L.z - f.s * L.sn, L.sn, L.cs, t);
+      for (let k = 0; k < n; k++) {
+        const f = F[k], a = F[k ? k - 1 : 0], b = F[k < n - 1 ? k + 1 : k];
+        f.push = Ie((a.p + 2 * f.p + b.p) / 4 - 0.5 * (f.h - (a.h + b.h) / 2), -rkT.most, rkT.most) * Wt;
+      }
+    }
+    rkHook(L, now), rhLine(g, L, gap, known);
+  }
+  function rkMerge(R, L, to) {
+    for (const f of L.files) for (const m of f.men) { const t = rkShort(to, m.u); m.L = to, m.f = t, m.at = t.men.length, t.men.push(m), m.u.ways.line = to.id, to.n0++; }
+    L.files.length = 0, L.gone = true;
+  }
+  function rkHook(L, now) {
+    const F = L.files, n = F.length, strong = L.odds > rkT.strong, may = L.met ? Math.min(strong ? 5 : rkT.hooks, Math.floor((now - L.first) / (strong ? 9 : rkT.hookEvery))) : 0;
+    for (const f of F) f.hook = 0;
+    if (!may) return;
+    let a = 0, b = n - 1;
+    while (a < n && F[a].b > 1e8) a++;
+    while (b >= 0 && F[b].b > 1e8) b--;
+    if (a > b) return;
+    for (let k = 1; k <= may; k++) a - k >= 0 && (F[a - k].hook = k), b + k < n && (F[b + k].hook = k);
+  }
+
+  function rkTick(g) {
+    const R = rkOf(g);
+    R.now = g.ticks;
+    if (g.ticks % 5 === 2) rkGather(g, R);
+    for (const L of R.lines) {
+      if (L.gone) continue;
+      (g.ticks + L.id) % 2 === 0 && rkLook(g, R, L);
+      if (L.gone) continue;
+      if ((g.ticks + L.id) % 2 === 0 || !L.go) {
+        let pace = 1, lag = 0, n = 0;
+        for (const f of L.files) { const m = f.men[0]; if (!m) continue; m.pace && (pace = Math.min(pace, m.pace)), n++, lag += Math.min(1.5, m.away); }
+        L.go = (pace < 1 ? pace : 0.17) * 0.96 * Ie(1.5 - lag / (n || 1), 0.25, 1);
+      }
+      L.now = g.ticks;
+      if (L.met) L.tight = rhTight(g.ticks - L.first);
+      const v = L.go * (L.run && !L.met ? rhT.run : 1), F = L.files;
+      for (let i = 0; i < F.length; i++) {
+        const f = F[i], d = f.t - f.h, h = f.h;
+        if (L.met) {
+          const p = f.push;
+          if (d > 0.45 && !L.stand) f.h += Math.min(d, v);
+          else if (p > 0.004) f.q > -rkT.press && (f.h += Math.min(p + (d > 0 ? d * 0.12 : 0), f.q + rkT.press));
+          else if (p < -0.004) f.h += p;
+        } else if (d > 0 && !L.stand && !L.draw && (g.ticks - f.back > 8 || d > 0.8)) f.h += Math.min(d, v);
+        if (d < 0) f.h -= Math.min(-d, 0.05);
+        if (f.h < h) f.lost += h - f.h, f.lost > 0.25 && (f.back = g.ticks); else if (f.h > h) f.lost = 0;
+        f.q -= f.h - h, f.v = f.h === h && f.v < 0.02 ? 0 : f.v * 0.5 + (f.h - h) * 0.5;
+        const s = (i - (F.length - 1) / 2) * L.sp - f.s;
+        Math.abs(s) > 0.01 && (f.s += Ie(s, -0.05, 0.05));
+      }
+      if (L.shift && !L.met && !L.draw) L.x += L.shift * L.cs, L.z -= L.shift * L.sn;
+    }
+  }
+
+  function rkMan(g, e, st) {
+    const m = g.ln.men.get(e.id), L = m?.L;
+    if (m) { m.busy = null; if (m.asked !== e.ways.ask && !rkStays(g, e, m)) return rkGo(g, e, m), false; m.asked = e.ways.ask; }
+    if (!m && g.ln.free.size) { const q = g.ln.free.get(e.id); if (q) return q.post ? rqMan(g, e, q, st) : rkSent(g, e, q, st); }
+    if (!m || L.gone || e.order === "attack" && e.manual && !rkSentAll(g, e) || e.order === "hold") return false;
+    const f = m.f, foe = rkPick(g, L, m, e, st);
+    m.pace = st.speed * Wt, e.ways.foughtAt = g.ticks, e.detour = null, e.delay = e.jam = e.stuck = 0;
+    const front = m.at === 0, look = foe || front && f.foe || null, near = L.met && look || f.foe, face = near && $(near, e) < 9 ? Math.atan2(near.x - e.x, near.z - e.z) + (foe ? rkTurned(e, m) : m.ja) : L.a + (L.met ? m.ja : 0), works = m.at < rkT.works && L.met > g.ticks - 20;
+    e.focus = (foe || f.foe || L.one || L.foes[0])?.id || 0;
+    let x, z;
+    if (m.at === 1 && foe && !e.swing && e.cd < 0.45 && te[e.kind].range < 0.95 && works) m.step = g.ticks + 8;
+    rkPlace(L, f, m);
+    let w = rkFore;
+    if (m.at || !L.met) { const own = (e.x - L.x) * L.sn + (e.z - L.z) * L.cs; own > w && (w = Math.min(own, m.at ? Math.max(w, f.h - (L.met ? rkBack(L, m.at) : rkDepth(m.at) * rhT.close) + 0.14) : w + 2)); }
+    x = L.x + rkSide * L.cs + w * L.sn, z = L.z - rkSide * L.sn + w * L.cs;
+    if (foe && m.step > g.ticks) { const a = x - foe.x, b = z - foe.z, k = (rkRoom(st.range) + rkT.lunge - 0.05) / (Math.sqrt(a * a + b * b) || 1); k < 1 && (x = foe.x + a * k, z = foe.z + b * k); }
+    if (front && f.hook && !foe) {
+      let best = 16, v = null;
+      for (const q of L.near) { const d = $(q.v, e); d < best && q.v.hp > 0 && !te[q.v.kind].mounted && (best = d, v = q.v); }
+      if (v) { const d = Math.sqrt(best) || 1, r = rkRoom(st.range); x = v.x + (e.x - v.x) / d * r, z = v.z + (e.z - v.z) / d * r; }
+    } else if (front && f.hook) x = e.x, z = e.z;
+    else if (front && !foe && works) {
+      let best = 9, v = null;
+      for (const q of L.near) if (Math.abs(q.s - f.s) < 2) { const d = Math.abs(q.s - f.s) + 0.5 * (g.engaged.get(q.v.id) || 0); d < best && q.v.hp > 0 && !(q.v.rout > 0) && (best = d, v = q.v); }
+      if (v) { const d = Math.sqrt($(v, e)) || 1, k = Ie(d - rkRoom(st.range), 0, 0.5) / d; x = e.x + (v.x - e.x) * k, z = e.z + (v.z - e.z) * k; const a = x - (L.x + f.s * L.cs + f.h * L.sn), b = z - (L.z - f.s * L.sn + f.h * L.cs), l = Math.sqrt(a * a + b * b); l > 0.6 && (x -= a * (1 - 0.6 / l), z -= b * (1 - 0.6 / l)); }
+    }
+    let dx = x - e.x, dz = z - e.z, d = Math.sqrt(dx * dx + dz * dz);
+    if (m.at && d > 0.3 && !g.nav.fits(x, z, e.team, 0.25)) {
+      const u = f.men[m.at - 1].u;
+      if ($(u, e) > 2.6) return g.move(e, u, 1.1), true;
+      x = e.x, z = e.z, dx = dz = d = 0;
+    }
+    m.away = d;
+    const far = d > (m.at && L.met && !(g.ticks - m.turn < rkT.stays) ? 1.1 : 2.4);
+    if (!far) e.route = null;
+    if (foe) {
+      const reach = rkFar(e, foe, st.range, m);
+      if (Vt(e, foe) <= reach + 1e-3) {
+        e.angle = face, e.action = "attack", e.cd < 1e-4 && !e.swing && rkBlow(g, e, foe, m, false);
+        d > 0.12 ? e.swing && !e.swing.spent && m.step <= g.ticks || rkStep(g, e, dx / d, dz / d, Math.min(d, m.at ? 0.11 : 0.05)) : m.busy = foe;
+        return true;
+      }
+      if (e.ways.rush && !m.at && !e.swing && e.cd < 1e-4 && g.time - e.rushAt > 0.55) {
+        const t = ja(e.kind) * 10, apart = Vt(e, foe), own = Math.min(d, st.speed * Wt * rhT.run * t), his = Math.min(Math.max(0, -((foe.vx || 0) * dx + (foe.vz || 0) * dz) / (d || 1)) * t, Math.max(0, apart - rkRoom(te[foe.kind].range)));
+        if (apart - own - his < reach) rkBlow(g, e, foe, m, true);
+      }
+    }
+    let runs = e.ways.rush > 0;
+    if (runs && L.met && d < (m.at ? 0.3 : 0.12) && (m.at || !foe && L.first < g.ticks - 5)) runs = false, e.ways.rush = 0;
+    works && !runs && (e.action = "attack");
+    if (d < 0.05 && f.v < 0.03 || m.at && !m.walk && d < (works ? m.step > g.ticks ? 0.05 : 0.17 : 0.4)) { m.walk = false, e.angle = face; return true; }
+    if (m.fresh) { m.fresh = false; if (dx * (e.vx || 0) + dz * (e.vz || 0) < 0) m.till = g.ticks + 8; }
+    if (g.ticks < m.till) { e.angle = face; return true; }
+    if (m.at) {
+      m.stop = Math.abs(e.vx || 0) + Math.abs(e.vz || 0) < 0.03 && m.walk ? m.stop + 1 : 0;
+      if (m.stop > 3) { m.stop = 0, m.walk = false, m.till = g.ticks + 10 + e.id % 5, e.angle = face; return true; }
+    }
+    if (far) {
+      if (Math.abs(e.vx || 0) + Math.abs(e.vz || 0) < 0.03) m.jam++;
+      if (++m.way > 80 || m.jam > 25) { rkLeave(g.ln, m), g.ln.out.set(e.id, g.ticks + 100), g.ln.free.set(e.id, { till: g.ticks + 8, foe: 0, asked: e.ways.ask }); return true; }
+      g.move(e, { x, z }, 0.3);
+      return true;
+    }
+    m.way = m.jam = 0;
+    const ahead = dx * L.sn + dz * L.cs, pace = st.speed * Wt * (runs ? rhT.run * 1.08 : d > 0.7 ? 1.12 : 1), v = Math.min(d, pace, Math.hypot(e.vx || 0, e.vz || 0) + pace * 0.4, runs ? 9 : Math.max(0, f.v) + 0.03 + 0.3 * d);
+    d > 1e-6 && rkStep(g, e, dx / d, dz / d, v);
+    m.walk = d > (m.walk ? f.v > 0.03 ? 0 : 0.1 : works ? 0.17 : 0.4);
+    if ((!works || runs) && m.walk && v > 0.06 && ahead > -0.3 * d) e.action = "walk", ptTurn(e, dx, dz, false); else e.angle = face;
+    return true;
+  }
+  function rkSent(g, e, q, st) {
+    if (!q.foe) {
+      if (q.asked !== e.ways.ask) return g.ln.free.delete(e.id), false;
+      const near = e.focus && g.get(e.focus), o = e.order;
+      if (g.ticks >= q.till || near && Vt(e, near) < 1.6 || !(o === "march" || o === "idle" || o === "guard" || o === "attack" && e.ways.nowAt < q.till - 13)) return g.ln.free.delete(e.id), false;
+      return true;
+    }
+    const foe = g.get(q.foe), o = e.order;
+    if (q.asked !== e.ways.ask || o === "guard" && e.guard && $(e, e.guard) > rkT.leash) return g.ln.free.delete(e.id), false;
+    if (!foe || foe.hp <= 0 || foe.rout > 0 || foe.post || o === "attack" && e.manual || o === "hold" || o === "move" || !gwSees(g, g.teams[e.team].alliance, foe)) return g.ln.free.delete(e.id), false;
+    const d = $(e, foe);
+    if (d > 144) return g.ln.free.delete(e.id), false;
+    e.focus = foe.id, e.ways.foughtAt = g.ticks;
+    if (Vt(e, foe) <= Dn(e, foe, st.range) + 1e-3) { e.angle = Math.atan2(foe.x - e.x, foe.z - e.z), e.action = "attack", e.cd < 1e-4 && !e.swing && g.beginStrike(e, foe); return true; }
+    const him = d > 9 && te[foe.kind].mounted ? g.get(foe.focus) : null, to = him?.type === "unit" && him.hp > 0 && $(him, foe) < 64 ? him : foe;
+    if (to !== foe && $(e, to) < 1.6) { e.angle = Math.atan2(foe.x - e.x, foe.z - e.z); return true; }
+    g.move(e, to, to === foe ? 0.3 : 1.2);
+    return true;
+  }
+  function rkRest(g, e) {
+    const m = g.ln?.men.size ? g.ln.men.get(e.id) : null;
+    if (!m || e.swing || e.rxRelief || (g.ticks + e.id) % 4 === 0 || m.L.gone) return false;
+    const o = e.order, L = m.L, f = m.f;
+    if (!(o === "march" || o === "idle" || o === "guard" || o === "attack" && (!e.manual || m.asked === e.ways.ask))) return false;
+    if (m.busy) {
+      const foe = m.busy;
+      if (e.cd < 0.11 || foe.hp <= 0 || foe.rout > 0 || foe.id !== m.foe) return m.busy = null, false;
+      e.angle = Math.atan2(foe.x - e.x, foe.z - e.z) + rkTurned(e, m), e.action = "attack", e.ways.foughtAt = g.ticks;
+      return true;
+    }
+    if (m.at < 1 || m.at < rkT.works && L.met && e.cd < 0.1 || m.step > g.ticks || f.v > 0.05) return false;
+    rkPlace(L, f, m);
+    const dx = L.x + rkSide * L.cs + rkFore * L.sn - e.x, dz = L.z - rkSide * L.sn + rkFore * L.cs - e.z;
+    if (dx * dx + dz * dz > (m.walk ? 0.01 : 0.03)) return false;
+    m.at < rkT.works && L.met > g.ticks - 20 && (e.action = "attack");
+    m.away = 0, e.ways.foughtAt = g.ticks;
+    return true;
+  }
+  function rkRound(g, e, v) {
+    const w = e.ways, side = g.teams[e.team].alliance;
+    if (!(w.through > g.ticks) || w.round === w.nowAt || e.detour) return;
+    w.round = w.nowAt;
+    for (const L of g.ln.lines) {
+      const F = L.files, n = F.length, i = g.ln.men.get(v.id);
+      if (L.gone || !L.met || !g.hostile(e.team, L.team) || g.ticks - L.met > 20 || i?.L === L && !i.at || !F.some((f) => f.men[0] && gwSees(g, side, f.men[0].u))) continue;
+      const at = (p) => [(p.x - L.x) * L.cs - (p.z - L.z) * L.sn, (p.x - L.x) * L.sn + (p.z - L.z) * L.cs], [s, d] = at(e), [t, b] = at(v), lo = F[0].s - 0.7, hi = F[n - 1].s + 0.7, h = F[n >> 1].h;
+      if (d < h - 0.5 || b > h - 0.6 || d - b > 22) continue;
+      const cut = s + (t - s) * (d - h) / (d - b), k = e.id % 3 * 0.5;
+      if (cut < lo || cut > hi) continue;
+      for (const q of Math.abs(s - lo) + Math.abs(t - lo) < Math.abs(s - hi) + Math.abs(t - hi) ? [lo - rkT.round - k, hi + rkT.round + k] : [hi + rkT.round + k, lo - rkT.round - k]) {
+        const put = (s, w) => ({ x: L.x + s * L.cs + w * L.sn, z: L.z - s * L.sn + w * L.cs }), y = Math.max(d, h + 2.6), l = [put(s, y), put(q, y), put(q, Math.min(h - 1.5, b + 1))].slice(Math.abs(y - d) < 0.4 ? 1 : 0);
+        if (l.every((p) => g.nav.fits(p.x, p.z, e.team, Nt(e.kind)) && g.nav.region(p, e.team) === g.nav.region(e, e.team))) return w.through = g.ticks + 120, e.detour = l, w.untilDetour = g.time + 11, w.retryDetour = g.time + 1.5, void 0;
+      }
+    }
+  }
+  function rkStep(g, e, x, z, s) { g.nav.slide(e, x * s, z * s, Nt(e.kind)); }
+  function rkFar(e, foe, range, m) {
+    const at = m.at;
+    return Dn(e, foe, range) + (!at || at > 2 ? 0 : range >= 0.95 ? rkT.over[at] : m.step > m.L.now ? rkT.lunge : 0);
+  }
+  function rkPick(g, L, m, e, st) {
+    const old = m.foe && g.get(m.foe);
+    if (old && old.hp > 0 && !(old.rout > 0) && Vt(e, old) <= rkFar(e, old, st.range, m) + 1e-3 && (g.ticks + e.id) % 7) return old;
+    let low = 1e9, foe = null;
+    const runs = e.ways.rush > 0, step = m.at === 1 && te[e.kind].range < 0.95 ? rkT.step : 0.001;
+    if (runs || (g.ticks + e.id) % (m.at < 2 ? 2 : 4) === 0) for (const q of L.near) {
+      const v = q.v;
+      if (v.hp <= 0 || v.rout > 0) continue;
+      const d = Vt(e, v) - rkFar(e, v, st.range, m);
+      if (d > (runs && !m.at ? 3 : step)) continue;
+      const s = Math.max(d, -0.3) + 0.25 * Math.abs(q.s - m.f.s) - (v === old ? 0.15 : 0) - (v.id === e.target && !v.rxRelief && Math.abs(q.s - m.f.s) < 0.5 ? 2 : 0) - rkT.weak * (1 - v.hp / v.max);
+      s < low && (low = s, foe = v);
+    }
+    m.foe = foe ? foe.id : 0;
+    return foe;
+  }
+  function rkBlow(g, e, foe, m, comes) {
+    const long = te[e.kind].range >= 0.95;
+    g.beginStrike(e, foe, comes), m.at && m.at < 3 && ((long || m.step > m.L.now) && (e.swing.over = long ? rkT.over[m.at] : rkT.lunge), e.swing.part = long ? rkT.part[m.at] : rkT.stepPart), m.step && (m.step = g.ticks + 4);
+  }
+  function rkRelief(g, u, shot) {
+    const m = g.ln.men.get(u.id), L = m.L, f = m.f, foe = g.get(shot?.from);
+    if (m.at || L.gone || f.men.length < 2 || u.hp > u.max * rkT.relief || g.ticks < f.swap || u.rxRelief || !foe || foe.order === "attack" && foe.target === u.id || foe.type !== "unit" || $(u, foe) > 12 || foe.hp <= foe.max * 0.18 && u.hp > u.max * 0.26) return;
+    const next = f.men[1], v = next.u, t = g.time;
+    if (v.hp < v.max * 0.6 || v.hp / v.max < u.hp / u.max + 0.25 || v.rxRelief || v.rxUntil > t || v.swing && !v.swing.spent) return;
+    f.swap = g.ticks + 30;
+    const at = (s, w) => ({ x: L.x + (f.s + s) * L.cs + w * L.sn, z: L.z - (f.s + s) * L.sn + w * L.cs }), side = u.id & 1 ? 0.42 : -0.42, p = at(side, f.h - 1.2), q = at(0, f.h);
+    f.men[0] = next, f.men[1] = m, next.at = 0, m.at = 1;
+    if (!rxFree(u) || !rxFree(v) || !rxReach(g, u, p) || !rxReach(g, v, q)) return void (u.ways.turns = v.ways.turns = g.ticks + 12);
+    u.rxReady = t + 9, v.rxReady = t + 4;
+    u.rxRelief = { ...p, enemy: foe.id, partner: v.id, phase: "withdraw", until: t + 1.1, end: t + 1.6 }, v.rxRelief = { ...q, enemy: foe.id, partner: u.id, phase: "cover", until: t + 1.4, end: t + 1.4 };
+  }
+  function rkCovered(g, u, shot) {
+    const m = g.ln?.men.get(u.id);
+    return !!m && m.at > 0 && !m.L.gone && !shot.big && rkArm(g.get(shot.from)?.kind) > 0;
+  }
+  function rkPass(g, u, v) { return !te[u.kind].mounted && !te[v.kind].mounted && te[u.kind].role !== "Siege" && te[v.kind].role !== "Siege" && g.nav.friendly(u.team, v.team); }
+
+  var rqT = { least: 2, apart: 0.95, spare: 0.85, near: 5.5, close: 3.5, bows: 3, wall: 4, row: 0.85, col: 0.86, lasts: 30, leash: 1.7, cover: 3.4, bare: 0.15 };
+
+  function rqWall(g, L) {
+    const F = L.files; let long = 0, n = 0, bows = 0;
+    for (const f of F) for (const m of f.men) { if (m.at > 1) break; n++, canBrace(m.u.kind, L.army) && rkArm(m.u.kind) === 2 && long++; }
+    if (long * 2 >= n) for (const u of L.bows) { const x = u.x - L.x, z = u.z - L.z; x * L.sn + z * L.cs < 1 && bows++; }
+    let his = 0, foot = 0;
+    if (bows >= rqT.wall) for (const v of L.foes) { if (v.hp <= 0 || v.rout > 0 || te[v.kind].mounted) continue; const arm = rkArm(v.kind); arm ? (foot++, arm === 2 && his++) : te[v.kind].role === "Ranged" && bows--; }
+    L.wall = long * 2 >= n && bows >= rqT.wall && his * 2 < foot;
+    if (L.wall && L.stand) for (const f of F) for (const m of f.men) m.away < 0.6 && (m.u.ways.set = g.time + 0.65);
+  }
+  function rqRows(R, L, B, lo, hi, back, till) {
+    const cols = Math.max(3, Math.min(B.length, Math.round((hi - lo) / rqT.col) + 1)), rows = Math.ceil(B.length / cols), mid = (lo + hi) / 2;
+    const l = B.map((u) => ({ u, s: (u.x - L.x) * L.cs - (u.z - L.z) * L.sn, w: (u.x - L.x) * L.sn + (u.z - L.z) * L.cs })).sort((a, b) => b.w - a.w || a.u.id - b.u.id);
+    for (let r = 0; r < rows; r++) l.slice(r * cols, (r + 1) * cols).sort((a, b) => a.s - b.s || a.u.id - b.u.id).forEach((p, i, row) => {
+      const q = R.bows.get(p.u.id), s = mid + (i - (row.length - 1) / 2) * rqT.col, w = back - r * rqT.row;
+      if (q && q.L === L) q.s = s, q.w = w, q.till = till; else R.bows.set(p.u.id, { L, s, w, till, asked: p.u.ways.ask });
+    });
+    return [cols, rows];
+  }
+  function rqClose(R, L, now) {
+    if (L.met ? now - L.met > 20 : !L.drew) return;
+    const F = L.files, B = L.bows.filter((u) => rkMine(L, u) && (!L.met || !u.focus && !(u.manual && u.order === "attack") && (u.x - L.x) * L.sn + (u.z - L.z) * L.cs < -4)); if (!B.length) return;
+    let top = 0, deep = 0; for (const f of F) top += f.h / F.length, deep = Math.max(deep, f.men.length);
+    rqRows(R, L, B, F[0].s, F[F.length - 1].s, top - rkBack(L, deep - 1) - 1, now + 8);
+  }
+  function rqGuard(g, R, L) {
+    rqWall(g, L);
+    const F = L.files, n = F.length; if (!n) return;
+    const now = g.ticks, lo = F[0].s, hi = F[n - 1].s, H = [];
+    let all = 0, deep = 0, top = 0, spare = 0;
+    for (const f of F) all += f.men.length, top += f.h / n, deep = Math.max(deep, f.men.length);
+    spare = Math.max(1, Math.floor((all - n) / 2));
+    for (const v of L.foes) {
+      if (v.hp <= 0 || v.rout > 0) continue;
+      const x = v.x - L.x, z = v.z - L.z, s = x * L.cs - z * L.sn, w = x * L.sn + z * L.cs, out = s < lo - 1 || s > hi + 1;
+      if (rwHorse(v.kind)) {
+        if (w > top - 0.6 && !out || w > top + 2.5 || te[g.get(v.focus)?.kind]?.mounted) continue;
+        H.push({ v, s, w, far: Math.max(lo - s, s - hi, 0) + Math.max(0, top - 4 - w) });
+      } else if (spare > 0 && w < (out ? 0.4 : -0.9) + top && w > top - 9 && s > lo - 5 && s < hi + 5) {
+        let need = 2 - (g.engaged.get(v.id) || 0);
+        while (need-- > 0 && spare > 0) {
+          const pick = rqLast(L, v, 30, 0); if (!pick) break;
+          rkLeave(R, pick), R.free.set(pick.u.id, { till: now + 80, foe: v.id, asked: pick.u.ways.ask }), pick.u.focus = v.id, pick.u.route = pick.u.detour = null, spare--;
+        }
+      }
+    }
+    L.long = false; for (const f of F) for (const m of f.men) rkArm(m.u.kind) === 2 && canBrace(m.u.kind, L.army) && (L.long = true);
+    const old = L.hedge; if (!old && H.length < rqT.least) return;
+    if (H.length >= rqT.least) L.hedge = old || { men: [], till: 0 }, L.hedge.till = now + rqT.lasts, L.hedge.H = H;
+    else if (old.H = H, now > old.till) { for (const q of old.men) R.free.get(q.u.id) === q && R.free.delete(q.u.id); return void (L.hedge = null); }
+    const E = L.hedge;
+    for (let i = E.men.length - 1; i >= 0; i--) { const q = E.men[i]; (R.free.get(q.u.id) !== q || q.u.hp <= 0) && E.men.splice(i, 1); }
+    const B = L.bows, some = B.length >= rqT.bows, mid = (lo + hi) / 2;
+    let wide = (hi - lo) / 2 + rqT.apart, back = top - rkDepth(Math.min(deep - 1, 2)) - 0.95;
+    if (some) {
+      const [cols, rows] = rqRows(R, L, B, lo, hi, back, now + 12);
+      wide = Math.max(wide, (cols - 1) / 2 * rqT.col + rqT.apart), back -= (rows - 1) * rqT.row + 0.95;
+    }
+    const side = Math.max(0.3, top - 0.7 - back), len = 2 * side + 2 * wide, on = (s, w) => { s -= mid; return w > back && (s < -wide || s > wide) || w > back ? s < 0 ? Ie(top - 0.7 - w, 0, side) : len - Ie(top - 0.7 - w, 0, side) : side + Ie(s + wide, 0, 2 * wide); };
+    for (const h of H) h.p = on(h.s, h.w);
+    H.sort((a, b) => a.p - b.p || a.v.id - b.v.id);
+    const long = L.long, near = H.filter((h) => h.far < rqT.near).length,
+      hot = H.filter((h) => { const x = L.x - h.v.x, z = L.z - h.v.z; return h.far < 3.2 || h.far < 8 && (h.v.vx || 0) * x + (h.v.vz || 0) * z > 0.2 * Math.sqrt(x * x + z * z); }).length,
+      k = Math.min(Math.ceil((long ? hot * 0.5 : near * 0.8) * (some ? 1 : rqT.bare)), Math.floor(len / rqT.apart), Math.ceil((all + E.men.length - n) * rqT.spare));
+    while (E.men.length < k) {
+      const h = H[Math.floor(E.men.length * H.length / k)], pick = rqLast(L, h.v, 1e9, 9); if (!pick) break;
+      rkLeave(R, pick); const q = { u: pick.u, L, post: true, till: now + 12, foe: 0, s: 0, w: 0, a: 0, h: 0, asked: pick.u.ways.ask, walk: true };
+      R.free.set(pick.u.id, q), E.men.push(q), pick.u.route = pick.u.detour = null;
+    }
+    for (const q of E.men) if (!q.walk && canBrace(q.u.kind, L.army)) for (const u of B) $(u, q.u) < rqT.cover ** 2 && (u.ways.set = g.time + 0.65);
+    const m = E.men.length; if (!m || !H.length) { for (const q of E.men) q.till = now + 12; return; }
+    const P = []; for (let i = 0; i < m; i++) P.push(H[Math.floor((i + 0.5) * H.length / m)].p);
+    const a = P.slice(), b = P.slice();
+    for (let i = 1; i < m; i++) a[i] = Math.max(a[i], a[i - 1] + rqT.apart);
+    for (let i = m - 2; i >= 0; i--) b[i] = Math.min(b[i], b[i + 1] - rqT.apart);
+    for (const q of E.men) q.p = on((q.u.x - L.x) * L.cs - (q.u.z - L.z) * L.sn, (q.u.x - L.x) * L.sn + (q.u.z - L.z) * L.cs);
+    E.men.sort((x, y) => x.p - y.p || x.u.id - y.u.id).forEach((q, i) => {
+      const p = Ie((a[i] + b[i]) / 2, i * rqT.apart, len - (m - 1 - i) * rqT.apart);
+      q.till = now + 12, q.h = H[Math.floor((i + 0.5) * H.length / m)].v.id;
+      if (p < side) q.s = mid - wide, q.w = top - 0.7 - p; else if (p > len - side) q.s = mid + wide, q.w = top - 0.7 - (len - p); else q.s = mid - wide + p - side, q.w = back;
+    });
+  }
+  function rqLast(L, v, best, more) {
+    let pick = null;
+    for (const f of L.files) { const l = f.men; if (l.length < 2) continue; const m = l[l.length - 1], d = $(m.u, v) - (rwHorse(v.kind) && canBrace(m.u.kind, L.army) ? 9 + 4 * more : 0); d < best && !(m.step > L.now) && (best = d, pick = m); }
+    return pick;
+  }
+  function rqMan(g, e, q, st) {
+    const L = q.L, o = e.order, R = g.ln;
+    if (L.gone || g.ticks > q.till || q.asked !== e.ways.ask || !(o === "march" || o === "idle" || o === "guard" || o === "attack") || o === "attack" && e.manual && !rkSentAll(g, e)) return R.free.delete(e.id), false;
+    const x = L.x + q.s * L.cs + q.w * L.sn, z = L.z - q.s * L.sn + q.w * L.cs, rider = g.get(q.h);
+    let foe = e.focus && g.get(e.focus), low = 1e9;
+    if (!foe || foe.type !== "unit" || foe.hp <= 0 || foe.rout > 0 || !g.hostile(e.team, foe.team) || Vt(e, foe) > Dn(e, foe, st.range) + 1e-3 || (g.ticks + e.id) % 7 === 0) {
+      foe = null;
+      if ((g.ticks + e.id) % 2) { const v = q.on; v && v.hp > 0 && !(v.rout > 0) && !v.post && ($(v, { x, z }) < rqT.leash ** 2 + 2 || Vt(e, v) <= Dn(e, v, st.range) + 1e-3) && (foe = v); }
+      else for (const v of L.foes) { if (v.hp <= 0 || v.rout > 0 || v.post) continue; const d = $(e, v) - (te[v.kind].mounted ? 1 : 0); d < low && ($(v, { x, z }) < rqT.leash ** 2 + 2 || Vt(e, v) <= Dn(e, v, st.range) + 1e-3) && (low = d, foe = v); }
+      q.on = foe;
+    }
+    e.ways.foughtAt = g.ticks, e.delay = e.jam = e.stuck = 0, e.focus = foe ? foe.id : q.h;
+    if (foe && Vt(e, foe) <= Dn(e, foe, st.range) + 1e-3) { e.angle = Math.atan2(foe.x - e.x, foe.z - e.z), e.action = "attack", e.cd < 1e-4 && !e.swing && g.beginStrike(e, foe); return true; }
+    if (e.swing && !e.swing.spent) return true;
+    const long = canBrace(e.kind, g.teams[e.team]), to = foe && !(long && foe.momentum > 0.5) ? foe : null, px = to ? to.x : x, pz = to ? to.z : z, dx = px - e.x, dz = pz - e.z, d = Math.sqrt(dx * dx + dz * dz), look = rider && rider.hp > 0 ? Math.atan2(rider.x - e.x, rider.z - e.z) : e.angle;
+    if (!to && d < (q.walk ? 0.12 : 0.45)) {
+      q.walk = false, e.angle = look, e.route = null, e.ways.set = g.time + 0.45;
+      if (long && rider && rider.hp > 0 && $(rider, e) < 45) { Math.cos((e.steady ? e.front : look) - look) < 0.8 && (e.steady = 0); e.steady || (e.front = look), e.rxUntil = g.time + 0.35, e.rxRider = rider.id; }
+      return true;
+    }
+    q.walk = true;
+    if (d > 1.5 || !g.nav.fits(px, pz, e.team, 0.25)) return g.move(e, { x: px, z: pz }, 0.3), true;
+    rkStep(g, e, dx / d, dz / d, Math.min(d, st.speed * Wt)), e.action = "walk", d > 0.5 ? ptTurn(e, dx, dz, false) : e.angle = look;
+    return true;
+  }
+  function rqFree(g, R, e) { R.bows.delete(e.id); if (e.order !== "attack" || !e.manual || e.focus === e.target) return; const v = g.get(e.target); v?.type === "unit" && v.hp > 0 && (e.focus = 0); }
+  function rqBow(g, e, st) {
+    const R = g.ln, q = R.bows.get(e.id), L = q.L;
+    if (!L.gone && q.asked !== e.ways.ask && L.files.length && rkStays(g, e, { L, f: L.files[L.files.length >> 1] })) q.asked = e.ways.ask;
+    if (L.gone || g.ticks > q.till || q.asked !== e.ways.ask || !rqMay(g, e)) return rqFree(g, R, e), false;
+    let x = L.x + q.s * L.cs + q.w * L.sn, z = L.z - q.s * L.sn + q.w * L.cs;
+    if (e.order === "attack" && e.manual) { const v = g.get(e.target); if (v?.type === "unit" && v.hp > 0) { const a = v.x - x, b = v.z - z, l = Math.sqrt(a * a + b * b), k = l - (st.range + ht[e.kind] + ht[v.kind]) + 0.25; k > 0 && k < 4 && (x += a / l * Math.min(k, 2), z += b / l * Math.min(k, 2)); } }
+    const d = (x - e.x) ** 2 + (z - e.z) ** 2;
+    e.ways.foughtAt = g.ticks;
+    if ((g.ticks + e.id) % 4 === 0 && !e.swing) rqAim(g, e, L, st.range);
+    const foe = e.focus ? g.get(e.focus) : null;
+    if (foe && foe.hp > 0 && !(foe.rout > 0) && !foe.post && g.hostile(e.team, foe.team) && Vt(e, foe) <= Dn(e, foe, st.range) + 1e-3) {
+      if (d > 0.36 && e.cd >= 0.12 && !(e.swing && !e.swing.spent) && g.nav.fits(x, z, e.team, 0.25)) return g.move(e, { x, z }, 0.3), true;
+      e.angle = Math.atan2(foe.x - e.x, foe.z - e.z), e.action = "attack", e.cd < 1e-4 && !e.swing && g.beginStrike(e, foe);
+      return true;
+    }
+    if (e.swing && !e.swing.spent) return true;
+    if (d < 0.36) return e.angle = L.a, true;
+    return g.nav.fits(x, z, e.team, 0.25) && (g.move(e, { x, z }, 0.3), true);
+  }
+  function rqAim(g, e, L, reach) {
+    const old = g.get(e.focus), near = (v) => { if (!rwHorse(v.kind)) return false; const x = e.x - v.x, z = e.z - v.z, q = x * x + z * z; return q < rqT.close ** 2; };
+    if (old && old.hp > 0 && !(old.rout > 0) && Vt(e, old) <= reach && near(old)) return;
+    let low = 1e9, foe = null; const own = reach + ht[e.kind], told = e.order === "attack" && e.manual ? 30 : 5;
+    for (const v of L.foes) {
+      if (v.hp <= 0 || v.rout > 0 || v.post) continue;
+      const x = e.x - v.x, z = e.z - v.z, q = x * x + z * z, far = own + ht[v.kind]; if (q > far * far) continue;
+      const d = Math.sqrt(q);
+      const c = d + 0.25 * Math.max(0, (g.incoming.get(v.id) || 0) - 0.5 * v.hp) + (near(v) ? -50 : te[v.kind].mounted ? 6 : 0) - (v === old ? 1 : 0) - (v.id === e.target ? told : 0);
+      c < low && (low = c, foe = v);
+    }
+    foe && (e.focus = foe.id);
+  }
+  function rqMay(g, u) {
+    const d = te[u.kind]; if (!(d.range > 2)) return false;
+    const o = u.order;
+    return !d.mounted && d.damage > 0 && d.role === "Ranged" && !u.post && !u.climb && !u.rout && !u.breach && u.sentry == null && u.tactic !== "focus" && (o === "march" || o === "idle" || o === "guard" && $(u, u.guard || u) < 40 || o === "attack" && (!u.manual || rkSentAll(g, u))) && !(u.manual && u.ways.through > g.ticks);
+  }
+
+  var rwT = {
+    least: 3, link: 3.4, sight: 15, lost: 8,
+    start: 6.6, room: 1.2, rows: 1.35,
+    hack: 16, gather: 26, rest: 75, heels: 3, run: 38, ride: 95,
+    horse: 11, out: 3.6, stay: 0.15, heavy: 1, anvil: 2, points: 1.5, block: 1.4,
+    each: 5, shy: 300, guard: 5,
+    bows: 8, front: 3,
+    about: 2.5,
+    waits: 120, sees: 9, ahead: 0.5, alone: 14, told: 80,
+  };
+  var rwOf = (g) => g.rw ??= { wings: [], men: new Map(), wait: new Map(), foot: new Map(), loose: new Map(), next: 1 };
+  function rwHorse(kind) { return moLance(kind) && !te[kind].large; }
+  function rwWithFoot(g, u) {
+    const F = rwOf(g).foot, k = u.ways.ask * 16 + u.team;
+    if (!F.has(k)) { let n = 0; for (const v of g.units) v.team === u.team && v.manual && v.ways.ask === u.ways.ask && v.hp > 0 && rkArm(v.kind) && n++; F.set(k, (g.ticks + 600) * (n < rkT.least ? -1 : 1)); }
+    return F.get(k) > 0;
+  }
+  function rwStays(g, W, q) {
+    const u = q.u, o = u.order, p = o === "attack" ? g.get(u.target) : o === "march" ? u.destination : null;
+    if (!u.manual || !q.manual || !p || !rwWithFoot(g, u) || !W.foes.some((v) => v.hp > 0 && $(v, p) < 64)) return false;
+    return q.asked = u.ways.ask, q.order = o, u.ways.through = 0, true;
+  }
+  function rwFit(g, u) {
+    const o = u.order;
+    return u.hp > u.max * 0.22 && !u.post && !u.climb && !u.rout && !u.regroup && (u.morale ?? 100) > 32 && u.sentry == null && !u.raidUntil && !u.escort && !u.aidUntil && !u.breach &&
+      u.tactic !== "escort" && u.tactic !== "patrol" && u.tactic !== "flank" && !cgPosts.has(u) && !huntOrders.has(u) && !(u.manual && u.ways.through > g.ticks) &&
+      (o === "march" || o === "idle" || !u.manual && o === "guard" && $(u, u.guard || u) < 144 || o === "attack" && g.get(u.target)?.type === "unit" && (!u.manual || rwWithFoot(g, u)));
+  }
+
+  function rwGather(g, R) {
+    const m = g.mo; if (!m) return;
+    rwWait(g, R, m);
+    let keys = null;
+    for (const u of m.riders) {
+      if (R.wait.has(u.id) || R.men.has(u.id) || u.hp <= 0 || !rwHorse(u.kind) || !(u.focus || u.order === "march" || u.order === "attack")) continue;
+      const side = g.teams[u.team].alliance, a = u.angle;
+      if (!u.focus && moNear(m, m.all, u.x, u.z) - moNear(m, m.own[side], u.x, u.z) < 0.3) { const x = u.x + 6 * Math.sin(a), z = u.z + 6 * Math.cos(a); if (moNear(m, m.all, x, z) - moNear(m, m.own[side], x, z) < 0.3) continue; }
+      if (!rwFit(g, u)) continue;
+      const key = rkCo(u) || -(u.team + 1);
+      keys ??= new Map(), keys.has(key) ? keys.get(key).push(u) : keys.set(key, [u]);
+    }
+    if (!keys) return;
+    for (const l of keys.values()) while (l.length >= rwT.least) {
+      const men = [l.pop()];
+      for (let i = 0; i < men.length && men.length < 16; i++) for (let k = l.length - 1; k >= 0 && men.length < 16; k--) $(men[i], l[k]) < rwT.link ** 2 && men.push(...l.splice(k, 1));
+      if (men.length < rwT.least) continue;
+      men.sort((a, b) => a.id - b.id);
+      const W = { id: R.next++, team: men[0].team, side: g.teams[men[0].team].alliance, men: [], foes: [], foot: [], set: [], st: "", at: g.ticks, till: 0, x: 0, z: 0, hx: 0, hz: 1, way: [], cols: 1, idle: 0, shy: 0, twice: false, went: 0, hits: 0, rest: 0, heels: 0, gone: false };
+      for (const u of men) { const q = { u, W, i: 0, s: 0, w: 0, foe: 0, hit: 0, jam: 0, there: -1, asked: u.ways.ask, order: u.order, manual: u.manual }; W.men.push(q); }
+      rwLook(g, W);
+      if (W.foes.length < rwT.least) continue;
+      for (const q of W.men) R.men.set(q.u.id, q), g.mo.act.delete(q.u.id), q.u.soTurn && (q.u.soTurn = undefined);
+      R.wings.push(W), rwPlan(g, W);
+    }
+  }
+  function rwWait(g, R, m) {
+    R.wait.clear();
+    for (const [k, t] of R.foot) Math.abs(t) < g.ticks && R.foot.delete(k);
+    for (const [k, t] of R.loose) t < g.ticks && R.loose.delete(k);
+    let co = null;
+    for (const u of m.riders) {
+      if (!u.manual || !u.ways.nowAt || g.ticks - u.ways.nowAt > rwT.waits || u.order !== "march" && u.order !== "attack" || u.hp <= 0 || R.men.has(u.id) || !rwHorse(u.kind)) continue;
+      const to = u.order === "attack" ? g.get(u.target) : u.destination;
+      if (!to) continue;
+      const x = to.x - u.x, z = to.z - u.z, l = Math.sqrt(x * x + z * z) || 1, k = Math.min(rwT.sees, l) / l, px = u.x + x * k, pz = u.z + z * k, own = m.own[g.teams[u.team].alliance];
+      if (!u.focus && moNear(m, m.all, px, pz) - moNear(m, own, px, pz) < 0.3) continue;
+      const key = u.ways.ask * 16 + u.team; let c = (co ??= new Map()).get(key);
+      c || co.set(key, c = { to, men: [], n: 0, d: 0, met: false, hit: false }), c.men.push([u, l]), g.time - (u.hit ?? -9) < 1 && (c.hit = true);
+    }
+    if (!co) return;
+    for (const u of g.units) {
+      if (!u.manual || !u.ways.nowAt || u.hp <= 0 || !rkArm(u.kind)) continue;
+      const c = co.get(u.ways.ask * 16 + u.team);
+      c && (c.n++, c.d += Math.sqrt((u.x - c.to.x) ** 2 + (u.z - c.to.z) ** 2), g.ln.men.get(u.id)?.L.met && (c.met = true));
+    }
+    for (const [k, c] of co) {
+      if (c.n < rkT.least) continue;
+      R.foot.set(k, g.ticks + 600);
+      c.hit && R.loose.set(k, g.ticks + rwT.waits);
+      if (!c.met && !R.loose.has(k)) for (const [u, l] of c.men) {
+        const foe = u.focus && g.get(u.focus);
+        l > c.d / c.n - rwT.ahead || c.d / c.n - l > rwT.alone || foe && $(foe, u) < (te[foe.kind]?.mounted ? 36 : 9) || R.wait.set(u.id, l);
+      }
+    }
+  }
+  function rwLeave(R, q) { const i = q.W.men.indexOf(q); i >= 0 && q.W.men.splice(i, 1), R.men.get(q.u.id) === q && R.men.delete(q.u.id); }
+  function rwEnd(R, W) { for (const q of W.men) R.men.get(q.u.id) === q && R.men.delete(q.u.id); W.men.length = 0, W.gone = true; }
+  function rwLook(g, W) {
+    let x = 0, z = 0; const n = W.men.length;
+    for (const q of W.men) x += q.u.x, z += q.u.z;
+    W.x = x / n, W.z = z / n, W.foes.length = W.foot.length = W.set.length = 0;
+    g.nearby(W, rwT.sight, (v) => { rkFoe(g, W.side, W.team, v) ? (W.foes.push(v), v.ways.set > g.time && rkArm(v.kind) && W.set.push(v)) : v.type === "unit" && v.team === W.team && rkArm(v.kind) && !(v.rout > 0) && W.foot.push(v); });
+  }
+  function rwKeep(g, R, W) {
+    const now = g.ticks;
+    for (let i = W.men.length - 1; i >= 0; i--) { const q = W.men[i], u = q.u; u.ways.ask !== q.asked && u.hp > 0 && rwStays(g, W, q); if (u.hp <= 0 || !g.objects.has(u.id) || !rwFit(g, u) || u.order !== q.order || u.manual !== q.manual || u.ways.ask !== q.asked) rwLeave(R, q); }
+    if (W.men.length < 2) return rwEnd(R, W);
+    rwLook(g, W);
+    if (!W.foes.length) { if (++W.idle > rwT.lost) rwEnd(R, W); return; }
+    W.idle = 0;
+    const horse = rwNearest(W, W.foes, true, W.st === "meet" ? 8 : 7.5);
+    if (W.st === "ride") {
+      if (horse) return rwMeet(g, W);
+      let heels = 0;
+      for (const v of W.foes) if (rkArm(v.kind) && v.hp > 0 && !(v.rout > 0)) { if (te[W.men[0].u.kind].armor < 2 && canBrace(v.kind, g.teams[v.team])) { if ($(v, W) < 12) { heels = 0; break; } continue; } for (const q of W.men) if ($(q.u, v) < 4) { heels++; break; } }
+      W.heels = heels * 3 >= W.men.length ? W.heels + 1 : 0;
+      if (W.heels >= rwT.heels) return W.heels = 0, rwAim(g, W, W.foes.filter((v) => v.hp > 0 && !(v.rout > 0) && $(v, W) < 64), rwNearest(W, W.foes, false, 8) || W.foes[0]);
+      const prey = g.get(W.prey);
+      if (now - W.at > 10 && (!prey || prey.hp <= 0 || prey.rout > 0 || $(prey, W.to) > 12)) return rwPlan(g, W);
+      const last = W.way.length < 2, p = W.way[0];
+      if (!last) { (W.x - p.x) ** 2 + (W.z - p.z) ** 2 < 5 && (W.way.shift(), rwFace(W)); if (now - W.at > rwT.ride) return rwCharge(g, W); return; }
+      let there = 0, tired = 0;
+      for (const q of W.men) { const a = rwSpot(W, q, p); (q.u.x - a.x) ** 2 + (q.u.z - a.z) ** 2 < 1.3 && there++; (q.u.recover || 0) > g.time + 0.6 && tired++; }
+      there * 2 >= W.men.length && !W.till && (W.till = now + rwT.gather, W.rest = W.hits ? now + rwT.rest : 0);
+      if (W.till && now < W.rest) return;
+      if (W.till && (there >= W.men.length * 0.8 && tired * 3 < W.men.length || now > W.till) || now - W.at > rwT.ride) rwBetter(g, W) || rwShy(g, W, p) ? rwPlan(g, W) : rwCharge(g, W);
+    } else if (W.st === "run") {
+      let hit = 0; for (const q of W.men) q.hit && hit++;
+      (hit * 2 >= W.men.length || now - W.at > rwT.run) && (W.st = "hit", W.at = now);
+    } else if (W.st === "hit") {
+      if (horse && !W.meets) return rwMeet(g, W);
+      if (now - W.at < rwT.hack) return;
+      let arms = 0, near = 0, held = 0;
+      for (const v of W.foes) {
+        let d = 1e9; for (const q of W.men) d = Math.min(d, $(q.u, v));
+        if (d > 16) continue;
+        near++;
+        if (d >= 5 || !rkArm(v.kind)) continue;
+        const long = canBrace(v.kind, g.teams[v.team]);
+        if (g.ln.men.get(v.id)?.L.met > g.ticks - 20 && !te[g.get(v.focus)?.kind]?.mounted) long || held++; else arms += moKind(v.kind).worth * (long ? 2.5 : 1) * v.hp / v.max;
+      }
+      held = held * 2 >= W.men.length;
+      let own = 0; for (const V of R.wings) if (V === W || held && V.side === W.side && V.st !== "ride" && $(V, W) < 36) for (const q of V.men) own += moKind(q.u.kind).worth * q.u.hp / q.u.max;
+      if (!near || !W.meets && arms > own * (held ? rwT.anvil : te[W.men[0].u.kind].armor > 2 ? rwT.heavy : rwT.stay)) rwPlan(g, W);
+    } else if (!horse) rwPlan(g, W);
+    else if (now - W.at > 20) W.st = "hit", W.at = now, W.meets = true;
+  }
+  function rwNearest(W, l, horse, far) {
+    let low = far * far, best = null;
+    for (const v of l) { if (horse && !rwHorse(v.kind) || v.hp <= 0 || v.rout > 0) continue; const d = (v.x - W.x) ** 2 + (v.z - W.z) ** 2; d < low && (low = d, best = v); }
+    return best;
+  }
+
+  function rwPlan(g, W) {
+    const F = W.foes.filter((v) => v.hp > 0 && !(v.rout > 0)), n = W.men.length, light = te[W.men[0].u.kind].armor < 2;
+    W.meets = false, W.went++;
+    if (!F.length) return void (W.st = "hit", W.at = g.ticks);
+    if (rwNearest(W, F, true, rwT.horse)) return rwMeet(g, W);
+    const T = F.map((v) => {
+      const k = moKind(v.kind), seen = YA(v, W, moFacing(v)); let s = 0.3 * Math.sqrt((v.x - W.x) ** 2 + (v.z - W.z) ** 2) - (k.soft ? rwT.bows : 0) - (v.focus && rkArm(v.kind) && seen < 0 ? 2 : 0) + (canBrace(v.kind, g.teams[v.team]) ? light ? 6 : 3 : 0);
+      for (const w of F) if (w !== v && $(v, w) < 3.3) s += moKind(w.kind).soft ? -0.6 : canBrace(w.kind, g.teams[w.team]) ? light ? 1.6 : 1 : 0.25;
+      return { v, s };
+    }).sort((a, b) => a.s - b.s || a.v.id - b.v.id);
+    const mid = Mi(F), nav = g.nav, land = nav.region(W.men[0].u, W.team), prey = [];
+    for (const t of T) { if (prey.length > 2) break; prey.every((p) => $(p.v, t.v) > 6) && prey.push(t); }
+    let low = 1e9, best = null;
+    for (const { v, s } of prey) for (let k = 0; k < 10; k++) {
+      const a = k * 0.62832 + 0.3, sx = Math.sin(a), sz = Math.cos(a), p = { x: v.x + rwT.start * sx, z: v.z + rwT.start * sz };
+      if (!gi(p.x, p.z, g.height) || !nav.fits(p.x, p.z, W.team, 0.44) || nav.region(p, W.team) !== land) continue;
+      let c = s, dx = p.x - W.x, dz = p.z - W.z; const far = Math.sqrt(dx * dx + dz * dz);
+      c += 0.3 * far;
+      if (W.st === "ride" && far > 1) c += rwT.about * (1 - (dx * W.hx + dz * W.hz) / far);
+      for (const f of F) {
+        const x = f.x - v.x, z = f.z - v.z, w = x * sx + z * sz, side = Math.abs(x * sz - z * sx), arm = rkArm(f.kind);
+        if (w > 0.5 && w < 6 && side < 1.5) c += arm ? canBrace(f.kind, g.teams[f.team]) ? light ? 3 : 2 : 1.1 : 0.1;
+        if (arm) { const d = (f.x - p.x) ** 2 + (f.z - p.z) ** 2; d < 16 && (c += d < 6 ? 2.5 : 1); }
+        if (arm && far > 3) { const w2 = ((f.x - W.x) * dx + (f.z - W.z) * dz) / far; w2 > 0.8 && w2 < far && Math.abs((f.x - W.x) * dz - (f.z - W.z) * dx) / far < 1.6 && (c += 0.35); }
+      }
+      for (const f of W.foot) {
+        const x = f.x - v.x, z = f.z - v.z, w = x * sx + z * sz;
+        if (w > 0 && w < 6.5 && Math.abs(x * sz - z * sx) < 1.3) c += 0.8;
+        if (far > 2) { const w2 = ((f.x - W.x) * dx + (f.z - W.z) * dz) / far; w2 > 0 && w2 < far + 1 && Math.abs((f.x - W.x) * dz - (f.z - W.z) * dx) / far < 1.6 && (c += 0.7); }
+      }
+      if (!moKind(v.kind).soft) { const see = YA(v, p, moFacing(v)); c += 1.6 * see + (see > 0.4 ? rwT.front : 0); }
+      if (c < low && nav.wide(p, v, W.team, 0.44)) low = c, best = { v, p };
+    }
+    if (!best) { for (const q of W.men) q.foe = 0; return void (W.st = "hit", W.at = g.ticks); }
+    W.st = "ride", W.at = g.ticks, W.till = 0, W.prey = best.v.id, W.to = { x: best.v.x, z: best.v.z }, W.way = rwRound(g, W, F, mid, best.p);
+    rwRows(W);
+  }
+  function rwRound(g, W, F, mid, p) {
+    const at = { x: W.x, z: W.z }, clear = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l = Math.sqrt(dx * dx + dz * dz) || 1; let n = 0; for (const l2 of [F, W.foot]) for (const f of l2) { if (!rkArm(f.kind)) continue; const w = ((f.x - a.x) * dx + (f.z - a.z) * dz) / l; w > 0.9 && w < l && Math.abs((f.x - a.x) * dz - (f.z - a.z) * dx) / l < 1.7 && n++; } return n < 1; };
+    if (clear(at, p)) return [p];
+    let r = 0; for (const f of F) r = Math.max(r, Math.min(9, Math.sqrt($(f, mid))));
+    r += rwT.out;
+    const a0 = Math.atan2(W.x - mid.x, W.z - mid.z), a1 = Math.atan2(p.x - mid.x, p.z - mid.z), turn = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+    for (const t of [turn, turn - Math.sign(turn || 1) * 2 * Math.PI]) {
+      const way = [], n = Math.max(1, Math.ceil(Math.abs(t) / 0.8)); let ok = true, last = at;
+      for (let i = 1; i < n + 1 && ok; i++) {
+        const a = a0 + t * i / (n + 1), q = { x: mid.x + r * Math.sin(a), z: mid.z + r * Math.cos(a) };
+        ok = gi(q.x, q.z, g.height) && g.nav.fits(q.x, q.z, W.team, 0.44) && g.nav.wide(last, q, W.team, 0.44);
+        ok && (way.push(q), last = q);
+      }
+      if (!ok || !g.nav.wide(last, p, W.team, 0.44)) continue;
+      while (way.length && clear(at, way[1] || p) && g.nav.wide(at, way[1] || p, W.team, 0.44)) way.shift();
+      return way.concat(p);
+    }
+    return [p];
+  }
+  function rwFace(W) { const p = W.way[0], x = p.x - W.x, z = p.z - W.z, l = Math.sqrt(x * x + z * z) || 1; W.hx = x / l, W.hz = z / l; }
+  function rwRows(W) {
+    rwFace(W);
+    const n = W.men.length, cols = W.cols = Math.min(6, Math.ceil(Math.sqrt(n * 2))), l = W.men.slice().sort((a, b) => (b.u.x - a.u.x) * W.hx + (b.u.z - a.u.z) * W.hz || a.u.id - b.u.id);
+    for (let r = 0; r * cols < n; r++) l.slice(r * cols, (r + 1) * cols).sort((a, b) => (a.u.x - b.u.x) * W.hz - (a.u.z - b.u.z) * W.hx || a.u.id - b.u.id).forEach((q, i, row) => { q.s = (i - (row.length - 1) / 2) * rwT.room, q.w = -r * rwT.rows; });
+  }
+  function rwSpot(W, q, p) {
+    if (W.way.length > 1) return { x: p.x + q.s * W.hz + q.w * W.hx, z: p.z - q.s * W.hx + q.w * W.hz };
+    const x = W.to.x - p.x, z = W.to.z - p.z, l = Math.sqrt(x * x + z * z) || 1;
+    return { x: p.x + (q.s * z + q.w * x) / l, z: p.z + (-q.s * x + q.w * z) / l };
+  }
+  function rwBetter(g, W) {
+    const v = g.get(W.prey);
+    if (W.twice || !v || moKind(v.kind).soft || !W.foes.some((f) => moKind(f.kind).soft && f.hp > 0 && $(f, W) < 144)) return false;
+    return W.twice = true;
+  }
+  function rwShy(g, W, p) {
+    if (te[W.men[0].u.kind].armor > 1 || W.shy && g.ticks - W.shy > (W.men[0].manual ? rwT.told : rwT.shy)) return false;
+    const v = g.get(W.prey); if (!v) return false;
+    let n = 0;
+    for (const s of W.foes) if (s.hp > 0 && $(s, v) < rwT.guard ** 2 && canBrace(s.kind, g.teams[s.team]) && g.ln.men.get(s.id)?.at !== 0) n++;
+    if (n * rwT.each < W.men.length) return false;
+    W.shy ||= g.ticks;
+    return true;
+  }
+  function rwCharge(g, W) {
+    const p = g.get(W.prey) || rwNearest(W, W.foes, false, 12);
+    if (!p) return rwPlan(g, W);
+    rwAim(g, W, W.foes.filter((v) => v.hp > 0 && !(v.rout > 0) && $(v, p) < 16), p);
+  }
+  function rwMeet(g, W) {
+    const p = rwNearest(W, W.foes, true, rwT.horse + 2);
+    if (!p) return rwPlan(g, W);
+    rwAim(g, W, W.foes.filter((v) => rwHorse(v.kind) && v.hp > 0 && !(v.rout > 0) && $(v, p) < 30), p), W.meets = true;
+  }
+  function rwAim(g, W, l, p) {
+    const x = p.x - W.x, z = p.z - W.z, d = Math.sqrt(x * x + z * z) || 1, used = new Map();
+    W.hits++, W.st = "run", W.at = g.ticks, W.hx = x / d, W.hz = z / d;
+    for (const q of W.men.slice().sort((a, b) => $(a.u, p) - $(b.u, p) || a.u.id - b.u.id)) {
+      let low = 1e9, foe = null; const u = q.u, s = (u.x - W.x) * W.hz - (u.z - W.z) * W.hx;
+      for (const v of l) { const t = (v.x - W.x) * W.hz - (v.z - W.z) * W.hx, c = Math.sqrt($(u, v)) + 0.5 * Math.abs(s - t) + 2.6 * (used.get(v.id) || 0) - (moKind(v.kind).soft ? 1.5 : 0) + (canBrace(v.kind, g.teams[v.team]) ? 2 * Math.max(0, YA(v, u, moFacing(v))) : 0); c < low && (low = c, foe = v); }
+      q.foe = foe ? foe.id : 0, q.hit = q.jam = 0, foe && used.set(foe.id, (used.get(foe.id) || 0) + 1), u.route = u.detour = null;
+    }
+  }
+
+  function rwTick(g) {
+    const R = rwOf(g);
+    if (g.ticks % 5 !== 3) return;
+    for (const W of R.wings) rwKeep(g, R, W);
+    if (R.wings.length) R.wings = R.wings.filter((W) => !W.gone);
+    rwGather(g, R);
+  }
+  function rwMan(g, u) {
+    const q = g.rw?.men.get(u.id);
+    if (!q) return !!g.rw?.wait.has(u.id) && !u.swing && (u.ways.foughtAt = g.ticks, u.action = "idle", true);
+    const W = q.W;
+    if ((u.ways.ask !== q.asked || u.order !== q.order) && !rwStays(g, W, q) || u.rout) return rwLeave(g.rw, q), false;
+    if (W.st === "ride") {
+      if (u.swing && !u.swing.spent) return false;
+      const p = W.way[0], a = rwSpot(W, q, p), dx = a.x - u.x, dz = a.z - u.z, d = Math.sqrt(dx * dx + dz * dz);
+      u.focus = 0, u.ways.foughtAt = g.ticks;
+      if (W.way.length < 2 && (d < 0.35 ? (q.there = W.at, true) : q.there === W.at && d < 1.1)) { u.route = null, u.angle = Math.atan2(W.to.x - u.x, W.to.z - u.z); return true; }
+      const lead = (u.x - W.x) * W.hx + (u.z - W.z) * W.hz - q.w;
+      rwRide(g, u, a, lead > 2.2 ? 0.6 : lead > 1.2 ? 0.82 : 1);
+      return true;
+    }
+    if (W.st === "hit" && (!W.meets || u.order === "attack") || W.st === "run" && q.hit) return rwHit(g, u, q, W);
+    if (W.st !== "run" || !q.foe) return false;
+    const foe = g.get(q.foe);
+    if (!foe || foe.hp <= 0 || foe.rout > 0 || foe.post) { const v = rwNearest(u, W.foes, false, 5); return v ? (q.foe = v.id, true) : (q.hit = g.ticks, false); }
+    q.jam = Math.abs(u.vx || 0) + Math.abs(u.vz || 0) < 0.1 && g.ticks - W.at > 4 ? q.jam + 1 : 0;
+    if (Vt(u, foe) <= Dn(u, foe, te[u.kind].range) + 0.05 || q.jam > 4) return q.hit = g.ticks, u.focus = foe.id, false;
+    const held = rwHeld(g, u, W);
+    if (held && held !== foe) return q.foe = held.id, q.hit = g.ticks, u.focus = held.id, true;
+    u.focus = foe.id, u.ways.foughtAt = g.ticks, rwRide(g, u, foe, 1);
+    return true;
+  }
+  function rwHeld(g, u, W) {
+    if (!W.set.length) return null;
+    for (const v of W.set) if (v.ways.set > g.time && v.hp > 0 && $(u, v) < (canBrace(v.kind, g.teams[v.team]) ? rwT.points : rwT.block) ** 2 && YA(v, u, v.steady ? v.front : v.angle) > 0.5) return v;
+    return null;
+  }
+  function rwHit(g, u, q, W) {
+    if (u.swing && g.resolveSwing(u)) return true;
+    const reach = te[u.kind].range, on = (v) => v && v.hp > 0 && !(v.rout > 0) && !v.post && v.type === "unit";
+    let foe = g.get(q.foe);
+    if (!on(foe) || Vt(u, foe) > Dn(u, foe, reach) + 0.05 && (g.ticks + u.id) % 3 === 0) {
+      let low = 3.2; const held = rwHeld(g, u, W); foe = held;
+      if (!held) for (const v of W.foes) { if (!on(v)) continue; const d = Math.sqrt($(u, v)) - (moKind(v.kind).soft ? 1 : 0) + 0.3 * (g.engaged.get(v.id) || 0) - (v.id === q.foe ? 0.5 : 0); d < low && (low = d, foe = v); }
+      q.foe = foe ? foe.id : 0;
+    }
+    if (!foe && u.order === "attack" && (foe = rwNearest(u, W.foes, W.meets && W.foes.some((v) => rwHorse(v.kind) && on(v)), 9))) q.foe = foe.id;
+    if (!foe) return false;
+    u.focus = foe.id, u.ways.foughtAt = g.ticks;
+    if (Vt(u, foe) <= Dn(u, foe, reach) + 1e-3) { u.angle = Math.atan2(foe.x - u.x, foe.z - u.z), u.action = "attack", u.cd < 1e-4 && !u.swing && g.beginStrike(u, foe); return true; }
+    return rwRide(g, u, foe, 0.8), true;
+  }
+  function rwRide(g, u, p, pace) {
+    const dx = p.x - u.x, dz = p.z - u.z, d = Math.sqrt(dx * dx + dz * dz) || 1;
+    if (!g.nav.wide(u, p, u.team, Nt(u.kind))) return void g.move(u, p, 0.3);
+    u.route = u.detour = null, u.action = "walk", u.angle = Math.atan2(dx, dz);
+    g.crowd.steer(u, dx / d, dz / d, Math.min(d, Wt * g.stats(u).speed * pace), d, p);
+  }
+
+  gwOn("wings", { unit: rwMan });
 
 
   var rvShots = 1.3, rvNear = { foot: 0.6, bow: 0.9, horse: 0.62, siege: 0.5, support: 0 }, rvCover = [0.6, 0.8], rvLarge = 1.8, rvOrs = Object.create(null), rvCache = new WeakMap();
@@ -18479,7 +19673,7 @@ body:has(#lcOpen:not([hidden])) #rvVoice:not([hidden])~#news{margin-top:131px}
   var krT = { far: 7, turn: 0.75, thin: 0.72, keep: 8, look: 3, idle: 5, wait: 12, calm: 6, same: 8 };
   function krWalk(order) { return order === "march" || order === "move" || order === "guard"; }
   function krOn(u, tick) { return krWalk(u.order) && !u.focus && krGoes(u, tick) && u.kind !== "villager" && krCalm(u, tick); }
-  function krCalm(u, tick) { return !u.rout && !(u.ways.foughtAt > 0 && (tick - u.ways.foughtAt) * Wt < krT.calm) && !(tick * Wt - u.hit < krT.calm); }
+  function krCalm(u, tick) { return !u.rout && !u.ways.line && !(u.ways.foughtAt > 0 && (tick - u.ways.foughtAt) * Wt < krT.calm) && !(tick * Wt - u.hit < krT.calm); }
   function krSame(a, b) {
     if (a.band && a.band === b.band) return true;
     const p = a.destination, q = b.destination;
@@ -70136,7 +71330,7 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
   var hdPlan = [
     { name: "Raiders and a ram", text: "Light foot and one ram, straight for the south gate.", bands: [["ram", 1, "south"], ["foot", 32, "south"]] },
     { name: "Ladders", text: "Ladders against the towers of the south wall, bowmen behind them.", bands: [["ladder", 18, "south", 0], ["ladder", 18, "south", 1], ["ladder", 16, "south", 2], ["bow", 18, "south"]] },
-    { name: "Two gates", text: "Siege towers full of bowmen roll up to the south wall. A second ram comes round to the east gate.", bands: [["belfry", 2, "south"], ["foot", 22, "south"], ["bow", 12, "south"], ["ram", 1, "east"], ["foot", 16, "east"]] },
+    { name: "Two gates", text: "Siege towers full of bowmen roll up to the south wall. A second ram comes round to the east gate.", bands: [["belfry", 2, "south"], ["foot", 18, "south"], ["bow", 10, "south"], ["ram", 1, "east"], ["foot", 14, "east"]] },
     { name: "Stone throwers", text: "Heavy engines break the south wall from afar while ladders go up in the east. Riders stop them.", bands: [["thrower", 3, "south"], ["foot", 46, "south"], ["bow", 20, "south"], ["ladder", 26, "east", 0]] },
     { name: "The marshal", text: "Their marshal leads everybody he has against both gates. If he falls, they lose heart.", bands: [["marshal", 1, "south"], ["ram", 1, "south"], ["thrower", 2, "south"], ["foot", 52, "south"], ["bow", 20, "south"], ["ram", 1, "east"], ["foot", 32, "east"], ["horse", 14, "east"]] },
   ];
@@ -75445,8 +76639,9 @@ body.wkOn #epoch{margin-top:var(--wkH,0px)}
     if (el.hidden === !!(can && box.width)) el.hidden = !(can && box.width);
     if (el.hidden) return;
     const strip = Bt("selection").querySelector(".huStrip")?.getBoundingClientRect(), top = strip?.height ? Math.min(box.top, strip.top) : box.top;
-    const at = Math.round(box.right) + "," + Math.round(top);
-    if (el.at !== at) el.at = at, el.style.right = Math.round(innerWidth - box.right) + "px", el.style.bottom = Math.round(innerHeight - top + 8) + "px";
+    const drawer = Bt("drawer").getBoundingClientRect(), right = drawer.width && drawer.bottom > top - 38 && drawer.left < box.right + 8 ? Math.max(drawer.left - 8, box.left + 120) : box.right;
+    const at = Math.round(right) + "," + Math.round(top);
+    if (el.at !== at) el.at = at, el.style.right = Math.round(innerWidth - right) + "px", el.style.bottom = Math.round(innerHeight - top + 8) + "px";
   }
   function rideBuild(app) {
     const css = document.createElement("style");
@@ -76999,6 +78194,7 @@ roadUse(roadWidth(n.options));      this.game = n, this.listenCombat(), this.vie
       return { x: e.x, y: e.y, w: s - e.x, h: r - e.y, posts: a, mode: o };
     }
     issue(e, t = null, n = "", s = false, r = {}) {
+      ptClick(this.game);
       if (gwAsk("order", this, e, t, { order: n, fromMap: s, ...r })) return;
       let o = this.game, a = n || this.mode, f = this.chosen, c = f[0], d = this.troops;
       if(a==="cvClaim"||a==="cvMarch"){const k=a==="cvClaim"?"claim":"march",issue=cvFlagPlace(o,k,e,t);if(issue)return this.warn(issue);this.cancel();this.hud.notice(cvFlagDefs[k].label+" flag set.","Flag");this.hud.update();return;}
