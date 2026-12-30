@@ -4989,8 +4989,8 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("scout", "Scout", Vi, vn, 2, 78, 7, 0, 0.47, 3.7, 10, Se(65), "Fast reconnaissance with extended sight.", { vision: 15 });
   at("rider", "Light Rider", Vi, vn, 2, 95, 11, 1, 0.48, 3.28, 12, Se(78, 0, 14), "Hunts ranged troops.", { counter: nn, factor: 2 });
   at("lancer", "Lancer", Vi, vn, 2, 108, 16, 1, 1.08, 3.02, 14, Se(85, 0, 32), "Long reach against infantry.", { counter: fn, factor: 1.55 });
-  at("knight", "Knight", Vi, vn, 3, 165, 18, 4, 0.56, 2.8, 17, Se(92, 0, 60), "Armoured assault cavalry.");
-  at("cataphract", "Cataphract", Vi, vn, 4, 225, 24, 6, 0.65, 2.54, 21, Se(120, 0, 80), "Heavy cavalry that breaks shock troops.", { faction: "rome", counter: Us, factor: 1.8 });
+  at("knight", "Knight", Vi, vn, 3, 165, 18, 4, 0.56, 2.8, 17, Se(101, 0, 66), "Armoured assault cavalry. After four tiles of open ground they ride into a company and through it, then need 12 seconds. Woods, bridges and set pikes stop them.");
+  at("cataphract", "Cataphract", Vi, vn, 4, 225, 24, 6, 0.65, 2.54, 21, Se(132, 0, 88), "Heavy cavalry that breaks shock troops. Rides into a company after a straight gallop over open ground, once in 12 seconds.", { faction: "rome", counter: Us, factor: 1.8 });
   at("horsebow", "Horse Archer", Vi, vn, 3, 104, 11, 1, 5.25, 3.07, 15, Se(60, 30, 25), "Mobile fire from horseback.");
   at("dragoon", "Dragoon", Vi, vn, 4, 119, 19, 3, 5.7, 2.8, 19, Se(95, 20, 60), "Mounted armour-piercing fire.", { gun: true, pierce: true, volley: true, interval: 2 });
   at("ram", "Battering Ram", cr, lo, 3, 218, 10, 3, 0.42, 1.04, 19, Se(0, 155, 48), "Crushes buildings and takes 55% less ordinary ranged damage. Board up to four foot melee troops to raise damage and speed. Melee and siege still hurt it.", { siege: 10.4, shield: true, interval: 2.3 });
@@ -5001,7 +5001,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("monk", "Healer", Uf, "abbey", 3, 62, 0, 0, 5, 1.8, 14, Se(35, 0, 65), "Restores 11 health per second to a nearby ally.", { heal: 11 });
   at("herald", "Herald", Uf, "abbey", 3, 98, 8, 2, 0.42, 2.15, 15, Se(58, 0, 55), "Allies within 5 tiles deal 18% more damage.", { aura: true });
   at("yeoman", "Sun Yeoman", nn, ds, 2, 66, 11, 1, 6.25, 1.94, 12, Se(38, 48, 15), "Aurelian rapid volleys.", { faction: "vale", interval: 1.45 });
-  at("sunlance", "Sun Lancer", Vi, vn, 3, 150, 18, 3, 1.12, 3.1, 18, Se(100, 0, 65), "Aurelian knights break ranged lines.", { faction: "vale", counter: nn, factor: 1.9 });
+  at("sunlance", "Sun Lancer", Vi, vn, 3, 150, 18, 3, 1.12, 3.1, 18, Se(110, 0, 72), "Aurelian knights break ranged lines. Ride into a company after a straight gallop over open ground, once in 12 seconds.", { faction: "vale", counter: nn, factor: 1.9 });
   at("huscarl", "Huscarl", fn, Qi, 2, 100, 14, 3, 0.47, 1.88, 12, Se(65, 20, 20), "Skeld shield-bearer. Resists arrows.", { faction: "fjord", shield: true });
   at("berserker", "Berserker", Us, Qi, 3, 120, 20, 1, 0.45, 2.28, 15, Se(78, 0, 50), "Skeld shock troop with rapid sweeping blows.", { faction: "fjord", splash: 1, interval: 1.12 });
   at("camel", "Dune Rider", Vi, vn, 2, 128, 13, 2, 0.78, 2.98, 13, Se(85, 0, 23), "Saffron camel rider that counters cavalry.", { faction: "dune", counter: Vi, factor: 2.4 });
@@ -5011,7 +5011,7 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("yumi", "Yumi Archer", nn, ds, 2, 56, 11, 1, 6.35, 2.12, 11, Se(32, 45, 14), "A fast Japanese archer. Keep moving between shots to stay beyond infantry reach.", { faction: "japan", interval: 1.55 });
   at("samurai", "Samurai", Us, Qi, 3, 129, 20, 3, 1.1, 1.95, 15, Se(80, 0, 57), "Japanese shock warrior with a long naginata. Outreaches spearmen, braces against charges and deals double damage to cavalry. 25% more damage against other realms\u2019 signature troops.", { faction: "japan", rival: 1.25, counter: Vi, factor: 2, interval: 1.2 });
   at("sergeant", "Mounted Sergeant", Vi, vn, 2, 113, 13, 2, 0.53, 3.08, 13, Se(74, 0, 27), "French cavalry with a shield. Screens archers and hunts enemy skirmishers.", { faction: "france", shield: true, counter: nn, factor: 1.65 });
-  at("gendarme", "Gendarme", Vi, vn, 3, 174, 22, 4, 1.19, 2.92, 19, Se(108, 0, 73), "Heavy French lancer. A hard first impact against exposed foot soldiers. Avoid braced pikes.", { faction: "france", counter: fn, factor: 1.4, interval: 1.38 });
+  at("gendarme", "Gendarme", Vi, vn, 3, 174, 22, 4, 1.19, 2.92, 19, Se(119, 0, 80), "Heavy French lancer. Rides into a company after a straight gallop over open ground, once in 12 seconds. Avoid braced pikes, woods and bridges.", { faction: "france", counter: fn, factor: 1.4, interval: 1.38 });
   at("rodelero", "Rodelero", fn, Qi, 2, 99, 13, 2, 0.41, 2.17, 11, Se(59, 0, 23), "Fast Spanish sword and buckler infantry. Closes on spears and shields the gun line.", { faction: "spain", shield: true });
   at("conquistador", "Conquistador", Vi, vn, 3, 107, 25, 2, 5.7, 2.84, 18, Se(81, 0, 70), "Spanish mounted gunner. Punches through armour, then rides clear of retaliation.", { faction: "spain", gun: true, pierce: true, volley: true, interval: 2.55 });
   at("pathfinder", "Pathfinder", fn, Qi, 1, 52, 5, 0, 0.44, 2.48, 8, Se(38, 8), "Fast foot scout with a wide view of uncharted land.", { vision: 14 });
@@ -5024,16 +5024,16 @@ if(roadW===248&&crossClear(l,h))return;if(roadW===192 && ([32,96,160].some(x=>Ma
   at("pavise", "Pavise Guard", nn, ds, 3, 92, 18, 3, 5.45, 1.45, 16, Se(46, 44, 40), "Sheltered marksman with a large shield. Resists ranged attacks.", { shield: true, interval: 1.97 });
   at("handgunner", "Hand Cannoneer", nn, ds, 4, 74, 33, 1, 6.6, 1.6, 20, Se(60, 0, 72), "Slow, powerful volleys cut through armoured infantry.", { gun: true, pierce: true, interval: 2.87, counter: fn, factor: 1.7, volley: true });
   at("outrider", "Outrider", Vi, vn, 2, 86, 9, 0, 4.35, 3.33, 12, Se(55, 26, 10), "Swift mounted scout with a ranged attack.", { vision: 13, interval: 1.62 });
-  at("elephant", "War Elephant", Vi, vn, 3, 341, 21, 4, 0.82, 1.29, 24, Se(155, 0, 80), "Heavy cavalry. Sweeping strikes damage groups and buildings.", { splash: 1.12, siege: 2.6, interval: 1.98, pop: 2, large: true });
-  at("towerElephant", "Elephant Archer", Vi, vn, 4, 306, 22, 4, 6.3, 1.49, 26, Se(158, 41, 92), "A durable mounted archer that excels in long engagements.", { interval: 1.65, pop: 2, large: true });
+  at("elephant", "War Elephant", Vi, vn, 3, 341, 21, 4, 0.82, 1.29, 24, Se(178, 0, 92), "Does not charge: walks on through tight ranks, striking and trampling. One blow in five the trunk tosses men through the air, or smashes a light one and throws him at the next.", { splash: 1.12, siege: 2.6, interval: 1.98, pop: 2, large: true });
+  at("towerElephant", "Elephant Archer", Vi, vn, 4, 306, 22, 4, 6.3, 1.49, 26, Se(178, 41, 106), "A durable mounted archer that excels in long engagements. Men on foot who come close may be tossed or thrown by the trunk.", { interval: 1.65, pop: 2, large: true });
   at("hussar", "Raven Hussar", Vi, vn, 4, 147, 18, 2, 0.63, 3.83, 13, Se(101), "Skeld raider with a winged mantle. Hunts siege engines without a gold cost.", { counter: cr, factor: 2.55, vision: 12 });
-  at("paladin", "Paladin", Vi, vn, 4, 211, 22, 6, 0.64, 2.96, 22, Se(134, 0, 91), "Elite shock cavalry. Resists volleys and counters archers.", { shield: true, counter: nn, factor: 1.65 });
+  at("paladin", "Paladin", Vi, vn, 4, 211, 22, 6, 0.64, 2.96, 22, Se(147, 0, 100), "Elite shock cavalry. Resists volleys and counters archers. Rides into a company after a straight gallop over open ground, once in 12 seconds.", { shield: true, counter: nn, factor: 1.65 });
   at("scorpion", "Scorpion", cr, "range", 2, 69, 18, 0, 7.25, 1.34, 16, Se(0, 103, 48), "An early bolt engine built at the Archery Range. Strong against lines of troops.", { splash: 1.22, interval: 2.78, siege: 1.2 });
   at("siegeTower", "Siege Tower", cr, lo, 3, 246, 10, 3, 5.1, 1.1, 24, Se(0, 193, 62), "Takes 40% less ordinary ranged damage. Boards up to six foot troops (at most four ranged), boosting engine speed and damage. Ranged crew fire from cover. Nearby allies retain the 25% cover aura.", { shield: true, splash: 0.95, cover: true, large: true });
   at("onager", "Onager", cr, lo, 3, 121, 45, 1, 8.5, 1.02, 26, Se(0, 179, 96), "Powerful area attack disrupts tight formations.", { splash: 1.95, siege: 1.77, interval: 3.78 });
   at("organCart", "Volley Cart", cr, lo, 4, 106, 22, 1, 7.85, 1.22, 23, Se(0, 168, 106), "Rapid volleys hit tight groups of soldiers.", { splash: 1.33, siege: 1.18, interval: 1.52, volley: true });
   at("abbot", "Abbot", Uf, "abbey", 4, 86, 0, 1, 6, 1.8, 19, Se(50, 0, 94), "Channels 6 HP per second to one nearby ally. Bless a field fighter for +10% attack for 8 seconds. Neither effect stacks.", { heal: 6 });
-  at("marshal", "Field Marshal", Uf, "abbey", 4, 188, 18, 5, 0.68, 2.7, 25, Se(92, 0, 119), "Mounted commander. Allies within seven tiles deal 18% more damage. Does not stack with a Herald.", { mounted: true, aura: true });
+  at("marshal", "Field Marshal", Uf, "abbey", 4, 188, 18, 5, 0.68, 2.7, 25, Se(101, 0, 131), "Mounted commander. Allies within seven tiles deal 18% more damage. Does not stack with a Herald.", { mounted: true, aura: true });
   var Pi = {};
   function sn(i, e, t, n, s, r, o, a, f = "hall") {
     Pi[i] = { key: i, name: e, group: t, age: n, time: s, cost: r, about: o, icon: a, site: f };
@@ -5733,22 +5733,22 @@ function sbValidate(t,objects){
   function canBrace(kind,team) {
     return au(kind) || (kind === "samurai" && team?.faction === "japan");
   }
-  function jA(i, e) {
+  function jA(i, e, g) {
     let t = Math.hypot(i.vx || 0, i.vz || 0), n = i.rxUntil>e || i.ways.set > e || i.order === "hold" || i.deploy && i.atSlot || i.guard && $(i, i.guard) < 0.22;
     if (n && t < (i.ways.set > e ? 0.09 : 0.04) ? (i.steady || (i.front = i.rxUntil>e ? i.front : (i.facing ?? i.angle)), i.steady = Math.min(8, (i.steady || 0) + (i.rxUntil>e ? 2 : 1))) : i.steady = 0, !(!ou(i.kind) || i.swing && !i.swing.spent)) {
-      if (n || i.soTurn?.until>e || e < i.recover || i.rxRelief?.phase==="withdraw") {
+      if (n || i.soTurn?.until>e || e < i.recover || i.rxRelief?.phase==="withdraw" || cyT.on && (cyBig(i.kind) || (i.momentum > 0 || t >= 0.095) && cyRough(g, i.x, i.z))) {
         i.momentum = 0;
         return;
       }
       if (t >= 0.095 && t <= 0.53 && (i.action === "walk" || i.action === "carry")) {
         let s = Math.atan2(i.vx, i.vz);
-        (!i.momentum || Math.cos(s - i.runAngle) < 0.7) && (i.runAngle = s, i.momentum = 0), i.momentum = Math.min(XA, i.momentum + t), i.ways.running = e;
+        (!i.momentum || Math.cos(s - i.runAngle) < 0.7) && (i.runAngle = s, i.momentum = 0), i.momentum = Math.min(cyT.on && cyHeavy(i.kind) ? XA - 0.01 : XA, i.momentum + t), i.ways.running = e;
       } else e - i.ways.running > 0.35 && (i.momentum = 0);
     }
   }
   function QA(i, e, t, n = true) {
     let s = 1, r = t.steady ? t.front : t.angle, o = YA(t, e, r), a = o < -0.42 && !(t.rout > 0) && (t.steady || t.focus || t.order === "attack" || i.time - t.lastSwing < 1.8);
-    return Ko(e) && YA(e, t, e.runAngle) > 0.62 && (n && (e.recover = i.time + 4 * rsOf(i.teams[e.team]).r.recharge), ps(t,i) && o >= 0.42 ? (s = 0.42, n && (e.cd += 0.72, e.recoil = i.time, i.event("brace", t, "", t.team, e), moBlow(i, e, t, "brace"))) : t.ways?.set > i.time && o >= 0.42 ? s = 1 : (s = ru(i.teams[e.team]), n && (t.recoil = i.time, t.cd = Math.max(t.cd, 0.4), i.event("charge", t, "", e.team, e), moBlow(i, e, t, "charge"), rsCharged(i, e)))), a && (s *= 1.35, n && (i.event("flank", t, "", e.team, e), moBlow(i, e, t, "flank"))), n && (e.momentum = 0, e.lastSwing = i.time), s;
+    return Ko(e) && YA(e, t, e.runAngle) > 0.62 && !(cyT.on && cyRough(i, t.x, t.z)) && (n && (e.recover = i.time + 4 * rsOf(i.teams[e.team]).r.recharge), ps(t,i) && o >= 0.42 ? (s = 0.42, n && (e.cd += 0.72, e.recoil = i.time, i.event("brace", t, "", t.team, e), moBlow(i, e, t, "brace"))) : t.ways?.set > i.time && o >= 0.42 ? s = 1 : (s = cyBlow(i, ru(i.teams[e.team])), n && (t.recoil = i.time, t.cd = Math.max(t.cd, 0.4), i.event("charge", t, "", e.team, e), moBlow(i, e, t, "charge"), rsCharged(i, e)))), a && (s *= 1.35, n && (i.event("flank", t, "", e.team, e), moBlow(i, e, t, "flank"))), n && (e.momentum = 0, e.lastSwing = i.time), s;
   }
   var Pb = { 2: [[45, 87], [83, 41]], 3: [[64, 90], [99, 40], [29, 40]], 4: [[34, 90], [94, 90], [94, 38], [34, 38]], 5: [[28, 89], [64, 105], [100, 89], [88, 34], [40, 34]], 6: [[22, 89], [64, 105], [106, 89], [106, 39], [64, 23], [22, 39]], 7: [[17, 88], [47, 103], [81, 103], [111, 88], [106, 39], [64, 23], [22, 39]], 8: [[17, 88], [47, 103], [81, 103], [111, 88], [111, 40], [81, 25], [47, 25], [17, 40]] }, tc = (i = 2) => Ie(Math.floor(Number(i) || 2), 2, 8), lu = (i, e) => Ie(tc(e), 2, tc(i));
   function qf(i, e) {
@@ -11896,6 +11896,7 @@ function Cy(i, e) {
     return { x: r.tx, z: r.tz, y: n ? r.ty : 0.04, angle: o, seed: e.id, style: e.big ? e.volley ? "powder" : e.flight === "bolt" ? "bolt" : "stone" : "light", result: n ? s ? "block" : t.type === "building" ? "structure" : "unit" : "ground", victim: n && t.type === "unit" ? t.id : 0 };
   }
   function Yg(i, e, t) {
+    if (cyT.on && cyHeavy(t.kind)) return; // dust and thrown men tell it instead (05rc-cavalry.js)
     if (!(!i.visible[Le(e.x, e.z)] || !i.visible[Le(t.x, t.z)])) return { x: e.x + (t.x - e.x) * 0.32, z: e.z + (t.z - e.z) * 0.32, y: 0.65, angle: Math.atan2(e.x - t.x, e.z - t.z), seed: t.id, style: "ride", result: "unit", rider: t.id, victim: e.id };
   }
   function qu(i, e) {
@@ -12500,7 +12501,7 @@ function rxValidate(state){
     let { id: t, alliance: n, faction: s, home: r } = i, a = { normal: 88, hard: 78, easy: 312, peace: 1e9 }[el(i, e)];
     return { ...i, out: false, fallenAt: null, target: -1, focusUntil: 0, rallyUntil: 0, rallyFor: -1, loadouts: {}, intel: {}, plan: "Gathering supplies", nextRaid: a + 47 + t * 4, raids: 0, defeats: 0, style: t === 0 ? "adaptive" : Ht[s].style, age: 1, res: Se(285, 375, 145, 140), tech: [], study: null, backlog: [], badges: [], orders: { economy: true, research: true, army: t !== 0 }, policy: { economy: "balanced", research: "growth", army: t === 0 || e === "peace" ? "guard" : "campaign" }, report: { economy: "Assigning workers", research: "Planning discoveries", army: "Under your command" }, sleep: {}, avoid: [], nextWave: a + Math.max(0, t - 1) * 4, waves: 0, home: r, totals: { trained: 0, built: 0, kills: 0, lost: 0, gathered: 0, advances: [] }, income: Se(), ledger: [], lastAlert: -100, lastFight: -100, canBuildAt: 0, planIndex: 0, lastOrder: 0, bank: Se() };
   }
-  const lcCatalog={"japan":[["Inari Shrine","Rural income","Each 20 food villagers deliver also earns 1 gold.","abbey"],["Clan Muster Hall","Reinforcements","Five paid Barracks or Range recruits bring a free Yari Kachi if space permits.","barracks"],["Rice Estates","Farm economy","Samurai cost 106 food and 23 gold. Shift 30 gold to food per recruit.","mill"],["Foreign Quarter","Early firearms","Train Hand Cannoneers now for 60 food, 24 wood and 48 gold. Keep this price in Imperial.","market"],["School of the Banners","Experienced troops","Samurai and Yumi Ashigaru enter service at Veteran rank.","range"],["Shogun’s Foundry","Heavy artillery","Train Bombards at Siege Works for 180 wood and 145 gold.","workshop"]],"vale":[["Sunlit Orchard","Food supply","Berries yield twice as much before depletion. Farms cost 40 wood instead of 65.","mill"],["Beacon Tower","Border defense","Lookouts fire a defensive arrow.","tower"],["Royal Yew Forest","Archers","Longbows cost 35 food and 68 wood, with no gold cost.","range"],["Couriers’ Lodge","Cavalry","Sun Lancers cost 135 food and 30 gold.","stable"],["Crown Marches","Town control","Each controlled town grants 20 extra housing and double income. On maps without towns, gain 20 housing and 72 gold per minute.","keep"],["Hall of the Sun","Experienced troops","New Sun Yeomen and Sun Lancers begin at Veteran rank.","barracks"]],"fjord":[["Fur Exchange","Timber income","Every 20 wood delivered also earns 1 gold.","market"],["Hall of Spoils","Battle spoils","Earn 7 gold for every enemy military kill. Villagers pay nothing.","barracks"],["Oath Circle","Shield infantry","New Huscarls start at Veteran rank.","abbey"],["Red Forge","Shock troops","Berserkers replace 35 of their 50 gold cost with wood.","smith"],["King’s Road","Mobility","Barracks troops and cavalry move 15% faster while the landmark stands.","stable"],["Great Timberworks","Siege economy","Rams and Trebuchets can be paid for entirely in wood.","workshop"]],"dune":[["Silk Bazaar","Market rates","Market exchanges return 85 instead of 65 per 100 traded.","market"],["Caravan Well","Mining income","Every 10 gold delivered by miners earns 1 wood.","mill"],["Wind Pavilion","Veteran archers","New Wind Archers start at Veteran rank.","range"],["Nomads’ Council","Gold savings","Horse Archers cost 73 food and 30 wood. Shift all 25 gold to food.","stable"],["Ivory Court","War elephants","Both elephant lines begin at Veteran rank.","keep"],["Palace of the Winds","Rapid training","Stable recruits train in 25% less time.","barracks"]],"jade":[["Ministry of Works","Army production","The second Barracks, Range, Stable, Monastery and Siege Works each cost half wood. Foundations count.","smith"],["Mountain Temple","Shock troops","Iron Monks cost 84 food and 11 gold.","abbey"],["Stone Treasury","Fortification","Half the stone cost of walls, towers and Citadels.","market"],["Banner School","Reinforcements","Every 4 paid Range recruits bring a free Iron Monk.","range"],["Jade Guard Hall","Experienced troops","New Iron Monks and Zhuge Crossbowmen start at Veteran rank.","keep"],["War Ministry","Combat experience","Infantry, cavalry and archers recruited under this landmark earn double combat XP while it stands.","barracks"]],"france":[["Marshal’s Paddock","Cavalry","Mounted Sergeants cost 89 food and 12 gold.","stable"],["Royal Hunt","Reconnaissance","Train Scouts for 35 food, and all mounted units gain 2 sight.","barracks"],["Field of Lilies","Heavy cavalry","Gendarmes cost 108 food, 38 wood and 35 gold.","abbey"],["Siege College","Siege access","Unlock Onagers and replace 40 of their gold cost with wood.","workshop"],["Royal Stud","Cavalry economy","Train Mounted Sergeants and Gendarmes individually for 25% less food and gold.","mill"],["Grand Tourney","Veterans and Knights","Mounted Sergeants and Gendarmes start at Veteran rank. Includes Horse Fair, so Knights cost 120 food and 32 gold instead of 92 food and 60 gold.","keep"]],"spain":[["Royal Mint","Mining income","Each 12 gold delivered by villagers earns 1 stone.","market"],["Arsenal of Seville","Infantry","Rodeleros cost 59 food and 23 wood, no gold.","smith"],["Gunmakers’ Quarter","Early firearms","Unlock Hand Cannoneers in Castle. They train in 25% less time in Castle and Imperial.","workshop"],["Riders’ Plaza","Mounted gunners","Conquistadors cost 81 food, 30 wood and 26 gold.","stable"],["Palace of Captains","Veteran gunners","New Hand Cannoneers and Conquistadors start at Veteran rank.","keep"],["Order of Santiago","Veteran front line","New Paladins and Rodeleros start at Veteran rank.","abbey"]],"rome":[["Chain of Beacons","Border defense","Lookouts fire a defensive arrow and gain 2 sight.","tower"],["Imperial Granaries","Food supply","Farms cost 35 wood instead of 65 and hold a fifth worker.","mill"],["Praetorian School","Veteran infantry","New Legionaries begin at Veteran rank.","barracks"],["Engineering Academy","Siege economy","Rams and Ballistas replace their full gold cost with wood.","smith"],["Engine Court","Rapid training","Siege Works training takes 30% less time.","workshop"],["Double Walls","Fortress volleys","Guard Towers and Citadels fire two extra arrows per volley.","keep"]]};
+  const lcCatalog={"japan":[["Inari Shrine","Rural income","Each 20 food villagers deliver also earns 1 gold.","abbey"],["Clan Muster Hall","Reinforcements","Five paid Barracks or Range recruits bring a free Yari Kachi if space permits.","barracks"],["Rice Estates","Farm economy","Samurai cost 106 food and 23 gold. Shift 30 gold to food per recruit.","mill"],["Foreign Quarter","Early firearms","Train Hand Cannoneers now for 60 food, 24 wood and 48 gold. Keep this price in Imperial.","market"],["School of the Banners","Experienced troops","Samurai and Yumi Ashigaru enter service at Veteran rank.","range"],["Shogun’s Foundry","Heavy artillery","Train Bombards at Siege Works for 180 wood and 145 gold.","workshop"]],"vale":[["Sunlit Orchard","Food supply","Berries yield twice as much before depletion. Farms cost 40 wood instead of 65.","mill"],["Beacon Tower","Border defense","Lookouts fire a defensive arrow.","tower"],["Royal Yew Forest","Archers","Longbows cost 35 food and 68 wood, with no gold cost.","range"],["Couriers’ Lodge","Cavalry","Sun Lancers cost 149 food and 33 gold.","stable"],["Crown Marches","Town control","Each controlled town grants 20 extra housing and double income. On maps without towns, gain 20 housing and 72 gold per minute.","keep"],["Hall of the Sun","Experienced troops","New Sun Yeomen and Sun Lancers begin at Veteran rank.","barracks"]],"fjord":[["Fur Exchange","Timber income","Every 20 wood delivered also earns 1 gold.","market"],["Hall of Spoils","Battle spoils","Earn 7 gold for every enemy military kill. Villagers pay nothing.","barracks"],["Oath Circle","Shield infantry","New Huscarls start at Veteran rank.","abbey"],["Red Forge","Shock troops","Berserkers replace 35 of their 50 gold cost with wood.","smith"],["King’s Road","Mobility","Barracks troops and cavalry move 15% faster while the landmark stands.","stable"],["Great Timberworks","Siege economy","Rams and Trebuchets can be paid for entirely in wood.","workshop"]],"dune":[["Silk Bazaar","Market rates","Market exchanges return 85 instead of 65 per 100 traded.","market"],["Caravan Well","Mining income","Every 10 gold delivered by miners earns 1 wood.","mill"],["Wind Pavilion","Veteran archers","New Wind Archers start at Veteran rank.","range"],["Nomads’ Council","Gold savings","Horse Archers cost 73 food and 30 wood. Shift all 25 gold to food.","stable"],["Ivory Court","War elephants","Both elephant lines begin at Veteran rank.","keep"],["Palace of the Winds","Rapid training","Stable recruits train in 25% less time.","barracks"]],"jade":[["Ministry of Works","Army production","The second Barracks, Range, Stable, Monastery and Siege Works each cost half wood. Foundations count.","smith"],["Mountain Temple","Shock troops","Iron Monks cost 84 food and 11 gold.","abbey"],["Stone Treasury","Fortification","Half the stone cost of walls, towers and Citadels.","market"],["Banner School","Reinforcements","Every 4 paid Range recruits bring a free Iron Monk.","range"],["Jade Guard Hall","Experienced troops","New Iron Monks and Zhuge Crossbowmen start at Veteran rank.","keep"],["War Ministry","Combat experience","Infantry, cavalry and archers recruited under this landmark earn double combat XP while it stands.","barracks"]],"france":[["Marshal’s Paddock","Cavalry","Mounted Sergeants cost 89 food and 12 gold.","stable"],["Royal Hunt","Reconnaissance","Train Scouts for 35 food, and all mounted units gain 2 sight.","barracks"],["Field of Lilies","Heavy cavalry","Gendarmes cost 119 food, 42 wood and 38 gold.","abbey"],["Siege College","Siege access","Unlock Onagers and replace 40 of their gold cost with wood.","workshop"],["Royal Stud","Cavalry economy","Train Mounted Sergeants and Gendarmes individually for 25% less food and gold.","mill"],["Grand Tourney","Veterans and Knights","Mounted Sergeants and Gendarmes start at Veteran rank. Includes Horse Fair, so Knights cost 132 food and 35 gold instead of 101 food and 66 gold.","keep"]],"spain":[["Royal Mint","Mining income","Each 12 gold delivered by villagers earns 1 stone.","market"],["Arsenal of Seville","Infantry","Rodeleros cost 59 food and 23 wood, no gold.","smith"],["Gunmakers’ Quarter","Early firearms","Unlock Hand Cannoneers in Castle. They train in 25% less time in Castle and Imperial.","workshop"],["Riders’ Plaza","Mounted gunners","Conquistadors cost 81 food, 30 wood and 26 gold.","stable"],["Palace of Captains","Veteran gunners","New Hand Cannoneers and Conquistadors start at Veteran rank.","keep"],["Order of Santiago","Veteran front line","New Paladins and Rodeleros start at Veteran rank.","abbey"]],"rome":[["Chain of Beacons","Border defense","Lookouts fire a defensive arrow and gain 2 sight.","tower"],["Imperial Granaries","Food supply","Farms cost 35 wood instead of 65 and hold a fifth worker.","mill"],["Praetorian School","Veteran infantry","New Legionaries begin at Veteran rank.","barracks"],["Engineering Academy","Siege economy","Rams and Ballistas replace their full gold cost with wood.","smith"],["Engine Court","Rapid training","Siege Works training takes 30% less time.","workshop"],["Double Walls","Fortress volleys","Guard Towers and Citadels fire two extra arrows per volley.","keep"]]};
 function lcPerk(t,id,k){return t?.faction===id&&lcOn(t,k)}
 function lcAllows(t,u){
  return hs(u,t.faction)||!!t.lc&&rsOpen(t,'unlock',u.key)
@@ -14350,6 +14351,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
       }
     }
     beginStrike(e, t, n = false) {
+      if (cyTrick(this, e, t)) return; // (an elephant's trunk, 02q-cavalry.js)
       let s = Ko(e) ? 0.2 : po(this, e) ? 0.4 : ja(e.kind);
       e.swing = { at: this.time, delay: s, to: t?.id || 0, mobile: n, spent: false }, e.ways.rush && rhBlow(this, e);
     }
@@ -14373,7 +14375,8 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     runUnit(e) {
       const carrier=sbHost(this,e);if(carrier)return sbRide(this,e,carrier);
       if(e.kind==="guildCart")return opDrive(this,e);if(e.post&&e.kind==="villager"){e.action="gather";return}if(e.kind==="villager"&&e.rd&&e.order!=="post")void(e.rd=undefined); if(e.sentry!=null&&$(e,this.camps[e.sentry])>81&&e.order!=="move")this.command(e,"move",this.camps[e.sentry],true);if(e.sentry!=null&&e.order==="idle")this.command(e,"guard",this.camps[e.sentry],true);
-      jA(e, this.time), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(e.rushAt||e.braceAt||e.clashAt||e.shockAt)rhTend(this,e);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e)||rkRest(this,e))return;
+      if (cyUnit(this, e)) return;
+      jA(e, this.time, this), e.px = e.x, e.pz = e.z, e.action = "idle", e.cd = Math.max(0, e.cd - Wt);if(e.rushAt||e.braceAt||e.clashAt||e.shockAt)rhTend(this,e);if(this.mo?.act.size)ptHelper(this,e);if(gwHooks.unit&&gwAsk("unit",this,e)||rkRest(this,e))return;
       let t = this.teams[e.team];
       if(e.kind==="trebuchet"&&huntShots.has(e)&&(e.setup!==1||!huntVisible(this,e)||huntShots.get(e).until<=this.time))huntShots.delete(e)
       if (e.kind === "trebuchet" && (e.setting = 0, e.battery && !bo(e, e.battery > 0, rsPace(this, e)) || e.battery === -1)) return;
@@ -14631,6 +14634,7 @@ roadUse(roadWidth(e));this.war={v:1};      this.options = JA(t ? { ...e, height:
     hurt(e, t, n, s) {
       if (e.team===vacantSide||e.hp <= 0 || this.friendly(e.team, n)) return;
 if(e.kind==="battery"&&xcCover(this,e,n,s))return;
+      if (cyT.on && e.type === "unit") t = cyHurt(this, e, t, s);
       let r = e.hp;
       e.hp -= t, this.vet(e, Math.min(t, r), s), e.type === "building" && vg(this, e, r, s), e.hit = this.time;gwRun("hurt",this,e,Math.min(t,r),n,s);rlHit(this,e,s);if(t>0&&this.me.fob)fbSignal(this,e,n,this.get(s?.from));if(t>0&&e.type==="building")cgAlarm(this,e,n,s);if(!e.team&&t>0){if(e.type==="unit"&&e.hp>0&&this.me.orders.army)cgHit(this,e,this.get(s?.from));stKnownCivilianHit(this,e,n);beaconHit(this,e,s);}
       if(!e.team&&e.hp<=0&&t>0)stBlindFatal(this,e,n);
@@ -14653,7 +14657,7 @@ if(e.kind==="battery"&&xcCover(this,e,n,s))return;
         this.event("collapse", e, t !== null ? Me[e.kind].name + " destroyed" : "", e.team);
       } else {
         let n = this.get(e.post);
-        this.casualty(e, n ? mxDeck(n) : e.climb ? mxDeck(this.get(e.climb.fort)) * e.climb.rise : 0), e.climb && $o(this, e), n && Jo(this, e, true), this.teams[t] && this.teams[t].totals.kills++, this.event("fall", e, "", e.team);
+        this.casualty(e, n ? mxDeck(n) : e.climb ? mxDeck(this.get(e.climb.fort)) * e.climb.rise : 0), cyGone(this, e), e.climb && $o(this, e), n && Jo(this, e, true), this.teams[t] && this.teams[t].totals.kills++, this.event("fall", e, "", e.team);
       }
       this.objects.delete(e.id), this.dirty = true;
       if(!this.trial&&this.winner===null&&(e.kind==="hall"||e.kind==="villager"||svTrains(e.kind))){
@@ -16429,10 +16433,11 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
   }
 
   function moBlow(g, a, t, what) {
+    const k = cyFear(g, a, t, what); // (close order feels less of heavy horse, 02q-cavalry.js)
     if (what === "charge") {
-      moDrop(g, t, moT.charge), g.nearby(t, 2.8, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.chargeNear); });
+      moDrop(g, t, moT.charge * k), g.nearby(t, 2.8, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, (g.cy?.blow ? cyT.fear : moT.chargeNear) * k); });
     } else if (what === "brace") moDrop(g, a, moT.repel), moDrop(g, t, -6);
-    else if (what === "flank" && !(t.moRear > g.time)) te[a.kind].mounted && rkShaken(g, t), moDrop(g, t, moT.rear), g.nearby(t, 2.2, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.rearNear); });
+    else if (what === "flank" && !(t.moRear > g.time)) te[a.kind].mounted && rkShaken(g, t), moDrop(g, t, moT.rear * k), g.nearby(t, 2.2, (v) => { g.friendly(v.team, t.team) && moKind(v.kind).fight && moDrop(g, v, moT.rearNear * k); });
   }
   function moPrey(g, e, c, k) {
     if (!(c.rout > 0) || e.manual && e.order === "attack" && e.target === c.id) return 0;
@@ -16921,6 +16926,355 @@ function unitShape(e){const o={type:e.type,kind:e.kind,team:e.team,id:e.id,x:e.x
     const a = Math.atan2(x, z);
     (far || Math.cos(a - u.angle) > 0.25) && (u.angle = a);
   }
+
+  var cyT = {
+    on: true,          // false: the old rules, for comparison
+    heavy: 7,          // total armour, melee and missile, as the kind is born. Scout 1, lancer 2-3, sergeant and hussar 5 | Sun Lancer 7, Gendarme 8, Knight 9, Cataphract 12, Paladin 13
+    par: 8,            // with this much armour (a Gendarme) blow and inertia are as written below
+    point: 0.05,       // each point more or less, research included, changes both by so much
+    run: 4,            // tiles he must have galloped in a straight line
+    bend: Math.cos(0.26), // what still counts as straight: 15 degrees
+    again: 12,         // seconds until the next one, from the moment this one ends
+    see: 7,            // tiles before contact at which a rider picks his own man, one no comrade has picked
+    keep: 2.2,         // from here on he keeps his lane, whatever the man does
+    turn: 0.35,        // most he may turn towards a man when he picks him (radians)
+    lane: 0.56,        // half width of what he rides into
+    men: 3,            // most men one rider rides down; others in his way are shoved aside
+    past: 14,          // how far behind the first man he gets at most
+    clear: 2.5,        // out on the far side he rides on so far
+    each: 0.08, mate: 0.12, near: 1.25, mates: 4,
+    steady: 0.85,      // how much of the fear a man with three comrades close by does not feel
+    half: 0.5,         // a two-handed sword that faces him stands half way between an ordinary man and a set pike
+    halfHits: 1.3,     // and hits a charging or stuck rider so much harder
+    hurt: [0.15, 0.20], // with this share of his life lost since the gallop began the horse has had enough, each horse at its own point
+    shy: 0.45,         // so many of those turn away, the others lose half their speed
+    stop: 0.3,         // with less inertia than this he is stuck in the melee
+    open: 1.2,         // a stuck rider takes so much more from men on foot
+    stuck: 8,          // seconds before he tries to ride out by himself
+    light: 0.7,        // the second and third man take this share of an ordinary blow
+    down: 2.2,         // seconds a man lies before he is up again
+    push: 0.8,         // tiles he is thrown aside
+    fear: 0.5,         // spirit lost by each man near such a blow (moT.chargeNear is for one or two blows, here a dozen land at once)
+    trees: 2,          // so many trees around a tile make it a wood
+    pace: 0.85, big: 0.85, ahead: 1.15, over: 9, rest: 3, aside: 0.24, falls: 0.5, tread: 1,
+    trunk: { odds: 0.2, reach: 1.7, men: 3, far: 2.6, high: 1.5, air: 0.8, land: 0.9, swing: 0.3, tossed: 0.8,
+    grab: 0.5, light: 2, frail: 90, smash: 1.1, cast: 1.8, done: 2.2, range: 5, fast: 9, wide: 0.9, hit: 1.2 },
+  };
+  var cyTwo = new Set(["zweihander"]); // the greatsword. The samurai braces like a pike by the game's own rule
+  var cyBorn = Object.create(null);
+  function cyHeavy(kind) { return cyBorn[kind] ??= ou(kind) && !te[kind].large && te[kind].armor + Ag(te[kind]) >= cyT.heavy; }
+  function cyBig(kind) { return !!te[kind].large && ou(kind); }
+  function cyFoot(v) { const k = te[v.kind]; return !k.mounted && !k.large && k.role !== "Siege" && !wrCart(v.kind); }
+  function cyRnd(i, k) { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }
+  function cyWeight(g, e) { const q = g.stats(e); return Math.max(0.7, Math.min(1.6, 1 + (q.armor + q.missile - cyT.par) * cyT.point)); }
+  function cyOf(g) {
+    let c = g.cy;
+    if (!c) c = g.cy = g.nav.cy = { rides: new Map(), down: new Map(), stuck: new Map(), fresh: new Map(), line: new Map(), rest: new Map(), puffs: [], thrown: new Map(), shies: new Map(), trunk: new Map(), bodies: new Map(), blow: null, n: { toss: 0, flew: 0, grab: 0, cast: 0, struck: 0, ride: 0, men: 0, dead: 0, brace: 0, stuck: 0, through: 0, ground: 0, push: 0, shoved: 0 } };
+    return c;
+  }
+
+  function cyRough(g, x, z) {
+    if (!gi(x, z, g.height)) return true;
+    const at = Le(x, z), occ = g.nav.occ;
+    if (g.grid[at] === 2) return true;
+    let n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const o = occ[at + i + j * roadW]; if (o && o.type === "node" && o.kind === "wood" && ++n >= cyT.trees) return true; }
+    return false;
+  }
+  function cyOpen(g, e, v) {
+    const x = v.x - e.x, z = v.z - e.z, n = Math.ceil(Math.max(Math.abs(x), Math.abs(z)) * 1.5) || 1;
+    const w = Nt(e.kind);
+    for (let i = n; i > 0; i--) { const a = e.x + x * i / n, b = e.z + z * i / n; if (cyRough(g, a, b) || i < n && !g.nav.fits(a, b, e.team, w)) return false; }
+    return true;
+  }
+
+  function cyBlow(g, full) { const b = g.cy?.blow; if (!b) return full; const c = 1 + (full - 1) * b.k; return b.two ? (c + 0.42) / 2 : c; }
+  function cyHurt(g, e, n, by) {
+    const c = g.cy; if (!c || !(n > 0)) return n;
+    if (c.down.size && e.type === "unit" && !c.smash) { const d = c.down.get(e.id); if (d && (d.held || d.air && g.time < d.at + d.air)) return 0; }
+    if (!by || !c.stuck.size && !c.rides.size) return n;
+    const stuck = c.stuck.get(e.id) > g.time, r = c.rides.get(e.id); if (!stuck && !r?.n) return n;
+    const m = by.type === "unit" ? by : by.from != null ? g.get(by.from) : null;
+    if (m?.type !== "unit" || te[m.kind].range >= 2) return n;
+    if (stuck && cyFoot(m)) n *= cyT.open;
+    return cyTwo.has(m.kind) ? n * cyT.halfHits : n;
+  }
+  function cyFear(g, a, t, what) {
+    if (!cyT.on || what === "brace" || !cyHeavy(a.kind) || !cyFoot(t)) return 1;
+    return what === "flank" && g.cy?.stuck.get(a.id) > g.time ? 0 : 1 - cyT.steady * Math.min(1, cyMates(g, t, true) / 3);
+  }
+  function cyGone(g, e) {
+    const c = g.cy; if (!c) return;
+    const d = c.down.get(e.id);
+    if (d) { const f = g.fallen.at(-1); f?.id === e.id && (f.at = g.time - Math.min(2, (g.time - d.at) * 2.2)); }
+    for (const m of [c.rides, c.down, c.stuck, c.fresh, c.line, c.rest, c.shies, c.trunk]) m.delete(e.id);
+  }
+
+  function cyMates(g, m, lying = false) {
+    let n = 0; const down = cyOf(g).down;
+    g.nearby(m, cyT.near, (v) => { v !== m && v.type === "unit" && v.hp > 0 && cyFoot(v) && !(v.rout > 0) && (lying || !down.has(v.id)) && g.friendly(v.team, m.team) && n++; });
+    return Math.min(cyT.mates, n);
+  }
+
+  function cyBegin(g, c, e) {
+    const l = c.line.get(e.id);
+    if (!l || l.d < cyT.run || !(e.momentum > XA - 0.03) || e.swing && !e.swing.spent || e.rout > 0 || e.post || e.climb || g.time < (e.recover || 0) || !Number.isFinite(e.runAngle)) return null;
+    if (e.order === "move" || e.order === "hold" || g.mo?.act.get(e.id)?.t === "out") return null;
+    let best = 1 / 0, to = null, taken = null;
+    g.nearby(e, cyT.see, (v) => {
+      if (v.type !== "unit" || !(v.hp > 0) || !g.hostile(e.team, v.team) || v.post || v.climb || v.rout > 0 || c.down.has(v.id)) return;
+      const x = v.x - e.x, z = v.z - e.z, a = Math.atan2(x, z) - e.runAngle, off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+      if (off > cyT.turn) return;
+      if (!taken) { taken = []; for (const [id, q] of c.rides) if (!q.big && !q.n && id !== e.id && g.get(id)?.team === e.team) { const m = g.get(q.to); m && taken.push(m); } }
+      let s = Math.hypot(x, z) + off * 2.2; for (const m of taken) { const w = Math.hypot(m.x - v.x, m.z - v.z); w < 0.8 && (s += 3.2 * (1 - w)); }
+      s < best && (best = s, to = v);
+    });
+    if (!to || !cyOpen(g, e, to)) return null;
+    const k = cyWeight(g, e), r = { a: Math.atan2(to.x - e.x, to.z - e.z), to: to.id, hp: c.fresh.get(e.id) ?? e.hp, n: 0, v: k, k, hit: new Set(), way: 0, over: 0, out: 0, shy: 0, turn: 0, sore: false, slim: e.ways.slimAt || 0 };
+    return c.rides.set(e.id, r), c.n.ride++, r;
+  }
+  function cyEnd(g, c, e, r) {
+    c.rides.delete(e.id), e.ways.slimAt = r.slim;
+    if (!r.n) return;
+    r.v < cyT.stop && (c.n.stuck++, c.stuck.set(e.id, g.time + cyT.stuck), g.mo?.rest.set(e.id, Math.max(g.mo.rest.get(e.id) || 0, g.time + cyT.stuck)));
+    e.momentum = 0, e.cd = Math.max(e.cd, 0.45), e.recover = g.time + cyT.again * rsOf(g.teams[e.team]).r.recharge, c.line.delete(e.id), e.route = e.detour = null;
+  }
+  function cyBreak(g, c, e, r) { return c.n.ground++, cyEnd(g, c, e, r), e.momentum = 0, c.line.delete(e.id), false; }
+  function cyAway(g, c, id) { const d = c.down.get(id); return !!d && (!!d.held || !!d.air && !d.fell); } // in a trunk or in the air: nobody shoves him
+  function cyKnock(g, c, v, a, side) {
+    if (cyAway(g, c, v.id)) return;
+    const q = cyRnd(v.id, g.ticks), w = a + side * (0.75 + 0.55 * q), l = cyT.push * (0.7 + 0.6 * q);
+    v.swing = null, v.steady = 0, v.rxUntil = undefined, v.momentum = 0, v.ways.rush = 0, v.rushAt = 0;
+    c.down.set(v.id, { at: g.time, till: g.time + cyT.down + 0.5 * cyRnd(v.id, 3), x: Math.sin(w) * l / 3, z: Math.cos(w) * l / 3, left: 3 });
+  }
+  function cyNote(c, m, a, side, dead) {
+    c.puffs.length < 48 && c.puffs.push([m.x, m.z, a, side, m.id]);
+    if (dead) { const w = a + side * 0.55 * cyRnd(m.id, 5), l = 0.55 + cyRnd(m.id, 8); c.thrown.size > 90 && c.thrown.clear(), c.thrown.set(m.id, [Math.sin(w) * l, Math.cos(w) * l, 0.22 + 0.42 * cyRnd(m.id, 8)]); }
+  }
+  function cyShies(g, c, e, r) {
+    e.px = e.x, e.pz = e.z, e.cd = Math.max(0.3, e.cd - Wt), e.vx = e.vz = 0, e.action = "idle", e.momentum = 0, e.stuck = 0;
+    const t = r.shy - g.time;
+    if (r.n || t <= 0) return r.n ? r.v = 0 : e.recover = g.time + 3, cyEnd(g, c, e, r), true;
+    if (t < 0.7) {
+      r.a += r.turn * 0.34; const v = g.stats(e).speed * Wt * 0.45, x = e.x + Math.sin(r.a) * v, z = e.z + Math.cos(r.a) * v;
+      g.nav.fits(x, z, e.team, Nt(e.kind)) && (e.x = x, e.z = z, e.vx = x - e.px, e.vz = z - e.pz, e.action = "walk", e.walk += v), e.angle = r.a;
+    }
+    return true;
+  }
+  function cyRide(g, c, e, r) {
+    const T = cyT;
+    if (!(e.hp > 0) || e.rout > 0 || e.order === "move" || e.order === "hold") return cyEnd(g, c, e, r), false;
+    if (r.shy) return cyShies(g, c, e, r);
+    r.n || (e.momentum = XA); // lances down: that is how one sees it
+    if (!r.sore && r.hp - e.hp >= e.max * (T.hurt[0] + (T.hurt[1] - T.hurt[0]) * cyRnd(e.id, 11))) {
+      r.sore = true;
+      if (cyRnd(e.id, g.ticks) < T.shy) return r.shy = g.time + 1.1, r.turn = e.id & 1 ? 1 : -1, c.shies.set(e.id, g.time), cyShies(g, c, e, r);
+      r.v *= 0.5;
+    }
+    const aim = r.n ? null : g.get(r.to), far = aim?.hp > 0 ? Math.hypot(aim.x - e.x, aim.z - e.z) : 0;
+    if (far > T.keep) { const d = Math.atan2(aim.x - e.x, aim.z - e.z) - r.a; r.a += Math.max(-0.12, Math.min(0.12, Math.atan2(Math.sin(d), Math.cos(d)))); }
+    const st = g.stats(e), S = Math.sin(r.a), K = Math.cos(r.a), v = st.speed * Wt * (r.n || r.sore ? 0.35 + 0.65 * Math.min(1, r.v) : 1), x = e.x + S * v, z = e.z + K * v;
+    e.px = e.x, e.pz = e.z, e.cd = Math.max(0, e.cd - Wt);
+    if (!gi(x, z, g.height) || !g.nav.fits(x, z, e.team, Nt(e.kind)) || cyRough(g, x, z)) return cyBreak(g, c, e, r);
+    e.x = x, e.z = z, e.vx = S * v, e.vz = K * v, e.angle = e.runAngle = r.a, e.action = "walk", e.walk += v, e.ways.slimAt = g.ticks, e.ways.running = g.time, e.stuck = 0;
+    r.way += v, r.n && (r.over += v);
+    const met = [], ahead = [];
+    g.nearby(e, 3.2, (m) => {
+      if (m.type !== "unit" || !(m.hp > 0) || !g.hostile(e.team, m.team)) return;
+      ahead.push(m);
+      if ((m.x - x) ** 2 + (m.z - z) ** 2 > 4 || r.hit.has(m.id) || m.post || m.climb) return;
+      const dx = m.x - x, dz = m.z - z, f = dx * S + dz * K, w = dx * K - dz * S, set = cyFoot(m) && ps(m, g) && YA(m, e, m.front) >= 0.42;
+      if (f < -0.15 || Math.abs(w) > T.lane || f > (set ? 0.7 + Math.min(te[m.kind].range, 1.5) * 0.5 : r.n ? 0.72 : 0.62 + Math.min(st.range, 1.2) * 0.35)) return;
+      c.down.has(m.id) || met.push([f, w, m, set]);
+    });
+    met.sort((a, b) => a[0] - b[0]);
+    for (const [, w, m, set] of met) {
+      if (r.v < T.stop) break;
+      const two = !set && cyTwo.has(m.kind) && YA(m, e, m.steady ? m.front : m.angle) >= 0.42;
+      r.hit.add(m.id);
+      if (!set) { const pay = T.each + T.mate * cyMates(g, m); r.v -= two ? pay * (1 - T.half) + (1 - T.stop) * T.half : pay; }
+      if (r.n >= T.men && !set && cyFoot(m)) { const q = w >= 0 ? 1 : -1; g.nav.slide(m, K * q * 0.38, -S * q * 0.38, Nt(m.kind)), m.cd = Math.max(m.cd, 0.4), m.swing = null; continue; }
+      const side = w > 0.05 ? 1 : w < -0.05 ? -1 : m.id & 1 ? 1 : -1;
+      if (set || !r.n) {
+        e.momentum = XA, e.runAngle = r.a, c.blow = { k: r.k, two };
+        try { g.strike(e, m, st); } finally { c.blow = null; }
+        if (set) return c.n.brace++, r.n ||= 1, cyEnd(g, c, e, r), e.cd = Math.max(e.cd, 1), true;
+        if (!cyFoot(m)) return r.n = 1, cyEnd(g, c, e, r), true; // horse, an engine or an elephant: here he stops
+      } else e.momentum = 0, g.hurt(m, ed(g, e, m, st, false).damage * T.light * r.k, e.team, e), g.event("hit", m, "", e.team);
+      r.n++, c.n.men++, knNote(g, m, S, K, 1);
+      const dead = !(m.hp > 0); dead ? c.n.dead++ : cyKnock(g, c, m, r.a, side), cyNote(c, m, r.a, side, dead);
+    }
+    if (r.n) { const more = ahead.some((m) => m.hp > 0 && !r.hit.has(m.id) && !c.down.has(m.id) && !(m.rout > 0) && (m.x - x) * S + (m.z - z) * K > 0 && Math.abs((m.x - x) * K - (m.z - z) * S) < 1.6); r.out = more ? 0 : r.out + v; }
+    r.out >= T.clear && c.n.through++;
+    (r.out >= T.clear || r.v < T.stop || r.over >= T.past || !r.n && r.way > T.see + 2) && cyEnd(g, c, e, r);
+    return true;
+  }
+
+  function cyShove(g, c, e, r, a, v, calm) {
+    const T = cyT, S = Math.sin(a), K = Math.cos(a); let near = null, best = 9, ahead = 0; const under = [];
+    g.nearby(e, 2.6, (m) => {
+      if (m.type !== "unit" || !(m.hp > 0) || m.post || m.climb || !g.hostile(e.team, m.team)) return;
+      const x = m.x - e.x, z = m.z - e.z, f = x * S + z * K, w = x * K - z * S;
+      if (f < -0.3 || Math.abs(w) > T.big + 0.35) return;
+      ahead++; const q = f + Math.abs(w); q < best && !c.down.has(m.id) && (best = q, near = m);
+      if (f > T.ahead || Math.abs(w) > T.big || !cyFoot(m) || cyAway(g, c, m.id)) return;
+      const s = w > 0.04 ? 1 : w < -0.04 ? -1 : m.id & 1 ? 1 : -1;
+      g.nav.slide(m, K * s * T.aside + S * v * 0.6, -S * s * T.aside + K * v * 0.6, Nt(m.kind)), m.cd = Math.max(m.cd, 0.3);
+      if (!r.hit.has(m.id)) { r.hit.add(m.id), c.n.shoved++, m.steady = 0; if (!calm && cyRnd(m.id, g.ticks) < T.falls) under.push([m, s]); }
+    });
+    for (const [m, s] of under) {
+      g.hurt(m, ed(g, e, m, g.stats(e), false).damage * T.tread, e.team, e);
+      const dead = !(m.hp > 0); dead || cyKnock(g, c, m, a, s), cyNote(c, m, a, s, dead);
+    }
+    return { near: near?.hp > 0 ? near : null, ahead };
+  }
+  var cyWalks = new Set(["attack", "march", "guard", "idle", "move"]);
+  function cyPush(g, c, e, on) {
+    const T = cyT, order = e.order;
+    if (e.rout > 0 || e.post || e.climb || !cyWalks.has(order)) return on && cyStops(g, c, e, on), false;
+    const calm = order === "move", aim = calm ? null : g.get(e.target) || g.get(e.focus), foe = aim?.hp > 0 && g.hostile(e.team, aim.team), to = foe && (order === "attack" || $(aim, e) < 36) ? aim : order === "guard" || order === "idle" ? null : e.destination, st = g.stats(e);
+    let r = on;
+    if (!r) {
+      if (!to || g.time < (c.rest.get(e.id) || 0) || (g.ticks + e.id) % 2 || e.swing && !e.swing.spent) return false;
+      const x = to.x - e.x, z = to.z - e.z, l = Math.hypot(x, z) || 1; let met = false;
+      g.nearby(e, T.ahead + 0.3, (m) => { met ||= m.type === "unit" && m.hp > 0 && !m.post && !m.climb && cyFoot(m) && g.hostile(e.team, m.team) && ((m.x - e.x) * x + (m.z - e.z) * z) / l > 0.1 && Math.abs((m.x - e.x) * z - (m.z - e.z) * x) / l < T.big; });
+      if (!met) return false;
+      c.rides.set(e.id, r = { big: true, a: Math.atan2(x, z), hit: new Set(), way: 0, out: 0, slim: e.ways.slimAt || 0 }), c.n.push++;
+    }
+    if (to && $(to, e) > 6) { const d = Math.atan2(to.x - e.x, to.z - e.z) - r.a; r.a += Math.max(-0.05, Math.min(0.05, Math.atan2(Math.sin(d), Math.cos(d)))); }
+    const v = st.speed * Wt * T.pace, x = e.x + Math.sin(r.a) * v, z = e.z + Math.cos(r.a) * v;
+    if (!gi(x, z, g.height) || !g.nav.fits(x, z, e.team, Nt(e.kind))) return cyStops(g, c, e, r), false;
+    e.px = e.x, e.pz = e.z, e.cd = Math.max(0, e.cd - Wt), e.momentum = 0, e.steady = 0;
+    e.x = x, e.z = z, e.vx = x - e.px, e.vz = z - e.pz, e.walk += v, e.ways.slimAt = g.ticks, e.stuck = 0, r.way += v;
+    const { near, ahead } = cyShove(g, c, e, r, r.a, v, calm);
+    if (e.swing && !e.swing.spent && near && near.id !== e.swing.to) { const s = g.get(e.swing.to); (!(s?.hp > 0) || Vt(e, s) > Dn(e, s, st.range)) && (e.swing.to = near.id); }
+    if (e.swing) g.resolveSwing(e); else if (!calm && near && e.cd < 1e-4 && Vt(e, near) <= Dn(e, near, st.range)) g.beginStrike(e, near);
+    e.action = "walk", e.angle = r.a, r.out = ahead ? 0 : r.out + v;
+    if (r.out > 0.8 || r.way >= T.over) cyStops(g, c, e, r);
+    return true;
+  }
+  function cyLight(kind) { const k = te[kind]; return k.armor + Ag(k) <= cyT.trunk.light && k.hp <= cyT.trunk.frail; }
+  function cyReach(g, c, e, a, wide) {
+    const l = [];
+    g.nearby(e, cyT.trunk.reach, (m) => {
+      if (m.type !== "unit" || !(m.hp > 0) || m.post || m.climb || !cyFoot(m) || !g.hostile(e.team, m.team) || c.down.has(m.id)) return;
+      const x = m.x - e.x, z = m.z - e.z, w = a == null ? 0 : Math.atan2(x, z) - a;
+      Math.cos(w) > wide && l.push([x * x + z * z, m]);
+    });
+    return l.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id).map((p) => p[1]);
+  }
+  function cyTrick(g, e, t) {
+    const kin = te[e.kind]; if (!cyT.on || !kin?.large || !kin.mounted || e.post || e.climb || e.rout > 0) return false;
+    const c = cyOf(g), T = cyT.trunk; if (c.trunk.has(e.id) || cyRnd(e.id, g.ticks + 0.5) >= T.odds) return false;
+    const near = cyReach(g, c, e, null, -1); if (!near.length) return false;
+    const v = near.includes(t) ? t : near[0], grab = cyLight(v.kind) && cyRnd(e.id + 9, g.ticks) < T.grab;
+    c.trunk.set(e.id, { grab: grab ? 1 : 0, at: g.time, a: Math.atan2(v.x - e.x, v.z - e.z), who: v.id, step: 0 });
+    e.swing = null, e.cd = Math.max(e.cd, g.stats(e).interval), e.lastSwing = g.time;
+    if (grab) c.n.grab++, v.swing = null, v.steady = 0, v.momentum = 0, v.rxUntil = undefined, c.down.set(v.id, { at: g.time, till: g.time + 9, x: 0, z: 0, left: 0, held: e.id });
+    return true;
+  }
+  function cyTrunk(g, c, e, k) {
+    const T = cyT.trunk, t = g.time - k.at + 1e-6, S = Math.sin(k.a), K = Math.cos(k.a);
+    e.px = e.x, e.pz = e.z, e.vx = e.vz = 0, e.action = "idle", e.cd = Math.max(0, e.cd - Wt), e.momentum = 0, e.angle = k.a, e.stuck = 0;
+    if (!k.grab) {
+      if (!k.step && t >= T.swing) {
+        k.step = 1, c.n.toss++;
+        for (const m of cyReach(g, c, e, k.a, 0.4).slice(0, T.men)) {
+          const w = k.a + Math.max(-0.7, Math.min(0.7, ((m.x - e.x) * K - (m.z - e.z) * S) * 0.7)) + (cyRnd(m.id, 31) - 0.5) * 0.4, n = Math.round(T.air / Wt), l = T.far * (0.75 + 0.5 * cyRnd(m.id, g.ticks)) / n;
+          m.swing = null, m.steady = 0, m.rxUntil = undefined, m.momentum = 0, m.ways.rush = 0, m.rushAt = 0, c.n.flew++;
+          c.down.set(m.id, { at: g.time, till: g.time + T.air + cyT.down + 0.5 * cyRnd(m.id, 3), x: Math.sin(w) * l, z: Math.cos(w) * l, left: n, air: T.air, high: T.high * (0.7 + 0.5 * cyRnd(m.id, 7)), by: e.id });
+        }
+      }
+      t >= T.tossed && c.trunk.delete(e.id);
+      return true;
+    }
+    if (!k.step && t >= T.smash) {
+      k.step = 1; const v = g.get(k.who), d = v && c.down.get(v.id);
+      if (!(v?.hp > 0) || d?.held !== e.id) return c.trunk.delete(e.id), true;
+      g.nav.slide(v, e.x + S * 1.5 - v.x, e.z + K * 1.5 - v.z, Nt(v.kind)), v.px = v.x, v.pz = v.z;
+      c.smash = true; try { g.hurt(v, v.hp + 1, e.team, e); } finally { c.smash = false; }
+      cyNote(c, v, k.a, 1, false);
+      if (v.hp > 0) return c.down.delete(v.id), c.trunk.delete(e.id), true;
+      c.bodies.set(v.id, { by: e.id, team: e.team, from: 0, till: 0, x: v.x, z: v.z, tx: v.x, tz: v.z, power: g.stats(e).damage * T.hit });
+    }
+    if (k.step === 1 && t >= T.cast) {
+      k.step = 2; const b = c.bodies.get(k.who), all = []; let best = -1, to = null;
+      g.nearby(e, T.range, (m) => { m.type === "unit" && m.hp > 0 && !m.post && !m.climb && g.hostile(e.team, m.team) && all.push(m); });
+      for (const m of all) { const l = $(m, e); if (l < 4 || l > T.range * T.range) continue; let n = 0; for (const o of all) $(o, m) < 1 && n++; (n > best || n === best && m.id < to.id) && (best = n, to = m); }
+      if (b && to) { const l = Math.hypot(to.x - e.x, to.z - e.z); k.a = Math.atan2(to.x - e.x, to.z - e.z), b.x = e.x, b.z = e.z, b.tx = to.x, b.tz = to.z, b.from = g.time, b.till = g.time + Math.max(0.3, l / T.fast), c.n.cast++; } else c.bodies.delete(k.who);
+    }
+    t >= T.done && c.trunk.delete(e.id);
+    return true;
+  }
+  function cyBodies(g, c) {
+    for (const [id, b] of c.bodies) {
+      const f = g.fallen.find((x) => x.id === id), k = c.trunk.get(b.by);
+      if (!b.till) { if (!f || k?.who !== id) c.bodies.delete(id); else f.at = g.time - 1; continue; }
+      if (g.time + 1e-6 < b.till) { f && (f.at = g.time - 1); continue; }
+      c.bodies.delete(id), f && (f.x = b.tx, f.z = b.tz, f.at = g.time - 1);
+      const at = { x: b.tx, z: b.tz }, by = g.get(b.by), a = Math.atan2(b.tx - b.x, b.tz - b.z), hit = [];
+      g.nearby(at, cyT.trunk.wide, (m) => { m.type === "unit" && m.hp > 0 && !m.post && !m.climb && g.hostile(b.team, m.team) && hit.push(m); });
+      c.puffs.length < 48 && c.puffs.push([b.tx, b.tz, a, 1, id]);
+      for (const m of hit) {
+        c.n.struck++, g.hurt(m, Xa(b.power, g.stats(m).armor), b.team, by), g.event("hit", m, "", b.team);
+        m.hp > 0 && cyFoot(m) && !c.down.has(m.id) && cyKnock(g, c, m, a, m.id & 1 ? 1 : -1);
+      }
+    }
+  }
+  function cyStops(g, c, e, r) { c.rides.delete(e.id), e.ways.slimAt = r.slim, c.rest.set(e.id, g.time + (r.way >= cyT.over ? cyT.rest : 0.5)), e.route = e.detour = null; }
+
+  function cyUnit(g, e) {
+    if (!cyT.on) return false;
+    const c = cyOf(g);
+    if (c.down.size) {
+      const d = c.down.get(e.id);
+      if (d) {
+        if (d.held && c.trunk.get(d.held)?.who !== e.id) d.held = 0, d.till = g.time + cyT.down;
+        if (d.air && !d.fell && g.time + 1e-6 >= d.at + d.air) {
+          d.fell = 1; const by = g.get(d.by); cyNote(c, e, Math.atan2(d.x, d.z), 1, false);
+          if (by) { g.hurt(e, ed(g, by, e, g.stats(by), false).damage * cyT.trunk.land, by.team, by); if (!(e.hp > 0)) return true; }
+        }
+        if (g.time < d.till) return e.px = e.x, e.pz = e.z, e.vx = e.vz = 0, e.action = "idle", e.cd = Math.max(e.cd - Wt, 0.25), e.swing = null, d.left-- > 0 && g.nav.slide(e, d.x, d.z, Nt(e.kind)), true;
+        c.down.delete(e.id);
+      }
+    }
+    if (!te[e.kind].mounted) return false;
+    if (c.trunk.size) { const k = c.trunk.get(e.id); if (k) return cyTrunk(g, c, e, k); }
+    if (cyBig(e.kind)) return cyPush(g, c, e, c.rides.get(e.id));
+    if (!cyHeavy(e.kind)) return false;
+    let r = c.rides.get(e.id);
+    if (!r) {
+      e.momentum > 0.3 || c.fresh.set(e.id, e.hp);
+      const x = e.vx || 0, z = e.vz || 0, v = Math.sqrt(x * x + z * z), l = c.line.get(e.id);
+      if (v < 0.095 || e.action === "attack" || cyRough(g, e.x, e.z)) l && c.line.delete(e.id);
+      else if (!l || x * l.x + z * l.z < v * cyT.bend) c.line.set(e.id, { x: x / v, z: z / v, d: v });
+      else l.d += v;
+      r = cyBegin(g, c, e);
+    }
+    return !!r && cyRide(g, c, e, r);
+  }
+
+  gwOn("cavalry", {
+    tick(g) { const c = g.cy; c?.bodies.size && cyBodies(g, c); if (c && g.ticks % 64 === 0) for (const m of [c.rides, c.down, c.stuck, c.fresh, c.line, c.rest, c.shies, c.trunk]) for (const id of m.keys()) g.get(id)?.hp > 0 || m.delete(id); },
+    init(g, saved) {
+      const c = cyOf(g), man = (id) => { const u = g.get(Number(id)); return u?.type === "unit" && u.hp > 0 ? u : null; }, ok = (o, keys) => o && keys.every((k) => Number.isFinite(o[k]));
+      for (const name of ["stuck", "rest", "fresh"]) for (const [id, x] of saved?.[name] || []) man(id) && Number.isFinite(x) && c[name].set(Number(id), x);
+      for (const [id, o] of saved?.down || []) man(id) && ok(o, ["at", "till", "x", "z", "left"]) && o.till < g.time + 10 && c.down.set(Number(id), { ...o });
+      for (const [id, o] of saved?.trunk || []) man(id) && ok(o, ["grab", "at", "a", "who", "step"]) && c.trunk.set(Number(id), { ...o });
+      for (const [id, o] of saved?.bodies || []) Number.isFinite(id) && ok(o, ["by", "team", "from", "till", "x", "z", "tx", "tz", "power"]) && g.teams[o.team] && c.bodies.set(id, { ...o });
+      for (const [id, o] of saved?.line || []) man(id) && ok(o, ["x", "z", "d"]) && c.line.set(Number(id), { ...o });
+      for (const [id, o] of saved?.rides || []) man(id) && ok(o, o?.big ? ["a", "way", "out", "slim"] : ["a", "to", "hp", "n", "v", "k", "way", "over", "out", "shy", "turn", "slim"]) && c.rides.set(Number(id), { ...o, hit: new Set(Array.isArray(o.hit) ? o.hit.filter(Number.isFinite) : []) });
+    },
+    pack(g) {
+      const c = g.cy; if (!c) return;
+      const out = {}, live = (m) => [...m].filter(([id]) => g.get(id)?.hp > 0);
+      for (const name of ["stuck", "rest"]) { const l = live(c[name]).filter(([, t]) => t > g.time); l.length && (out[name] = l); }
+      for (const name of ["fresh", "down", "line", "trunk"]) { const l = live(c[name]); l.length && (out[name] = l); }
+      c.bodies.size && (out.bodies = [...c.bodies]);
+      const l = live(c.rides).map(([id, r]) => [id, { ...r, hit: [...r.hit] }]); l.length && (out.rides = l);
+      return Object.keys(out).length ? out : undefined;
+    },
+  });
 
   var rhT = { both: 6, one: 3.4, near: 2.2, run: 1.33, rest: 12, most: 2.6, blow: 1, held: 0.9, see: 4.6, wait: 1.6, breath: 0.4, lineBoth: 6.4, lineOne: 3, wave: 2, apart: 1.45, close: 0.72, eases: 25 };
   function rhRuns(kind) { return rkArm(kind) > 0 && te[kind].range < 1.3; }
@@ -19683,6 +20037,7 @@ body:has(#lcOpen:not([hidden])) #rvVoice:not([hidden])~#news{margin-top:131px}
   function krGoes(u, tick) { return tick - u.ways.goAt < 4 && u.ways.goAt > 0; }
   function krRests(u, tick) { return !krGoes(u, tick) && (u.order === "idle" || u.order === "guard" || u.kind === "villager"); }
   function krPast(nav, a, b, tick, slim) {
+    if (nav.cy?.rides.size && (nav.cy.rides.has(a.id) || nav.cy.rides.has(b.id))) return 2; // (a rider at a charge and a pushing elephant pass between bodies, 02q-cavalry.js)
     if (a.focus || b.focus || a.order === "attack" || b.order === "attack" || a.order === "hold" || b.order === "hold" || a.kind === "villager" && b.kind === "villager" || !nav.friendly(a.team, b.team)) return 0;
     const p = a.ways.slimAt > slim, q = b.ways.slimAt > slim, x = krGoes(a, tick), y = krGoes(b, tick);
     if ((x && y ? krFace(a, b) : !(a.band && a.band === b.band) && (p && x && krRests(b, tick) || q && y && krRests(a, tick))) && krCalm(a, tick) && krCalm(b, tick)) return 2;
@@ -19922,7 +20277,7 @@ body:has(#lcOpen:not([hidden])) #rvVoice:not([hidden])~#news{margin-top:131px}
         { path: "Harvest", once: [{ fx: "lasting", by: 2 }, { fx: "farmcost", by: 40 }], secret: ["Harvest Home", "Wheat", { fx: "farm", by: 0.08 }] },
         { path: "Wall", once: [{ fx: "beacon" }, { fx: "walls", by: 0.2 }], secret: ["Chain of Fires", "Sun", { fx: "watch", of: "both", by: 4 }, { fx: "reach", by: 1 }] },
         { path: "Bow", like: ["longbow", "yeoman"], once: [{ fx: "cost", of: ["longbow"], pay: Se(35, 68) }, { fx: "range", of: "archers", by: 0.5 }], secret: ["Heartwood Bows", "BowArrow", { fx: "atk", of: "archers", by: 0.1 }] },
-        { path: "Horse", like: ["sunlance", "knight"], once: [{ fx: "cost", of: ["sunlance"], pay: Se(135, 0, 30) }, { fx: "speed", of: "mounted", by: 0.06 }], secret: ["Couched Sun", "ShieldPlus", { fx: "hp", of: ["sunlance", "knight"], by: 0.1 }] },
+        { path: "Horse", like: ["sunlance", "knight"], once: [{ fx: "cost", of: ["sunlance"], pay: Se(149, 0, 33) }, { fx: "speed", of: "mounted", by: 0.06 }], secret: ["Couched Sun", "ShieldPlus", { fx: "hp", of: ["sunlance", "knight"], by: 0.1 }] },
         { path: "Town", once: [{ fx: "towns", by: 2, beds: 20, gold: 6 }], secret: ["March Wardens", "ShieldCheck", { fx: "fort", by: 0.25 }, { fx: "wagon", hp: 0.4 }] },
         { path: "Veteran", like: ["yeoman", "sunlance"], once: [{ fx: "veteran", of: ["yeoman", "sunlance"] }, { fx: "hp", of: ["yeoman", "sunlance"], by: 0.05 }], secret: ["Dawn Vigil", "Sun", { fx: "nerve", of: ["yeoman", "sunlance"], by: 1 / 3 }] },
       ],
@@ -19981,10 +20336,10 @@ body:has(#lcOpen:not([hidden])) #rvVoice:not([hidden])~#news{margin-top:131px}
       marks: [
         { path: "Horse", like: ["sergeant"], once: [{ fx: "cost", of: ["sergeant"], pay: Se(82, 0, 12) }, { fx: "train", of: "stable", by: 0.2 }], secret: ["Shield of Horse", "Shield", { fx: "guard", of: "cavalry", missile: 1 }] },
         { path: "Raid", like: ["sergeant"], once: [{ fx: "cost", of: ["scout"], pay: Se(35) }, { fx: "sight", of: "mounted", by: 2 }, { fx: "loot", by: 0.5 }, { fx: "farm", by: 0.03 }], secret: ["King’s Venison", "ShoppingBasket", { fx: "farm", by: 0.08 }, { fx: "yield", of: "berries", by: 0.08 }] },
-        { path: "Horse", like: ["gendarme"], once: [{ fx: "cost", of: ["gendarme"], pay: Se(108, 38, 35) }, { fx: "hp", of: "lancers", by: 0.06 }], secret: ["Couched Lance", "FastForward", { fx: "recharge", by: 1 / 3 }] },
+        { path: "Horse", like: ["gendarme"], once: [{ fx: "cost", of: ["gendarme"], pay: Se(119, 42, 38) }, { fx: "hp", of: "lancers", by: 0.06 }], secret: ["Couched Lance", "FastForward", { fx: "recharge", by: 1 / 3 }] },
         { path: "Engine", like: ["onager", "pavise"], once: [{ fx: "unlock", of: ["onager"] }, { fx: "cost", of: ["onager"], pay: Se(0, 219, 56) }, { fx: "price", of: ["pavise"], by: 0.2 }], secret: ["Master Engineers", "HardHat", { fx: "price", of: "engines", by: 0.15 }, { fx: "pack", by: 0.3 }] },
         { path: "Horse", like: ["sergeant", "gendarme"], once: [{ fx: "price", of: ["sergeant", "gendarme"], res: ["food", "gold"], by: 0.25 }, { fx: "hp", of: "lancers", by: 0.08 }], secret: ["Great Horses", "Trophy", { fx: "atk", of: "lancers", by: 0.1 }] },
-        { path: "Veteran", like: ["gendarme", "knight", "sergeant"], once: [{ fx: "veteran", of: ["sergeant", "gendarme"] }, { fx: "cost", of: ["knight"], pay: Se(120, 0, 32) }, { fx: "guard", of: "lancers", melee: 1 }], secret: ["Oriflamme", "Flag", { fx: "oriflamme", much: 1 }] },
+        { path: "Veteran", like: ["gendarme", "knight", "sergeant"], once: [{ fx: "veteran", of: ["sergeant", "gendarme"] }, { fx: "cost", of: ["knight"], pay: Se(132, 0, 35) }, { fx: "guard", of: "lancers", melee: 1 }], secret: ["Oriflamme", "Flag", { fx: "oriflamme", much: 1 }] },
       ],
     },
     spain: {
@@ -39860,13 +40215,14 @@ function workerModel(data){
           if (this.live.add(l), !x && (w || b)) {
             let F = b || ya(h, r.teams[p].faction, Ui[p], A, m, c.rank || 0,h==="villager"&&workerFemale(r.options.seed,l), l);
             this.view.actors || knLoosen(F, 1 + p);
-            b ? o.delete(l) : (F.rotation.y = c.angle, h === "trebuchet" && to(F, "idle", 0, 0, 0, false, false, 0, null, c.setup ?? 1)), F.userData.stoneCrew && bf(F, false), this.view.actors || F.parent || a.add(F), x = { actor: F, baked: false }, this.entries.set(l, x);
+            b ? o.delete(l) : (F.rotation.y = c.angle, h === "trebuchet" && to(F, "idle", 0, 0, 0, false, false, 0, null, c.setup ?? 1)), F.userData.stoneCrew && bf(F, false), this.view.actors || F.parent || a.add(F), x = { actor: F, baked: false }, this.entries.set(l, x), w && gwRun("fallen", this.view, F, c, e);
           }
           if (!x) continue;
           let y = x.actor;
           y.userData.room && (d += y.userData.room.x, u += y.userData.room.z);
+          const flung = r.cy ? cyThrown(r, l, Math.max(0, e - c.at)) : null; flung && (d += flung[0], u += flung[1]);
           if (y.visible = w, !w) continue;
-          let g = Math.max(0, e - c.at), T = te[h], v = T.large || T.role === "Siege", S = f.water && Fa(d, u, r.height), I = S ? 0.134 + 0.115 * Math.cos((u - Hn(S, r.height)) * 0.51) : 0.017, P = Ie((g-3)/10,0,1), k = (v ? 1.65 : T.mounted ? 1.1 : 0.61) * P * P, L = (c.above || 0) * Math.max(0, 1 - (g / 0.86) ** 2);
+          let g = Math.max(0, e - c.at), T = te[h], v = T.large || T.role === "Siege", S = f.water && Fa(d, u, r.height), I = S ? 0.134 + 0.115 * Math.cos((u - Hn(S, r.height)) * 0.51) : 0.017, P = Ie((g-3)/10,0,1), k = (v ? 1.65 : T.mounted ? 1.1 : 0.61) * P * P, L = (c.above || 0) * Math.max(0, 1 - (g / 0.86) ** 2) + (flung ? flung[2] : 0);
           if (this.view.actors ? trFallen(x, d, I - k + L, u) : y.position.set(d, I - k + L, u), !x.baked && !x.still) {
             let F = Rm(T, m), D = Ie(g / F, 0, 1);
             if (h0(y, D, m), T.role === "Siege" && plainDraw(this.view,c,y,e,0,null,S,D), D > 0.59 && D < 1) {
@@ -39880,6 +40236,7 @@ function workerModel(data){
         }
         for (let [c, d] of this.entries) this.live.has(c) || this.remove(c, d);
       }
+      gwRun("loose", this.view, e, t);
     }
   };
   var p0 = Math.PI * 2, Im = Math.PI * (3 - Math.sqrt(5)), io = (i, e, t) => i + (e - i) * t, Pm = new et("#6c6555"), KT = new et("#423c34"), _T = new et("#8f8b78"), $T = [["#31452e", "#566b3b", "#869757"], ["#3f4c2e", "#687345", "#a1a269"], ["#4a492a", "#747648", "#a1965c"]], e6 = ["#243c34", "#38564a", "#62816a"].map((i) => new et(i));
@@ -57454,7 +57811,7 @@ ${ydWeather()}
     const T7 = t + d.seed * 7.31, beat = Math.floor(T7 / 4.7), part = T7 / 4.7 - beat, whim = knHash(beat * 13 + d.seed), env = Math.sin(Math.PI * knClamp(part * 1.25)) ** 2 * (1 - w) * (1 - d.brace), calm = env * (1 - d.war);
     const paw = whim < 0.16 ? env * big : 0, toss = whim > 0.16 && whim < 0.34 ? env * Math.sin(T7 * 6.5) : 0, stoop = whim > 0.34 && whim < 0.5 ? calm : 0, look = whim > 0.5 ? env * (whim - 0.75) * (s.rein ? 2.0 : 3.2) * (1 - 0.6 * d.war) : 0, rest = knStep(0.1, 0.5, Math.sin(t * 0.19 + d.seed)) * (1 - w) * (1 - d.war);
     const up = b >= 0 && !s.trunk && !s.pace && !d.bow && !d.xbow && !d.gun && w < 0.3 && knHash(d.seed * 3 + (d.blow || 0) * 29) < 0.22 ? Math.sin(Math.PI * knClamp(b / 0.92)) : 0; d.rear = knMix(d.rear ?? 0, Math.max(up, 0), dt ? knSoft(dt * 10) : 1);
-    const rear = d.rear * 0.62;
+    const rear = (d.shies ? Math.max(d.rear, d.shies(d)) : d.rear) * 0.62;
     const stir = (1 - w) * d.war * (1 - d.brace) * big, hew = b >= 0 && stir > 0 ? Math.sin(Math.PI * knClamp((b - 0.12) / 0.7)) * stir : 0, side0 = Math.sin(T7 * 0.83) * stir, surge = b >= 0 && stir > 0 ? (knStep(0.20, 0.46, b) - knStep(0.55, 1, b)) * stir : 0;
     const breath = Math.sin(T7 * 1.5) * 0.25, bob = (G[8] * c2(0.47) + G[10] * c1(0.92) - G[13]) * w * big + breath - hit * 3 - brake * 5 - rest * 0.8, pitch = (G[9] * c2(0.2) + G[11] * c1(0.70)) * w * big - brake * 0.07 + hit * 0.03 - rear + 0.035 * hew, roll = -lean + 0.022 * side0 + wild * 0.010 + (d.seed & 1 ? 1 : -1) * rest * 0.016 + knWave(d.phase - 0.25) * 0.016 * w * (1 - run);
     const flex = (-G[12] * c1(0.92) * w - brake * 0.12 - rear * 0.25) * big;
@@ -57466,7 +57823,9 @@ ${ydWeather()}
     }
     knPut(B, knH.fore, R0, pF, J[0]), knGo(pH, pF, R0, J[1], J[0]), knPut(B, knH.hind, R1, pH, J[1]);
     const proud = s.proud ?? 0, nod = (0.040 * c2(0.10) * (1 - run) + 0.075 * c1(0.74) * run) * w * big, still = 1 - w, war = d.war, out = run * 0.10 + gal * 0.16, tuck = proud * (0.6 * still + 0.55 * war + 0.35) - gal * 0.5 + brake * 0.8;
-    if (s.trunk) knSpine(d, 0.02 + nod * 0.6, 0, 0, 0.05 * Math.sin(t * 0.7 + d.seed) + nod * 0.5 - (b >= 0 ? 0.25 * Math.sin(Math.PI * b) : 0), look * 0.4 + bend * 0.1, 0, 0.25 * Math.sin(t * 1.3 + d.seed) + 0.2, 0, 0.05 + 0.08 * Math.sin(t * 1.1 + d.seed) - (b >= 0 ? 0.9 * Math.sin(Math.PI * b) : 0), 0.03 + 0.10 * Math.sin(t * 0.9 + 1) - (b >= 0 ? 0.55 * Math.sin(Math.PI * b) : 0), 0.14 * Math.sin(t * 0.8 + d.seed), 0.10 * knWave(d.phase - 0.25) * w);
+    const tr = s.trunk && d.trick ? d.trick(d) : null; // (he tosses, grabs, smashes or throws: 05rc-cavalry.js)
+    if (tr) knSpine(d, 0.02 + tr[0] * 0.4, 0, 0, tr[0] * 0.6, 0, 0, 0.7, 0, tr[1], tr[2], 0, 0);
+    else if (s.trunk) knSpine(d, 0.02 + nod * 0.6, 0, 0, 0.05 * Math.sin(t * 0.7 + d.seed) + nod * 0.5 - (b >= 0 ? 0.25 * Math.sin(Math.PI * b) : 0), look * 0.4 + bend * 0.1, 0, 0.25 * Math.sin(t * 1.3 + d.seed) + 0.2, 0, 0.05 + 0.08 * Math.sin(t * 1.1 + d.seed) - (b >= 0 ? 0.9 * Math.sin(Math.PI * b) : 0), 0.03 + 0.10 * Math.sin(t * 0.9 + 1) - (b >= 0 ? 0.55 * Math.sin(Math.PI * b) : 0), 0.14 * Math.sin(t * 0.8 + d.seed), 0.10 * knWave(d.phase - 0.25) * w);
     else {
       const down = stoop * 0.32 + out + nod + rear * 0.35 + hit * 0.10 + toss * 0.10 - 0.05 * tuck + (0.20 * hew + 0.08 * Math.sin(T7 * 2.3) * Math.max(0, Math.sin(T7 * 0.9))) * stir, wander = look + bend * 0.17 + 0.12 * Math.sin(T7 * 1.1 + 1) * stir;
       knSpine(d, down * 0.45 - pitch * 0.30, down * 0.32 + 0.04 * tuck, down * 0.23 + 0.10 * tuck, -down * 0.95 - pitch * 0.35 + 0.16 * tuck + toss * 0.22 + rear * 0.10 + 0.02 * Math.sin(T7 * 1.3), wander, -bend * 0.04,
@@ -58905,7 +59264,7 @@ ${ydWeather()}
       if (fight) {
         shot = b >= 0 ? b < zi ? 1 : 0 : tail < (bow ? 0.12 : 0.62) ? 0 : 1;
         if (b >= zi && d.P) d.P[38] = 0, d.P[39] = 0; // (a string does not come home slowly)
-        const r = d.style[0] === "r"; knShowShot(d.shots, knShotAt(d, x), Q, r ? 1 : (1 - 0.9 * march) * knStep(0, 0.55, war)), quick = b >= 0 || r ? 1 : knStep(0.75, 1, war);
+        const r = d.style[0] === "r"; knShowShot(d.shots ??= knShots.of(d) /* (a rider was never asked what he shoots with) */, knShotAt(d, x), Q, r ? 1 : (1 - 0.9 * march) * knStep(0, 0.55, war)), quick = b >= 0 || r ? 1 : knStep(0.75, 1, war);
       }
       d.shot = fight ? shot : d.xbow ? 1 : war > 0.5 ? 1 : 0;
       d.aim = knMix(d.aim || 0, (f?.aimYaw || 0), live ? knEase(dt, 12) : 1);
@@ -59547,6 +59906,7 @@ ${ydWeather()}
       rest: Math.max(0.3, (kind?.interval || 1.2) - ja(c.kind) / zi), lift: 0, shot: 1, crest: 0, aim: 0, guard: null, fall: null, loose: null, carry: false, pieces: [], windX: 0, windZ: -1, cosA: 1, sinA: 0,
       stop: 0, behind: 0, ahead: 0, beside: 0, mark: 0, markX: 0, foe: 0, foeX: 0, foeAt: 0, met: 0, threat: -1, wait: null, hurtAt: -1, hurtX: 0, hurtZ: 0, hurtF: 0, recoilAt: 0, jolts: 0, jolted: 0, way: undefined, cuts: 0, layUp: 0, layOff: 0, beat: undefined, ownFlag: undefined, bearAt: null, bearUp: 0, bear: undefined, bearing: undefined, mood: undefined,
       atX: 0, atY: 0, atZ: 0, his: null, wood: undefined, meet: null, meets: 0, close: 0, past: 0, slid: 0,
+      only: 0 /* 1: only the mount is drawn, 2: only the rider (05rc-cavalry.js) */, shies: null, floored: false, laid: null,
     };
     for (const q of look.list) {
       let piece = knPieces.get(q.key);
@@ -59574,7 +59934,7 @@ ${ydWeather()}
     if (on) { const role = te[d.c.kind]?.role; if (role !== "Infantry" && role !== "Shock") return; }
     d.guard = on ? 1 : null, d.stone = false;
   }
-  var knShown = (d, q) => q.pack ? d.carry && !d.fall : q.shot ? d.shot > 0 && !d.guard : q.hand && d.guard ? false : true;
+  var knShown = (d, q) => d.only && (d.only === 1) !== !!q.piece.beast ? false : q.pack ? d.carry && !d.fall : q.shot ? d.shot > 0 && !d.guard : q.hand && d.guard ? false : true;
 
   function knLoosen(actor, army = 1) {
     const d = l0.get(actor);
@@ -59697,7 +60057,7 @@ ${ydWeather()}
     actor.updateMatrixWorld();
     const M = batch.knM ??= new St(), e = M.elements, w = actor.matrixWorld.elements, sx = d.cm * d.big * d.wide, sy = d.cm * d.big;
     for (let i = 0; i < 4; i++) e[i] = w[i] * sx, e[4 + i] = w[4 + i] * sy, e[8 + i] = w[8 + i] * sx, e[12 + i] = w[12 + i];
-    const level = knLevel(d, batch.px || 50), seed = (d.seed % 997) / 997, code = (d.carry ? 1 : 0) | (d.shot > 0 ? 2 : 0) | (d.guard ? 4 : 0) | (d.fall ? 8 : 0), kit = d.kit;
+    const level = knLevel(d, batch.px || 50), seed = (d.seed % 997) / 997, code = (d.carry ? 1 : 0) | (d.shot > 0 ? 2 : 0) | (d.guard ? 4 : 0) | (d.fall ? 8 : 0) | d.only << 4, kit = d.kit;
     if (kit && kit.level === level && kit.code === code && kit.batch === batch && kit.age === batch.age && batch.add === v0.prototype.add) batch.wear(kit, e, base, army, seed, state), knLoad += kit.tris;
     else {
       const pages = [], ids = [];
@@ -63644,7 +64004,7 @@ const CVTownKit=(()=>{
       }
       let w = this.steps ??= [{ x: 0, n: 0 }, { x: 0, n: 0 }];
       for (let g of w) g.x = g.n = 0;
-      trBegin(this,s,o)
+      trBegin(this,s,o); gwRun("posing", this);
       this.air.start(this); this.impacts.begin(r, n);
       let y = /* @__PURE__ */ new Set();
       for (let g of tfUnits(this, r, t)) {
@@ -63672,7 +64032,7 @@ const CVTownKit=(()=>{
         }
         let kr = knRoom(T, g, se, le, r); kr && (se += kr.x, le += kr.z);
         let _ = Pe + (ye ? 0.134 + 0.115 * Math.cos((le - Hn(ye, r.height)) * 0.51) : 0.024);
-        T.position.set(se, _, le);
+        T.position.set(se, _, le), cySeen.down?.size && cyAloft(this, g, T, o); // (a man in the air or in an elephant's trunk, 05rc-cavalry.js)
         let re = g.angle - T.rotation.y, Ce = Math.atan2(Math.sin(re), Math.cos(re)), me = g.swing && !g.swing.spent, Ae = me ? 17 : D ? 7.5 : F ? 10.8 : 13.6, ne = n * (me ? 16 : D ? 4.2 : F ? 6.7 : 8.9);
         if (Y ? T.rotation.y = g.angle : T.rotation.y += Ie(Ce * (1 - Math.exp(-n * Ae)), -ne, ne), I.locomotion = Y ? q : I.locomotion + (q - I.locomotion) * (1 - Math.exp(-n * (q > 0 ? 14 : 18))), I.attack = g.swing ? Ie((o - g.swing.at) * zi / g.swing.delay, 0, 1) : null, g.swing?.mobile && !g.swing.spent) {
           let de = r.get(g.swing.to);
@@ -66716,6 +67076,136 @@ ${ydLight()}
         if (g.ticks % 300 === 7) { for (const [k, c] of blG.cells) qwG.now.value - c.at > 80 && blG.cells.delete(k); for (const id of blG.trail.keys()) g.objects.has(id) || blG.trail.delete(id); }
       }
       qwSend(blG.ring), blG.on || (blG.ring.mesh.visible = false);
+    },
+  });
+
+  var cyLook = { fall: 0.5, rise: 0.75, bolts: 0.35 /* share of the dead riders whose horse runs off */, most: 14 /* loose horses at once */, stays: 15 /* seconds until one that has calmed down trots off */, long: 45 };
+  var cySeen = { view: null, trunk: null, down: null, shies: null, thud: 0, thudAt: -9, x: 0, z: 0 };
+  {
+    const ease = (x) => (x = knClamp(x), x * x * (3 - 2 * x)), move = knMove;
+    knMove = function (d, ...a) {
+      const s = cySeen.down?.size && !d.spec ? cySeen.down.get(d.who) : null;
+      if (s) {
+        const t = knNow.value - s.at, left = s.till - knNow.value, u = left < cyLook.rise ? 0.92 * ease(left / cyLook.rise) : 0.92 * Math.min(1, t / cyLook.fall);
+        if (u > 0.004) {
+          const still = t > cyLook.fall + 0.05 && left > cyLook.rise;
+          if (still && d.laid === s) return 1; // flat on the ground he keeps the picture he has
+          d.floored = true, knFall(d, u, d.who), d.laid = still ? s : null;
+          return;
+        }
+      }
+      if (d.spec?.trunk) d.trick = cySeen.trunk?.size ? cyTrunkAt : null;
+      if (d.spec) d.shies = cySeen.shies?.size ? cyRears : null;
+      if (d.floored) d.floored = false, d.laid = null, d.fall = null, d.last = null, d.known = false;
+      return move.call(this, d, ...a);
+    };
+  }
+  function cyRears(d) {
+    const at = cySeen.shies.get(d.who); if (at === undefined) return 0;
+    const q = (knNow.value - at) / 0.95; return q > 0 && q < 1 ? Math.sin(Math.PI * Math.min(1, q * 1.05)) : 0;
+  }
+  var cyKeys = {
+    toss: [[0, 0, 0.05, 0], [0.2, 0.30, -0.35, 0.25], [0.42, -0.45, -2.1, -0.35], [0.8, 0, 0.05, 0]],
+    grab: [[0, 0, 0.05, 0], [0.25, 0.28, -0.55, 0.1], [0.75, -0.40, -2.2, -0.15], [0.9, -0.45, -2.3, -0.2], [1.1, 0.35, -0.75, 0], [1.25, 0.30, -0.70, 0], [1.65, -0.35, -2.2, 0.1], [1.92, 0.1, -1.2, -0.35], [2.2, 0, 0.05, 0]],
+  };
+  var cyBend = [0, 0, 0], cyTip = [0, 0, 0], cyHere = [0, 56, 170];
+  function cyTrunkAt(d) {
+    const k = cySeen.trunk.get(d.who); if (!k) return null;
+    const t = knNow.value - k.at, L = cyKeys[k.grab ? "grab" : "toss"]; let i = 0; while (i < L.length - 2 && t > L[i + 1][0]) i++;
+    const p = L[i], q = L[i + 1], u = knStep(p[0], q[0], t); for (let j = 0; j < 3; j++) cyBend[j] = knMix(p[j + 1], q[j + 1], u);
+    return cyBend;
+  }
+  function cyTipOf(id) {
+    const T = cySeen.view?.models.get(id), d = T?.visible && l0.get(T); if (!d?.B || !d.spec?.trunk) return null;
+    knAtBone(d.B, knH.brush, cyHere, cyTip); const s = d.cm * d.big, x = cyTip[0] * s, z = cyTip[2] * s, c = Math.cos(T.rotation.y), n = Math.sin(T.rotation.y);
+    return cyTip[0] = T.position.x + x * c + z * n, cyTip[1] = T.position.y + cyTip[1] * s, cyTip[2] = T.position.z + z * c - x * n, cyTip;
+  }
+  function cyAloft(view, u, T, time) {
+    const d = cySeen.down.get(u.id); if (!d) return;
+    if (d.air) { const k = (time - d.at) / d.air; if (k > 0 && k < 1) T.position.y += d.high * 4 * k * (1 - k); }
+    else if (d.held) {
+      const p = cyTipOf(d.held), k = knStep(0.15, 0.4, time - d.at); if (!p || !(k > 0)) return;
+      T.position.x += (p[0] - T.position.x) * k, T.position.z += (p[2] - T.position.z) * k, T.position.y += Math.max(0, p[1] - 0.1 - T.position.y) * k;
+    }
+  }
+  var cyArc = [0, 0, 0];
+  function cyThrown(g, id, age) {
+    const b = g.cy.bodies.size ? g.cy.bodies.get(id) : null;
+    if (b) { // the body in the trunk, or on its way to the next man
+      const f = g.fallen.find((x) => x.id === id), t = knNow.value; if (!f) return null;
+      if (!b.till) { const p = cyTipOf(b.by); return p ? (cyArc[0] = p[0] - f.x, cyArc[1] = p[2] - f.z, cyArc[2] = Math.max(0, p[1] - 0.1), cyArc) : null; }
+      const k = knClamp((t - b.from) / (b.till - b.from)), l = Math.hypot(b.tx - b.x, b.tz - b.z) || 1, q = 1.1 / l, w = q + (1 - q) * k;
+      return cyArc[0] = b.x + (b.tx - b.x) * w - f.x, cyArc[1] = b.z + (b.tz - b.z) * w - f.z, cyArc[2] = 1.5 * (1 - k) + 1.6 * k * (1 - k), cyArc;
+    }
+    const f = g.cy.thrown.size ? g.cy.thrown.get(id) : null; if (!f) return null;
+    const k = Math.min(1, age / 0.6), o = 1 - (1 - k) * (1 - k);
+    return cyArc[0] = f[0] * o, cyArc[1] = f[1] * o, cyArc[2] = age < 0.55 ? f[2] * Math.sin(Math.PI * age / 0.55) : 0, cyArc;
+  }
+
+  function cyBolts(view, actor, c, time) {
+    const T = te[c.kind], d = l0.get(actor); if (!view.actors || !d?.kn || !d.spec || !T.mounted || T.large || time - c.at > 0.6 || c.above || cyRnd(c.id, 21) > cyLook.bolts) return;
+    const g = view.game, S = view.cyLoose?.g === g ? view.cyLoose : view.cyLoose = { g, list: [], last: time };
+    if (S.list.length >= cyLook.most) return;
+    const horse = ya(c.kind, g.teams[c.team].faction, Ui[c.team], c.age, c.variant, c.rank || 0, false, c.id), h = l0.get(horse);
+    if (!h?.kn) return;
+    d.only = 2, d.kit = null, h.only = 1, h.phase = d.phase, h.v = d.v, horse.rotation.y = c.angle, horse.position.copy(actor.position);
+    S.list.push({ horse, d: h, x: c.x, z: c.z, a: c.angle + (cyRnd(c.id, 22) - 0.5) * 1.6, turn: c.angle, v: 1.2, way: 0, from: time, look: 0, team: c.team, kind: c.kind, id: c.id, calm: 4.5 + 4 * cyRnd(c.id, 23), m: { locomotion: 1, attack: null, hit: 0, guard: 0, aimUp: null, aimOff: 0 } });
+  }
+  function cyCrowded(g, s, a) {
+    const S = Math.sin(a), K = Math.cos(a); let n = 0;
+    for (const q of [0.8, 1.8, 3]) g.nav.fits(s.x + S * q, s.z + K * q, s.team, 0.34) || (n += q < 1 ? 40 : 12);
+    g.nearby(s, 4, (u) => { if (u.type !== "unit") return; const x = u.x - s.x, z = u.z - s.z, f = x * S + z * K; f > 0 && Math.abs(x * K - z * S) < 0.9 && (n += 3 / (0.6 + f)); });
+    return n;
+  }
+  function cyStrays(view, time, shade) {
+    const S = view.cyLoose; if (!S) return;
+    if (S.g !== view.game) return void (view.cyLoose = null);
+    const g = S.g, dt = Math.min(0.1, Math.max(0, time - S.last)); S.last = time;
+    if (!S.list.length) return;
+    S.list = S.list.filter((s) => {
+      const age = time - s.from, off = age > cyLook.stays + 6 * cyRnd(s.id, 24), seen = gi(s.x, s.z, g.height) && !!g.visible[Le(s.x, s.z)] && view.inFrame(s, 2.8);
+      if (!seen && age > 1.5 || age > cyLook.long || age < 0) return false;
+      if (dt > 0) {
+        const goal = age < s.calm ? 4.4 : age < s.calm + 2.5 ? 1.9 : off ? 2.1 : 0;
+        if (goal > 0 && (s.look -= dt) <= 0) {
+          s.look = 0.22 + 0.1 * cyRnd(s.id, 25); let best = 1e9, to = s.a; const away = Math.atan2(s.x - view.view.x, s.z - view.view.z);
+          for (const b of [0, 0.45, -0.45, 1, -1, 1.7, -1.7, 2.6]) { const a = s.a + b, w = off ? 1 - Math.cos(a - away) : 0, n = cyCrowded(g, s, a) + Math.abs(b) * 1.1 + w * 4; n < best && (best = n, to = a); }
+          s.a = to;
+        }
+        s.v += knClamp(goal - s.v, -3.2 * dt, 7 * dt), s.v < 0.05 && !goal && (s.v = 0);
+        const turn = Math.atan2(Math.sin(s.a - s.turn), Math.cos(s.a - s.turn)); s.turn += knClamp(turn, -4.2 * dt, 4.2 * dt);
+        const x = s.x + Math.sin(s.turn) * s.v * dt, z = s.z + Math.cos(s.turn) * s.v * dt;
+        if (g.nav.fits(x, z, s.team, 0.3)) s.x = x, s.z = z, s.way += s.v * dt; else s.v *= Math.exp(-dt * 9), s.look = 0;
+      }
+      if (!seen) return true;
+      const water = view.land.water && Fa(s.x, s.z, g.height), y = water ? 0.134 + 0.115 * Math.cos((s.z - Hn(water, g.height)) * 0.51) : 0.024;
+      s.horse.position.set(s.x, y, s.z), s.horse.rotation.y = s.turn, s.d.cosA = Math.cos(s.turn), s.d.sinA = Math.sin(s.turn), s.m.locomotion = knClamp(s.v / 1.6);
+      try { knMove(s.d, s.v > 0.1 ? "walk" : "idle", time + s.id * 1.6, s.way, 0, false, false, 0, s.m), knReins(s.d, 1); } catch (error) { gwSlip(error, "pose"); }
+      knDraw(view.actors, s.horse, 1 + s.team, 0), shade(s.x, s.z, 1.2, y + 0.006);
+      return true;
+    });
+  }
+
+  gwOn("cavalryLook", {
+    posing(view) { const c = view.game.cy; cySeen.down = c?.down || null, cySeen.shies = c?.shies || null, cySeen.trunk = c?.trunk || null, cySeen.view = view; },
+    fallen: cyBolts,
+    loose: cyStrays,
+    scene(view, ui) {
+      const g = view.game, c = g.cy; if (!c?.puffs.length) return;
+      const air = view.ln?.air, dust = g.options.map === "fjord" ? [0xd9dee0, 0xb9c0c2] : [0xb39c70, 0x8f8156];
+      for (const [x, z, a, side, id] of c.puffs.splice(0)) {
+        if (!g.visible[Le(x, z)] || !view.inFrame({ x, z }, 2)) continue;
+        const r = (k) => cyRnd(id + x * 3.1, k);
+        if (air) for (let i = 0; i < 8; i++) { const w = a + (r(i) - 0.5) * 2.4, v = 0.5 + 1.3 * r(i + 9); air.puff(1, x + (r(i + 3) - 0.5) * 0.4, 0.10 + 0.25 * r(i + 5), z + (r(i + 4) - 0.5) * 0.4, Math.sin(w) * v, 0.35 + 0.5 * r(i + 6), Math.cos(w) * v, 0.8 + 0.7 * r(i + 7), 0.22, 0.95 + 0.5 * r(i + 8), dust[i & 1], 0.26); }
+        for (let i = 0; i < 5; i++) blFling(1, x, 0.1, z, a + (r(i + 20) - 0.5) * 1.6, 1.2 + 2 * r(i + 21), 1.6 + 1.6 * r(i + 22), 0.03 + 0.03 * r(i + 23));
+        cySeen.thud++, cySeen.x = x, cySeen.z = z;
+      }
+    },
+    frame(app) {
+      const n = cySeen.thud; if (!n) return; cySeen.thud = 0;
+      const t = app.game.time, field = app.audio?.field; if (t - cySeen.thudAt < 1.1 && t >= cySeen.thudAt || !app.audio?.ctx || !field?.play) return;
+      cySeen.thudAt = t; const p = app.view.project({ x: cySeen.x, z: cySeen.z });
+      field.play(app.audio, [{ cue: "ground", key: "thud0", pan: knClamp((p.x / app.view.width - 0.5) * 1.6, -1, 1), n: Math.min(6, n + 2) }]);
     },
   });
 
@@ -70372,11 +70862,12 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
     return e;
   }
   var R0 = (i) => i === "alarm" ? 3 : ["damage", "collapse", "ram"].includes(i) ? 2 : ["block", "crash", "brace", "collapse", "siege"].includes(i) ? 1 : 0, z6 = { plate: "hit", mail: "hit", wallHit: "crash", beamHit: "crash", wallBlast: "crash", beamBlast: "crash", boltHit: "hit", boltWood: "hit", boltStone: "hit", powder: "crash", rubble: "collapse", ram: "melee", ramStone: "melee", stoneHit: "hit", stoneCrack: "wreck", woodCrack: "wreck", kindle: "collapse", sling: "siege", salvo: "siege", heavy: "melee", pierce: "melee", structure: "hit", cannon: "siege", bolt: "siege", crossbow: "bow" }, wf = class {
-    constructor(e) {
-      cvFreesoundLoad(this,e);
+    constructor(e, { legacyLayers = true } = {}) {
+      cvFreesoundLoad(this,e,legacyLayers);
       this.bank = U6(e), this.decoded = /* @__PURE__ */ new Set(), this.ready = e.decodeAudioData ? Promise.all(Object.entries(db).map(async ([t, n]) => {
+        if (!legacyLayers && t === "battle") return;
         try {
-          let s = Uint8Array.from(atob(n), (o) => o.charCodeAt(0)), r = await e.decodeAudioData(s.buffer);
+          const r = await e.decodeAudioData(await cvBytes(n));
           if (!r.length || r.numberOfChannels !== 1) return;
           this.bank.set(t, r), this.decoded.add(t), this.bags?.clear();
         } catch {
@@ -70585,13 +71076,15 @@ body.wkOn:has(#lcOpen:not([hidden])) #news{margin-top:calc(var(--wkH,0px) + 39px
   const cvPrivateVariantBuild = false;
   const cvFreesoundBank = {"arrow-air":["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"],"bowstring":["T2dnUwACAAAAAAAAAACQSNjiAAAAAFneOpMBE09wdXNIZWFkAQE4AcBdAAAAAABPZ2dTAAAAAAAAAAAAAJBI2OIBAAAAUZohDQE9T3B1c1RhZ3MMAAAATGF2ZjYxLjcuMTAzAQAAAB0AAABlbmNvZGVyPUxhdmM2MS4xOS4xMDEgbGlib3B1c09nZ1MABAgrAAAAAAAAkEjY4gIAAADPuIbODFVwZWRka15iX2BmPGiAC9i/2nSSBFKhJZ6kUrxN3+h6wOcfXUPDzV0etVDhMTDHzd8DdgS4OVSecy8NH6l/wqzrSvS6vxRf45agcUIPhvIq/Qde9jNFs/ZNQFFt+FIfXjRohFWTcPtgVYaYkv6ZiAgaw1Oy90NzGJ8KYJlz1QzVWaF4aNC8ma2wcOqLZTmLwhjdMqE25eHfSbjrWHQGAsb2VgTWXKWovz/v5r3EpKeBUoj3JMYdDm9JSDdLPuS+UrRLVx6d0dGed+TrHzCPAPo/aIWTQ7xByIq/rmg+4ANJaPw7OZxxZkEoczKxM5HFQ3g44zTo9+JHShL15zQY7sy5W5TEKXBN0juPNeBxxt7Vtii41aJXyUcx0Pk8X/KeUFQejYH32HSvoMu+Z8xtL0Ygkx0rZSJolcfYKxh7zSwj1FTz3P7GKcFVIg4nlGKgtSqUIioLvdtbYZclS7pO8a2XhYkxwmwMZgxl74WRrxY5Sv9/p4GsxGN5y1vZvJdizLtu6bs/1ZsRC5aPUyXOIMeZLXrHyCKf/7iiaJZCA3RhJR9fQwGbX7npSydkNl8V+rTEsF5883ro/hEvDishUFrBJ/AcpMSsO5pNeMLnd/R3qpfYm70VYX3HntTi0E/lnFtPDu5cmjDfL84lPwVBmY4vgv9C+9XNl26XPZpMEmiXUBoXQ3CMtS+y/MQEpc76pSxNtTFMPtDcctp78SoYyNjwYjognh5U8sqQ/Ro0X4fdCEpdvpmGt2yEhZwdSDwBnDgNjyQohK9Y0pT4d6sMQfZUKBoQ8sIRe8h8DpFBGfgQrJtNtPBJqviUaJdcYwBSw+DIXoOl2QwySl2XYysY/oRJDGkqT5Qz/qXDNbWgCu1gfK8VtHhY3jED4KNxgk89MSra72VMVdavqsQbXNo8O2EFebEKunvgkg47kQ5I1ArIz9uokKOWg2iWHO6sP5se8SBGblE4ke9GV1W/QAfOi9NA/ZURmoYCTAA2VZjDoKVWQDHPoIqaB08h1qhvV08i8kxNuzNy5D+o4lk1E4JiTsH8FGZbp5guStWmThYhg+3Gebso6dnju7NuaJVOerpzBlnVwIK8C9xwunjg5yIg/1myByEk/JsBumj59Qeg6wBobv74bpG0fgBuRql6F33y3UoIKmky9zlJQaeyt0MbXbvqvQHWSjIkB4XGkuzaDh3q2JS19EtT5QtolTGwgJ1otjl+mSsJqtLY78kFpbL3zSbtkbDn3x/O9peqSbKfAfd9Mh/1bqqUpSXq93l6Mgs903t7xeB+d5YvpnG8DwFHqQ9NeLAv5X8if0sSy39b6Uo3x8SurhNv45FohKW3sYeavvoq4xiXTisLw9HORjvd6b2HFuqaVCvTOuQ0tv+0foSWIwbLN7YYHHRAjSw3qYbN0UXiXzKLKon0cDa9p//uRq0cr+H3e253EGy2xv6Hm3hBS1qyP+pcIPbJaIXWF+NoBh6AARBJwDYtl/KtneXm/HQqzK932sJ5JI3eJTMsPKpI7OC1oq9cDie3seR8/PeRqgMflbMyrrH7LnM=","SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/84TAAAAAAAAAAAAASW5mbwAAAA8AAAAMAAAHgAAsLCwsLCwsLEBAQEBAQEBAU1NTU1NTU1NmZmZmZmZmZmZ5eXl5eXl5eYyMjIyMjIyMoKCgoKCgoKCgs7Ozs7Ozs7PGxsbGxsbGxtnZ2dnZ2dnZ2ezs7Ozs7Ozs//////////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAPYAAAAAAAAB4C3uyQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/82TEABt5lhwBT3gATiGIY4N5bx6zjNwHOGGhcjyrHGJQCrDDQuSI3oezCSABYCeTc3AjgGQFQWBFhHAcgmBkRU+aarUg9ZC1HZgVisiZePIlPe9/feKU+d4vujx48prNNXf3xAeap733ilMwKDQfiN4IYPqDH5zlP9bE2FYPtj/oaAzUVuhyLCpX3TQD5x3/82TEFSH6apwBj5gA5oFwwX4BaZ9JmFWMwdNgApA3uANALKk0HecRFyDgRBsAEFSYD+ifX+LIKhfHMIIaCRiVhjABYQgCRP+Qd5Fz9YmQuYhgN4wbbhhcDQL/pqTMzdN6ANjB8DsAXKSgucc4Uo//6kH9/JhyKHZXZRu5r//7F9tm5XjBAhAtlNsADPL04EP/82TEECFyTu43j0gASMGYPxuOVwNWVtQ9RKLK7VJ24Ep16bIYZUBtossrFhcyAdsQOYc0EIVFGJYsqKQtRBGRVuDOoxRR+EkbZgq8UWqKYLIsi1i/zuHQVSYMmsktVx8sqMofP8rg6Gy7BOGG1HoMniv/9S/utiy8IsQXQqjxqUO/qZAQlSiy8EOMmAw4ncL/82TEDSCqss1Pz0gCIxP1e7iMZ1elTNhsLIsuoszrILoxY+aD+nC4XWToXEIJGQKfInhop0qhsLpIyiyMdIUmkKbqTylrmors2Y5lzlP/YS+uyp2+7u7+VPwhCD9rGIe7r593+UfWrx2X+xvfWev/V/+/+spmdJbB4P60VKcXFTo7QnqqFBZzcThDLQkBQ0v/82TEDR7qvu2WYYbqD8qVHsFCCeLVuGZ+HI0CRdIcDoTvy7k9uNfaA6spOAuQhfSczI4mHpFnEkEEa5A3QIqIVDnZz2EaBBBIAT4i4RWTXGVxBszdDl2hCd3BG8BGgQhQSdhzzaEinxAGBB4MoleVQkZC/C5JiqDDNB9N5SGnOMNaohjuE1UtlbpDWOXUQ4T/82TEFCFLKulOeYbfhD2BeCyvbnqDkjmLgVimxYwkRLQaxZA7ZnarEwbkTX3N/Ixsld8qM7YRbopJoJUzageI0GQkUlMKwmN7fm+4lwhqyYIMfDK5WOjOQIGhblVOr+R5ZGBwO+75RC7wsj/nChFixYQQHLXIgQ0lpbfVrP0qhALuGJCBZhLbaoWPsR1R7Nr/82TEERzx3s1Geka9+fI55YPNIyFXkT9DxNSMQMneGDyposVaR6ZQlJsWIcIdkzKRHatP2DRFqxoqqrixF3NPLATIqwweQm9NVJYJhW1ZxrQ0vHp/lWtCWfuEAS6Cnseu87davjGet9JU7/T+X/JelBKdEkB9ZGYCxaP0srWFnI4rMLERCTmlyo0SHEJpIab/82TEIB0DJslGYkZ+xUmRZHdR/bkFmmbxZDpJt0EkZ3A6KhAQEQkgYYo7Mvs63TaeGWsukOF59S/6q5YU9yMzypZeYutn+ayLlXnzzf9p9djIzY0z+c+Fl/UG2BI1Ugrq4KdElIHFD4qBpUbipkXNYnHMUJ4lGHrTWVE5Uh2jBKAmNKBkicqIH0ZBFAa5acP/82TELxvxcsSmYkw7I3dmp3idkZcy0p+GYp15TzR/LalNyLFoqFcyHsLtuSANKFVjOMyhcK2Td/S8+y8MR+e8LXffrPm7aFS7iW6vT/amkiUw6SJuTRbjMr1gPFqftjm8a4EtbSyWrCfsvQlgEzMFUmgMBGYKVqr5s1IwwEDCXBCozbRlYyU9tVUMKeKxPlr/82TEQh07HsFnTxgDqqlg5S22zi5nGWYlZWE8Pz2Jqq0uPqS/5/V+/nssJmanDMydc91rRrIwdYAZ8Il6EF9LAgCyQCo2wwxgrkDAAnXkaJcGJlt46SAESH0vV4soBcgbyhZSQyr/Ecg3JA28lgBaA976X4f4DeANcEFRHQkZNKWcV/5BhGIrYlREhcpOkOL/82TEUBtSClgDk5AAzrZJT//FakUHJIiTJkVkVGQPf/h1R4Fg00Jf//qVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/82TEZQAAA0gBwAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="],"crossbow-latch":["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"],"crossbow-snap":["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"],"crossbow-wood":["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"],"stab-low":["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"],"stab-fibres":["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"],"stab-deep":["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"],"slash-air":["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jwUrIhDkjeXM35TqORteHP/y6HvmDh964sW74hHPHM4u0sce10zVBUE+SRKLRaPDyzF0ypktHUb/82TEESFSktAGYk1SRjPnVKc5u+hS9fyk9CtQ1x3GmjDM2LkOq2ZF8vLSaZg3LkIWTOilAjgiMNPbqMYByDCqM6h7UttIbMlg9pXbIDrEsLmFHMJCFIojRZKPRR/JI0lcTjuvvgMkjWzEcq178jo/PkX0qeeYXBFYcmE5foJIpYRVaUC6JkTg+PDpwnMVYbP/82TEDhwiwtTGYYbeWFbp09V27YNY89FI5KTLMA0ZSSOOqVJRHEmV/l5R1otEw88rUh5u4Rf1uY9oqMgPT6cpIBGt4rIh4BMe7qDUTaGtcSpLfPI3/grCwnh5nGIUflr/xf6MebcHsY9Mr1nQKta10BVHgi4pFQQFUmQ+Z1ziVSgiUkkce+sgUtGzbrsFxZH/82TEIBwKdsCmekwKMZiVxsbLby0e8+mO9FclFkXmBCT438n427zYIomJNwr6/nwFLVMkZbl5VPBJ/kXKTnYUxhF/U5KPu2rbzZn7vSBupKwuRIK3sGbOqwJLJLeqWWgAFUeRETCMMkpLCDVsrIRVk1LQDm9ZiUVk0kalpmE22H44QGPygLiXNnFt1RRgw83/82TEMhxLJrmGSMU+7hisLYwYbUI+EaKSZOO8smjMQ89Vnnc3K+03CLrWYzvS3USVIRS+mRlDNS8y1Eo1SEee939n/60EjnCwcqM11XFnMABXFQ7YhI0+nIgms17YQvg06bOS6Sc1BCoJyAItGj4InvCF4eo4kChTEpdYkCskWgsuO2HW6kEZRajZtlFXjXr/82TEQxxyTq4mEkwc6OIkqLdE5Ji/e+yzPykDn/ypQSJ4ahTP537vi/WUaDVwx1lyoqhk1W787AsR9bFrWzAQFhkLvsRg6h2qyWnp/qMWlL0ip9stNIpeVlBNLUJYjjo/1uObWyzsTirNIgS4vwbhTU5s2UvaKJErKRxjiVmolpQlsxVckltS3i6S7Eix8Ib/82TEVBuB6p4mYkxZ3ggJVdEbKK5Nbj75OTDdQdaOcd7v///fv1wDXACf5QsLXioqvqSK1EqSq0U5QAwBixUocRY68dQMAknqmO0ii2nAIKo4kWRReQVQMFbNc1QMFEjiQUCAhV9m/VUPasBCwETD/akzVVarD8KAszeFASZehTpYDBUFYCBURQ1DskIgVcD/82TEaRsyLnGCQYcQ0DXfpQHEAudZSMuyXsvZL+ZS/mTBQwMGEcvrBQaGz//7sYphEJBEIhAPig9nbX0VE/shkasrBQYIPGgZFBYWFn6xUU4sK/xUWmgKKC2LCv9Qrioo3+L8iaZ+Ki36xVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/82TEfxaRudVmGUdMVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="],"slash-2":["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"],"slash-1":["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"],"slash-3":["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"],"axe-body":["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"],"crossbow-field":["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"],"axe-air":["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"]};
   const cvFreesoundOn = cvSfxNew && new URLSearchParams(location.search).get("combatAudio") !== "synth";
-  function cvFreesoundLoad(field,ctx) {
+  const cvBytes = async (s) => s.startsWith("assets/") ? (await fetch(s)).arrayBuffer() : Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer;
+  function cvFreesoundLoad(field,ctx,legacyLayers) {
     field.fsClips = new Map();
     field.fsMix = new Map();
     if (!cvFreesoundOn) return;
     field.fsReady = Promise.all(Object.entries(cvFreesoundBank).map(async ([name, formats]) => {
+      if (!legacyLayers && name === "axe-air") return;
       for (const b64 of formats) try {
-        const b=await ctx.decodeAudioData(Uint8Array.from(atob(b64),x=>x.charCodeAt(0)).buffer);
+        const b=await ctx.decodeAudioData(await cvBytes(b64));
         if (b.numberOfChannels===1 && b.duration<.31) { field.fsClips.set(name,b); return; }
       } catch {}
     }));
@@ -79344,26 +79837,51 @@ Joseph SARDIN — ANMLHors_Neighing of a horse (ID 0460)_BigSoundBank.com.wav ·
 EZduzziteh — Trot.ogg · https://opengameart.org/content/horse-trotting
 Brian MacIntosh (BMacZero) — clink1_0.wav, clink2.wav, bong1.wav · https://opengameart.org/content/metal-impact-sounds
 Brian MacIntosh (BMacZero) — rattle1.wav · https://opengameart.org/content/mechanical-sounds
-congusbongus — https://opengameart.org/content/horse-gallop-on-different-surfaces · archive_2.zip, only the following CC0 files per credits.txt
+congusbongus — https://opengameart.org/content/horse-gallop-on-different-surfaces · collection listed as CC BY 4.0, archive_2.zip, only the following CC0 files per credits.txt
 ground.mp3 — D4XX, Single Horse Galopp · https://freesound.org/people/D4XX/sounds/564628/
 grass.mp3 — StephenSaldanha, SRS_Foley_Horse_Galloping.wav · https://freesound.org/people/StephenSaldanha/sounds/165532/
 muffled.mp3 — MrFizzywig, SFX - Horse - Trot.wav · https://freesound.org/people/MrFizzywig/sounds/581834/
 
 
 Freesound combat textures (edited from public HQ previews; these are not the original downloads).
-All clips downmixed, filtered, trimmed, faded, peak-scaled and re-encoded. See manifest for exact cuts.
+All clips downmixed, filtered, trimmed, faded, peak-scaled and re-encoded.
 arrow-air — smcameron, arrow_whoosh — https://freesound.org/people/smcameron/sounds/50773/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 bowstring — Erdie, bow02 — https://freesound.org/people/Erdie/sounds/65734/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
-crossbow-latch — qubodup, steampunk_crossbow — https://freesound.org/people/qubodup/sounds/219455/ — CC BY 4.0 on page; creator notes CC BY 3.0 — https://creativecommons.org/licenses/by/4.0/ ; https://creativecommons.org/licenses/by/3.0/
+crossbow-latch — Steampunk Crossbow Shot 3 by Iwan Gabovitch under CC-BY 3.0 License (qubodup, https://freesound.org/people/qubodup/) — https://freesound.org/people/qubodup/sounds/219455/ — CC BY 4.0 on page; creator notes CC BY 3.0 — https://creativecommons.org/licenses/by/4.0/ ; https://creativecommons.org/licenses/by/3.0/
 crossbow-snap — DUDE_X-SoundLab, crossbow_xi — https://freesound.org/people/DUDE_X-SoundLab/sounds/752211/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
 crossbow-wood — Ali_6868, crossbow_target — https://freesound.org/people/Ali_6868/sounds/384919/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
-stab-low — Aris621, knife_stab — https://freesound.org/people/Aris621/sounds/478145/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
-stab-fibres — InspectorJ, lettuce_stab — https://freesound.org/people/InspectorJ/sounds/413497/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+stab-low — Aris621, Nasty Knife Stab 2.wav — https://freesound.org/people/Aris621/sounds/478145/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+stab-fibres — Stab, Metal Knife in Lettuce, E.wav by InspectorJ (https://www.jshaw.co.uk/) of Freesound — https://freesound.org/people/InspectorJ/sounds/413497/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 stab-deep — SypherZent, deep_cut — https://freesound.org/people/SypherZent/sounds/420674/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
 slash-air — Wenpire, slash2 — https://freesound.org/people/Wenpire/sounds/574820/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
 slash-2 — beerbelly38, knife_slash_2 — https://freesound.org/people/beerbelly38/sounds/362349/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 slash-1 — beerbelly38, knife_slash_1 — https://freesound.org/people/beerbelly38/sounds/362350/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 slash-3 — beerbelly38, knife_slash_3 — https://freesound.org/people/beerbelly38/sounds/362348/ — CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 axe-body — smokebomb99, axe_slash — https://freesound.org/people/smokebomb99/sounds/147290/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+axe-air — greyfeather, sword slash energy wave — https://freesound.org/people/greyfeather/sounds/724716/ — CC0 — https://creativecommons.org/publicdomain/zero/1.0/
+
+Code-sculpted armies (Crownvale modeling kit)
+https://github.com/karmiphuc/code-sculpted-armies
+MIT License
+
+Copyright (c) 2026 karmiphuc
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 </template>
 </body></html>
